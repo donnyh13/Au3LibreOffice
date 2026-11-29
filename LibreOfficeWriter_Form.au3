@@ -5314,7 +5314,7 @@ EndFunc   ;==>_LOWriter_FormConLabelGeneral
 ;                  $sDataField is not checked to make sure it exists in the referenced Database, it is the user's responsibility to do this.
 ;                  $asListContent is not error checked for the same content, but only that the set array size is the same.
 ;                  $asListContent should be a single dimension array with a appropriate value in each element. e.g. If $iType is set to Table, the element will contain a Table name. Or if $iType is set to Value List, each element will contain a list item.
-;                  For types other than Value list for $iType, the array sound contain a single element.
+;                  For types other than Value list for $iType, the array should contain a single element.
 ; Related .......: _LOWriter_FormConInsert, _LOWriter_FormConsGetList, _LOWriter_FormConListBoxSelection, _LOWriter_FormConListBoxGetCount, _LOWriter_FormConListBoxGeneral, _LOWriter_FormConTableConListBoxData
 ; Link ..........:
 ; Example .......: Yes
@@ -11084,7 +11084,7 @@ EndFunc   ;==>_LOWriter_FormConTableConGeneral
 ;                  $sDataField is not checked to make sure it exists in the referenced Database, it is the user's responsibility to do this.
 ;                  $asListContent is not error checked for the same content, but only that the set array size is the same.
 ;                  $asListContent should be a single dimension array with a appropriate value in each element. e.g. If $iType is set to Table, the element will contain a Table name. Or if $iType is set to Value List, each element will contain a list item.
-;                  For types other than Value list for $iType, the array sound contain a single element.
+;                  For types other than Value list for $iType, the array should contain a single element.
 ; Related .......: _LOWriter_FormConTableConListBoxGeneral, _LOWriter_FormConListBoxData, _LOWriter_FormConTableConColumnsGetList
 ; Link ..........:
 ; Example .......: Yes
