@@ -43,9 +43,13 @@
 ; __LOCalc_CommentArrowStyleName
 ; __LOCalc_CommentGetObjByCell
 ; __LOCalc_CommentLineStyleName
+; __LOCalc_DateStructCompare
 ; __LOCalc_FieldGetObj
 ; __LOCalc_FieldTypeServices
 ; __LOCalc_FilterNameGet
+; __LOCalc_FormConGetObj
+; __LOCalc_FormConIdentify
+; __LOCalc_FormConSetGetFontDesc
 ; __LOCalc_Internal_CursorGetType
 ; __LOCalc_InternalComErrorHandler
 ; __LOCalc_NamedRangeGetScopeObj
@@ -1879,6 +1883,68 @@ Func __LOCalc_CommentLineStyleName($iLineStyle = Null, $sLineStyle = Null)
 EndFunc   ;==>__LOCalc_CommentLineStyleName
 
 ; #INTERNAL_USE_ONLY# ===========================================================================================================
+; Name ..........: __LOCalc_DateStructCompare
+; Description ...: Compare two date Structures to see if they are the same Date, Time, etc.
+; Syntax ........: __LOCalc_DateStructCompare($tDateStruct1, $tDateStruct2[, $bIsDate = False[, $bIsTime = False]])
+; Parameters ....: $tDateStruct1        - The First Date Structure.
+;                  $tDateStruct2        - The Second Date Structure.
+;                  $bIsDate             - [optional] Default is False. If True, the comparison is two Date Structures.
+;                  $bIsTime             - [optional] Default is False. If True, the comparison is two Time Structures.
+; Return values .: Success: Boolean
+;                  @Error: 0, @Extended: 0, Return: Boolean = Success. Returning True if the Dates/Times in $tDateStruct1 and $tDateStruct2 are the same, else False.
+;                  Failure: False and sets @Error and @Extended to non-zero.
+;                  --Input Errors--
+;                  @Error: 1, @Extended: 1 = $tDateStruct1 not an Object.
+;                  @Error: 1, @Extended: 2 = $tDateStruct2 not an Object.
+;                  @Error: 1, @Extended: 3 = $bIsDate not a Boolean.
+;                  @Error: 1, @Extended: 4 = $bIsTime not a Boolean.
+; Author ........: donnyh13
+; Modified ......:
+; Remarks .......: If both $bIsDate and $bIsTime are False, the comparison is two Date and Time Structures
+; Related .......:
+; Link ..........:
+; Example .......: No
+; ===============================================================================================================================
+Func __LOCalc_DateStructCompare($tDateStruct1, $tDateStruct2, $bIsDate = False, $bIsTime = False)
+	Local $oCOM_ErrorHandler = ObjEvent("AutoIt.Error", __LOCalc_InternalComErrorHandler)
+	#forceref $oCOM_ErrorHandler
+
+	If Not IsObj($tDateStruct1) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, False)
+	If Not IsObj($tDateStruct2) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, False)
+	If Not IsBool($bIsDate) Then Return SetError($__LO_STATUS_INPUT_ERROR, 3, False)
+	If Not IsBool($bIsTime) Then Return SetError($__LO_STATUS_INPUT_ERROR, 4, False)
+
+	If $bIsDate Then
+		If $tDateStruct1.Year() <> $tDateStruct2.Year() Then Return SetError($__LO_STATUS_SUCCESS, 0, False)
+		If $tDateStruct1.Month() <> $tDateStruct2.Month() Then Return SetError($__LO_STATUS_SUCCESS, 0, False)
+		If $tDateStruct1.Day() <> $tDateStruct2.Day() Then Return SetError($__LO_STATUS_SUCCESS, 0, False)
+
+	ElseIf $bIsTime Then
+		If $tDateStruct1.Hours() <> $tDateStruct2.Hours() Then Return SetError($__LO_STATUS_SUCCESS, 0, False)
+		If $tDateStruct1.Minutes() <> $tDateStruct2.Minutes() Then Return SetError($__LO_STATUS_SUCCESS, 0, False)
+		If $tDateStruct1.Seconds() <> $tDateStruct2.Seconds() Then Return SetError($__LO_STATUS_SUCCESS, 0, False)
+		If $tDateStruct1.NanoSeconds() <> $tDateStruct2.NanoSeconds() Then Return SetError($__LO_STATUS_SUCCESS, 0, False)
+		If __LO_VersionCheck(4.1) Then
+			If $tDateStruct1.IsUTC() <> $tDateStruct2.IsUTC() Then Return SetError($__LO_STATUS_SUCCESS, 0, False)
+		EndIf
+
+	Else
+		If $tDateStruct1.Year() <> $tDateStruct2.Year() Then Return SetError($__LO_STATUS_SUCCESS, 0, False)
+		If $tDateStruct1.Month() <> $tDateStruct2.Month() Then Return SetError($__LO_STATUS_SUCCESS, 0, False)
+		If $tDateStruct1.Day() <> $tDateStruct2.Day() Then Return SetError($__LO_STATUS_SUCCESS, 0, False)
+		If $tDateStruct1.Hours() <> $tDateStruct2.Hours() Then Return SetError($__LO_STATUS_SUCCESS, 0, False)
+		If $tDateStruct1.Minutes() <> $tDateStruct2.Minutes() Then Return SetError($__LO_STATUS_SUCCESS, 0, False)
+		If $tDateStruct1.Seconds() <> $tDateStruct2.Seconds() Then Return SetError($__LO_STATUS_SUCCESS, 0, False)
+		If $tDateStruct1.NanoSeconds() <> $tDateStruct2.NanoSeconds() Then Return SetError($__LO_STATUS_SUCCESS, 0, False)
+		If __LO_VersionCheck(4.1) Then
+			If $tDateStruct1.IsUTC() <> $tDateStruct2.IsUTC() Then Return SetError($__LO_STATUS_SUCCESS, 0, False)
+		EndIf
+	EndIf
+
+	Return SetError($__LO_STATUS_SUCCESS, 0, True)
+EndFunc   ;==>__LOCalc_DateStructCompare
+
+; #INTERNAL_USE_ONLY# ===========================================================================================================
 ; Name ..........: __LOCalc_FieldGetObj
 ; Description ...: Retrieve the Field's Object after insertion.
 ; Syntax ........: __LOCalc_FieldGetObj(ByRef $oTextCursor[, $iType = $LOC_FIELD_TYPE_ALL])
@@ -2129,6 +2195,274 @@ Func __LOCalc_FilterNameGet(ByRef $sDocSavePath, $bExportFilters = False)
 
 	Return SetError($__LO_STATUS_SUCCESS, 3, "calc8")
 EndFunc   ;==>__LOCalc_FilterNameGet
+
+; #INTERNAL_USE_ONLY# ===========================================================================================================
+; Name ..........: __LOCalc_FormConGetObj
+; Description ...: Returns the Shape Object for a Control.
+; Syntax ........: __LOCalc_FormConGetObj($oControl, $iControlType)
+; Parameters ....: $oControl            - A Control Object rather than the Shape Object.
+;                  $iControlType        - The Shape type being called and looked for. See Constants $LOC_FORM_CON_TYPE_* as defined in LibreOfficeCalc_Constants.au3.
+; Return values .: Success: Object
+;                  @Error: 0, @Extended: 0, Return: Object = Success. Returning Shape container for called Control.
+;                  Failure: 0 and sets @Error and @Extended to non-zero.
+;                  --Input Errors--
+;                  @Error: 1, @Extended: 1 = $oControl not an Object.
+;                  @Error: 1, @Extended: 2 = $iControlType not an Integer, less than 0 or greater than 18. See Constants $LOC_FORM_CON_TYPE_* as defined in LibreOfficeCalc_Constants.au3.
+;                  --Processing Errors--
+;                  @Error: 3, @Extended: 1 = Failed to retrieve Parent of Control.
+;                  @Error: 3, @Extended: 2 = Failed to retrieve parent Object.
+;                  @Error: 3, @Extended: 3 = Failed to retrieve Forms collection Object.
+;                  @Error: 3, @Extended: 4 = Failed to retrieve Sheet Object.
+;                  @Error: 3, @Extended: 5 = Failed to identify parent Sheet.
+;                  @Error: 3, @Extended: 6 = Failed to retrieve Sheet Draw Page.
+;                  @Error: 3, @Extended: 7 = Failed to retrieve shape object.
+;                  @Error: 3, @Extended: 8 = Failed to identify control type.
+;                  @Error: 3, @Extended: 9 = Failed to identify control's parent Form.
+;                  @Error: 3, @Extended: 10 = Failed to identify control's shape container.
+; Author ........: donnyh13
+; Modified ......:
+; Remarks .......: In This UDF I have provided Shape Objects for the Controls as some properties are found only in the Shape container, rather than the Control Object. In Some cases I need to Identify the Shape container from a Control Object.
+; Related .......:
+; Link ..........:
+; Example .......: No
+; ===============================================================================================================================
+Func __LOCalc_FormConGetObj($oControl, $iControlType)
+	Local $oCOM_ErrorHandler = ObjEvent("AutoIt.Error", __LOCalc_InternalComErrorHandler)
+	#forceref $oCOM_ErrorHandler
+
+	Local $oParent, $oShapes, $oShape, $oDoc, $oForms, $oSheet, $oParentSheet
+	Local $aoControls[0][2]
+	Local $iCount = 0
+
+	If Not IsObj($oControl) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
+	If Not __LO_IntIsBetween($iControlType, $LOC_FORM_CON_TYPE_CHECK_BOX, $LOC_FORM_CON_TYPE_TIME_FIELD) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
+
+	$oParent = $oControl.Parent()
+	If Not IsObj($oParent) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 1, 0)
+
+	If $oParent.supportsService("com.sun.star.form.component.Form") Then ; Get only controls in the form.
+
+		$oDoc = $oParent ; Identify the parent document. Also need to identify parent sheet. Obtain the forms collection Object, and then cycle through the sheets in the doc till I find the same forms Object to identify the parent sheet.
+
+		Do
+			$oDoc = $oDoc.getParent()
+			If Not IsObj($oDoc) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
+			If $oDoc.supportsService("com.sun.star.form.Forms") Then $oForms = $oDoc
+		Until $oDoc.supportsService("com.sun.star.sheet.SpreadsheetDocument")
+
+		If Not IsObj($oForms) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
+
+		For $i = 0 To $oDoc.Sheets.getCount() - 1
+			$oSheet = $oDoc.Sheets.getByIndex($i)
+			If Not IsObj($oSheet) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 4, 0)
+			If ($oForms = $oSheet.DrawPage.Forms()) Then ; This sheet contains the same forms Object, so it is the parent Sheet.
+				$oParentSheet = $oSheet
+				ExitLoop
+			EndIf
+		Next
+
+		If Not IsObj($oParentSheet) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 5, 0)
+
+		$oShapes = $oParentSheet.DrawPage()
+		If Not IsObj($oShapes) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 6, 0)
+
+		ReDim $aoControls[$oShapes.Count()][2]
+
+		For $i = 0 To $oShapes.Count() - 1
+			$oShape = $oShapes.getByIndex($i)
+			If Not IsObj($oShape) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 7, 0)
+
+			If $oShape.supportsService("com.sun.star.drawing.ControlShape") And ($oShape.Control.Parent() = $oParent) Then ; If shape is a single control, and is contained in the form.
+
+				$aoControls[$iCount][0] = $oShape
+				$aoControls[$iCount][1] = __LOCalc_FormConIdentify($oShape)
+				If @error Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 8, 0)
+
+				$iCount += 1
+
+			ElseIf $oShape.supportsService("com.sun.star.drawing.GroupShape") And ($oShape.getByIndex(0).Control.Parent() = $oParent) Then ; If shape is a group control, and the first control contained in it is contained in the form.
+				$aoControls[$iCount][0] = $oShape
+				$aoControls[$iCount][1] = $LOC_FORM_CON_TYPE_GROUP_BOX
+
+				$iCount += 1
+			EndIf
+			Sleep((IsInt(($i / $__LOCCONST_SLEEP_DIV))) ? (10) : (0))
+		Next
+
+	Else
+
+		Return SetError($__LO_STATUS_PROCESSING_ERROR, 9, 0)
+	EndIf
+
+	ReDim $aoControls[$iCount][2]
+
+	For $i = 0 To UBound($aoControls) - 1
+		If ($aoControls[$i][1] = $iControlType) And ($aoControls[$i][0].Control() = $oControl) Then Return SetError($__LO_STATUS_SUCCESS, 0, $aoControls[$i][0])
+		Sleep((IsInt(($i / $__LOCCONST_SLEEP_DIV))) ? (10) : (0))
+	Next
+
+	Return SetError($__LO_STATUS_PROCESSING_ERROR, 10, 0)
+EndFunc   ;==>__LOCalc_FormConGetObj
+
+; #INTERNAL_USE_ONLY# ===========================================================================================================
+; Name ..........: __LOCalc_FormConIdentify
+; Description ...: Identify the type of Control being called, or return the Service name of a control type.
+; Syntax ........: __LOCalc_FormConIdentify($oObj[, $iControlType = Null])
+; Parameters ....: $oObj                - A Control object returned by a previous _LOCalc_FormConInsert, _LOCalc_FormConTableConColumnAdd or _LOCalc_FormConsGetList function.
+;                  $iControlType        - [optional] (1-4194304) Default is Null. The Control Type Constant. See Constants $LOC_FORM_CON_TYPE_* as defined in LibreOfficeCalc_Constants.au3.
+; Return values .: Success: Integer or String
+;                  @Error: 0, @Extended: 0, Return: Integer = Success. Returning Constant value for Control type.
+;                  @Error: 0, @Extended: 1, Return: String = Success. Returning requested Control type's service name.
+;                  Failure: 0 and sets @Error and @Extended to non-zero.
+;                  --Input Errors--
+;                  @Error: 1, @Extended: 1 = $oObj not an Object, and $iControlType not an Integer, less than 1 or greater than 4194304. See Constants $LOC_FORM_CON_TYPE_* as defined in LibreOfficeCalc_Constants.au3.
+;                  --Processing Errors--
+;                  @Error: 3, @Extended: 1 = Failed to identify Control, or return requested Service name.
+; Author ........: donnyh13
+; Modified ......:
+; Remarks .......:
+; Related .......:
+; Link ..........:
+; Example .......: No
+; ===============================================================================================================================
+Func __LOCalc_FormConIdentify($oObj, $iControlType = Null)
+	Local $oCOM_ErrorHandler = ObjEvent("AutoIt.Error", __LOCalc_InternalComErrorHandler)
+	#forceref $oCOM_ErrorHandler
+
+	Local $avControls[23][2] = [["com.sun.star.form.component.CheckBox", $LOC_FORM_CON_TYPE_CHECK_BOX], ["com.sun.star.form.component.ComboBox", $LOC_FORM_CON_TYPE_COMBO_BOX], _
+			["com.sun.star.form.component.CurrencyField", $LOC_FORM_CON_TYPE_CURRENCY_FIELD], ["com.sun.star.form.component.DateField", $LOC_FORM_CON_TYPE_DATE_FIELD], _
+			["com.sun.star.form.component.FileControl", $LOC_FORM_CON_TYPE_FILE_SELECTION], ["com.sun.star.form.component.FormattedField", $LOC_FORM_CON_TYPE_FORMATTED_FIELD], _
+			["com.sun.star.form.component.GroupBox", $LOC_FORM_CON_TYPE_GROUP_BOX], ["com.sun.star.form.component.GroupBox", $LOC_FORM_CON_TYPE_GROUPED_CONTROL], _ ; This will never match as the previous group box will be tested first. This is added here for completeness of the constants and for creating a grouped control. com.sun.star.drawing.GroupShape
+			["com.sun.star.form.component.HiddenControl", $LOC_FORM_CON_TYPE_HIDDEN_CONTROL], ["com.sun.star.form.component.ImageButton", $LOC_FORM_CON_TYPE_IMAGE_BUTTON], _
+			["com.sun.star.form.component.DatabaseImageControl", $LOC_FORM_CON_TYPE_IMAGE_CONTROL], _ ; This seems to be used instead of this--> "com.sun.star.form.control.ImageControl"
+			["com.sun.star.form.component.FixedText", $LOC_FORM_CON_TYPE_LABEL], ["com.sun.star.form.component.ListBox", $LOC_FORM_CON_TYPE_LIST_BOX], _
+			["com.sun.star.form.component.NavigationToolBar", $LOC_FORM_CON_TYPE_NAV_BAR], ["com.sun.star.form.component.NumericField", $LOC_FORM_CON_TYPE_NUMERIC_FIELD], _
+			["com.sun.star.form.component.RadioButton", $LOC_FORM_CON_TYPE_OPTION_BUTTON], ["com.sun.star.form.component.PatternField", $LOC_FORM_CON_TYPE_PATTERN_FIELD], _
+			["com.sun.star.form.component.CommandButton", $LOC_FORM_CON_TYPE_PUSH_BUTTON], ["com.sun.star.form.component.ScrollBar", $LOC_FORM_CON_TYPE_SCROLLBAR], _
+			["com.sun.star.form.component.SpinButton", $LOC_FORM_CON_TYPE_SPIN_BUTTON], ["com.sun.star.form.component.GridControl", $LOC_FORM_CON_TYPE_TABLE_CONTROL], _
+			["com.sun.star.form.component.TextField", $LOC_FORM_CON_TYPE_TEXT_BOX], ["com.sun.star.form.component.TimeField", $LOC_FORM_CON_TYPE_TIME_FIELD]]
+
+	If Not IsObj($oObj) And Not __LO_IntIsBetween($iControlType, $LOC_FORM_CON_TYPE_CHECK_BOX, $LOC_FORM_CON_TYPE_TIME_FIELD) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
+
+	If IsObj($oObj) Then
+		If $oObj.Parent.supportsService("com.sun.star.form.component.GridControl") Then ; TableControl column, these controls aren't housed in a shape.
+			For $i = 0 To UBound($avControls) - 1
+				If ($oObj.ColumnServiceName() = $avControls[$i][0]) Then Return SetError($__LO_STATUS_SUCCESS, 0, $avControls[$i][1])
+			Next
+
+		ElseIf $oObj.supportsService("com.sun.star.drawing.GroupShape") Then ; If a Group shape, it is a Grouped control.
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_FORM_CON_TYPE_GROUPED_CONTROL)
+
+		ElseIf $oObj.supportsService("com.sun.star.form.component.HiddenControl") Then
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_FORM_CON_TYPE_HIDDEN_CONTROL)
+
+		Else     ; Normal control housed in a shape.
+			For $i = 0 To UBound($avControls) - 1
+				If $oObj.Control.supportsService($avControls[$i][0]) Then Return SetError($__LO_STATUS_SUCCESS, 0, $avControls[$i][1])
+			Next
+		EndIf
+
+	ElseIf IsInt($iControlType) Then
+		For $i = 0 To UBound($avControls) - 1
+			If ($avControls[$i][1] = $iControlType) Then Return SetError($__LO_STATUS_SUCCESS, 1, $avControls[$i][0])
+		Next
+	EndIf
+
+	Return SetError($__LO_STATUS_PROCESSING_ERROR, 1, 0)
+EndFunc   ;==>__LOCalc_FormConIdentify
+
+; #INTERNAL_USE_ONLY# ===========================================================================================================
+; Name ..........: __LOCalc_FormConSetGetFontDesc
+; Description ...: Set or Retrieve a Control's Font values.
+; Syntax ........: __LOCalc_FormConSetGetFontDesc(ByRef $oControl[, $mFontDesc = Null])
+; Parameters ....: $oControl            - A Control object returned by a previous _LOCalc_FormConInsert or _LOCalc_FormConsGetList function.
+;                  $mFontDesc           - [optional] Default is Null. A Font descriptor Map returned by a previous _LOCalc_FontDescCreate or _LOCalc_FontDescEdit function.
+; Return values .: Success: 1 or Map
+;                  @Error: 0, @Extended: 0, Return: 1 = Success. Settings were successfully set.
+;                  @Error: 0, @Extended: 1, Return: Map = Success. All optional parameters were called with Null, returning current settings as a Map.
+;                  Failure: 0 and sets @Error and @Extended to non-zero.
+;                  --Input Errors--
+;                  @Error: 1, @Extended: 1 = $oControl not an Object.
+;                  @Error: 1, @Extended: 2 = $mFontDesc not a Map.
+;                  --Property Setting Errors--
+;                  @Error: 4, @Extended: ? = Some settings were not successfully set. Use BitAND to test @Extended for following values:
+;                  |                               1 = Error setting Font Name.
+;                  |                               2 = Error setting Font Weight.
+;                  |                               4 = Error setting Font Posture.
+;                  |                               8 = Error setting Font Size.
+;                  |                               16 = Error setting Font Color.
+;                  |                               32 = Error setting Font Underline Style.
+;                  |                               64 = Error setting Font Underline Color.
+;                  |                               128 = Error setting Font Strikeout Style.
+;                  |                               256 = Error setting Individual Word mode.
+;                  |                               512 = Error setting Font Relief.
+; Author ........: donnyh13
+; Modified ......:
+; Remarks .......: To retrieve the current value(s): Omit all optional parameters, or pass Null for each parameter.
+; Related .......:
+; Link ..........:
+; Example .......: No
+; ===============================================================================================================================
+Func __LOCalc_FormConSetGetFontDesc(ByRef $oControl, $mFontDesc = Null)
+	Local $oCOM_ErrorHandler = ObjEvent("AutoIt.Error", __LOCalc_InternalComErrorHandler)
+	#forceref $oCOM_ErrorHandler
+
+	Local $iError = 0
+	Local $mControlFontDesc[]
+
+	If Not IsObj($oControl) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
+
+	If __LO_VarsAreNull($mFontDesc) Then
+		$mControlFontDesc.CharFontName = $oControl.CharFontName()
+		$mControlFontDesc.CharWeight = $oControl.CharWeight()
+		$mControlFontDesc.CharPosture = $oControl.CharPosture()
+		$mControlFontDesc.CharHeight = $oControl.CharHeight()
+		$mControlFontDesc.CharColor = $oControl.CharColor()
+		$mControlFontDesc.CharUnderline = $oControl.CharUnderline()
+		$mControlFontDesc.CharUnderlineColor = $oControl.CharUnderlineColor()
+		$mControlFontDesc.CharStrikeout = $oControl.CharStrikeout()
+		$mControlFontDesc.CharWordMode = $oControl.CharWordMode()
+		$mControlFontDesc.CharRelief = $oControl.CharRelief()
+
+		Return SetError($__LO_STATUS_SUCCESS, 1, $mControlFontDesc)
+	EndIf
+
+	If Not IsMap($mFontDesc) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
+
+	$oControl.CharFontName = $mFontDesc.CharFontName
+	$iError = ($oControl.CharFontName() = $mFontDesc.CharFontName) ? ($iError) : (BitOR($iError, 1))
+
+	$oControl.CharWeight = $mFontDesc.CharWeight
+	$iError = (__LO_IntIsBetween($oControl.CharWeight(), $mFontDesc.CharWeight - 50, $mFontDesc.CharWeight + 50)) ? ($iError) : (BitOR($iError, 2))
+
+	$oControl.CharPosture = $mFontDesc.CharPosture
+	$iError = ($oControl.CharPosture() = $mFontDesc.CharPosture) ? ($iError) : (BitOR($iError, 4))
+
+	$oControl.CharHeight = $mFontDesc.CharHeight
+	$iError = ($oControl.CharHeight() = $mFontDesc.CharHeight) ? ($iError) : (BitOR($iError, 8))
+
+	$oControl.CharColor = $mFontDesc.CharColor
+	$iError = ($oControl.CharColor() = $mFontDesc.CharColor) ? ($iError) : (BitOR($iError, 16))
+
+	$oControl.CharUnderline = $mFontDesc.CharUnderline
+	$iError = ($oControl.CharUnderline() = $mFontDesc.CharUnderline) ? ($iError) : (BitOR($iError, 32))
+
+	$oControl.CharUnderlineColor = $mFontDesc.CharUnderlineColor
+	$iError = ($oControl.CharUnderlineColor() = $mFontDesc.CharUnderlineColor) ? ($iError) : (BitOR($iError, 64))
+
+	$oControl.CharStrikeout = $mFontDesc.CharStrikeout
+	$iError = ($oControl.CharStrikeout() = $mFontDesc.CharStrikeout) ? ($iError) : (BitOR($iError, 128))
+
+	$oControl.CharWordMode = $mFontDesc.CharWordMode
+	$iError = ($oControl.CharWordMode() = $mFontDesc.CharWordMode) ? ($iError) : (BitOR($iError, 256))
+
+	$oControl.CharRelief = $mFontDesc.CharRelief
+	$iError = ($oControl.CharRelief() = $mFontDesc.CharRelief) ? ($iError) : (BitOR($iError, 512))
+
+	Return ($iError > 0) ? (SetError($__LO_STATUS_PROP_SETTING_ERROR, $iError, 0)) : (SetError($__LO_STATUS_SUCCESS, 0, 1))
+EndFunc   ;==>__LOCalc_FormConSetGetFontDesc
 
 ; #INTERNAL_USE_ONLY# ===========================================================================================================
 ; Name ..........: __LOCalc_Internal_CursorGetType

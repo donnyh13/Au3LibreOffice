@@ -21,7 +21,19 @@
 ; Set to 0 for no pause in a loop.
 Global Const $__LOCCONST_SLEEP_DIV = 0
 
-#Tidy_ILC_Pos=65
+#Tidy_ILC_Pos=80
+
+; Horizontal Alignment
+Global Const _                                                  ; com.sun.star.text.HorizontalAdjust
+		$LOC_ALIGN_HORI_LEFT = 0, _                             ; Horizontally align the object to the Left.
+		$LOC_ALIGN_HORI_CENTER = 1, _                           ; Horizontally align the object to the Center.
+		$LOC_ALIGN_HORI_RIGHT = 2                               ; Horizontally align the object to the Right.
+
+; Vertical Alignment
+Global Const _                                                  ; com.sun.star.style.VerticalAlignment
+		$LOC_ALIGN_VERT_TOP = 0, _                              ; Vertically Align the object to the Top.
+		$LOC_ALIGN_VERT_MIDDLE = 1, _                           ; Vertically Align the object to the Middle.
+		$LOC_ALIGN_VERT_BOTTOM = 2                              ; Vertically Align the object to the Bottom.
 
 ; Fill Style Type Constants
 Global Enum _                                                   ; com.sun.star.drawing.FillStyle
@@ -416,6 +428,211 @@ Global Const _                                                  ; com.sun.star.s
 		$LOC_FILTER_OPERATOR_AND = 0, _                         ; Both conditions have to be fulfilled.
 		$LOC_FILTER_OPERATOR_OR = 1                             ; At least one of the conditions has to be fulfilled.
 
+; Form Content Type.
+Global Const _                                                  ; com.sun.star.sdb.CommandType
+		$LOC_FORM_CONTENT_TYPE_TABLE = 0, _                     ; The Data source is a Table.
+		$LOC_FORM_CONTENT_TYPE_QUERY = 1, _                     ; The Data source is a Query.
+		$LOC_FORM_CONTENT_TYPE_SQL = 2                          ; The Data source is a SQL Command.
+
+; Form Control Border Type.
+Global Const _                                                  ; "com.sun.star.awt.VisualEffect"
+		$LOC_FORM_CON_BORDER_WITHOUT = 0, _                     ; No Effect.
+		$LOC_FORM_CON_BORDER_3D = 1, _                          ; 3D visual effect.
+		$LOC_FORM_CON_BORDER_FLAT = 2                           ; Flat/simple visual effect.
+
+; Form Control Button/Box State.
+Global Const _                                                  ; "com.sun.star.awt.UnoControlCheckBoxModel" -- "State"
+		$LOC_FORM_CON_CHKBX_STATE_NOT_SELECTED = 0, _           ; Not Checked.
+		$LOC_FORM_CON_CHKBX_STATE_SELECTED = 1, _               ; Checked.
+		$LOC_FORM_CON_CHKBX_STATE_NOT_DEFINED = 2               ; Don't know/TriState setting.
+
+; Date Field Format
+Global Const _                                                  ; "com.sun.star.awt.UnoControlDateFieldModel:DateFormat"
+		$LOC_FORM_CON_DATE_FRMT_SYSTEM_SHORT = 0, _             ; Standard (Short)
+		$LOC_FORM_CON_DATE_FRMT_SYSTEM_SHORT_YY = 1, _          ; Standard (Short YY)
+		$LOC_FORM_CON_DATE_FRMT_SYSTEM_SHORT_YYYY = 2, _        ; Standard (Short YYYY)
+		$LOC_FORM_CON_DATE_FRMT_SYSTEM_LONG = 3, _              ; Standard (Long)
+		$LOC_FORM_CON_DATE_FRMT_SHORT_DDMMYY = 4, _             ; DD/MM/YY
+		$LOC_FORM_CON_DATE_FRMT_SHORT_MMDDYY = 5, _             ; MM/DD/YY
+		$LOC_FORM_CON_DATE_FRMT_SHORT_YYMMDD = 6, _             ; YY/MM/DD
+		$LOC_FORM_CON_DATE_FRMT_SHORT_DDMMYYYY = 7, _           ; DD/MM/YYYY
+		$LOC_FORM_CON_DATE_FRMT_SHORT_MMDDYYYY = 8, _           ; MM/DD/YYYY
+		$LOC_FORM_CON_DATE_FRMT_SHORT_YYYYMMDD = 9, _           ; YYYY/MM/DD
+		$LOC_FORM_CON_DATE_FRMT_SHORT_YY_MM_DD = 10, _          ; YY-MM-DD
+		$LOC_FORM_CON_DATE_FRMT_SHORT_YYYY_MM_DD = 11           ; YYYY-MM-DD
+
+; Form Control Events
+Global Const _
+		$LOC_FORM_CON_EVENT_ACTION_APPROVE = "approveAction", _ ; Approve action. XApproveActionListener
+		$LOC_FORM_CON_EVENT_ACTION_EXECUTE = "actionPerformed", _ ; Execute action. XActionListener
+		$LOC_FORM_CON_EVENT_CHANGED = "changed", _              ; Changed. XChangeListener
+		$LOC_FORM_CON_EVENT_ERROR_OCCURRED = "errorOccured", _  ; Error occurred. XSQLErrorListener
+		$LOC_FORM_CON_EVENT_FOCUS_LOST = "focusLost", _         ; When losing focus. XFocusListener
+		$LOC_FORM_CON_EVENT_FOCUS_RECEIVED = "focusGained", _   ; When receiving focus. XFocusListener
+		$LOC_FORM_CON_EVENT_KEY_PRESSED = "keyPressed", _       ; Key pressed. XKeyListener
+		$LOC_FORM_CON_EVENT_KEY_RELEASED = "keyReleased", _     ; Key released. XKeyListener
+		$LOC_FORM_CON_EVENT_MOUSE_BTN_PRESSED = "mousePressed", _ ; Mouse button pressed. XMouseListener
+		$LOC_FORM_CON_EVENT_MOUSE_BTN_RELEASED = "mouseReleased", _ ; Mouse button released. XMouseListener
+		$LOC_FORM_CON_EVENT_MOUSE_INSIDE = "mouseEntered", _    ; Mouse inside. XMouseListener
+		$LOC_FORM_CON_EVENT_MOUSE_MOVED = "mouseMoved", _       ; Mouse moved. XMouseMotionListener
+		$LOC_FORM_CON_EVENT_MOUSE_MOVED_WITH_BTN_PRESSED = "mouseDragged", _ ; Mouse moved while key pressed. XMouseMotionListener
+		$LOC_FORM_CON_EVENT_MOUSE_OUTSIDE = "mouseExited", _    ; Mouse outside. XMouseListener
+		$LOC_FORM_CON_EVENT_RESET_AFTER = "resetted", _         ; After resetting. XResetListener
+		$LOC_FORM_CON_EVENT_RESET_PRIOR = "approveReset", _     ; Prior to reset. XResetListener
+		$LOC_FORM_CON_EVENT_STATUS_CHANGED = "itemStateChanged", _ ; Item status changed. XItemListener
+		$LOC_FORM_CON_EVENT_TEXT_MODIFIED = "textChanged", _    ; Text modified. XTextListener
+		$LOC_FORM_CON_EVENT_UPDATE_AFTER = "updated", _         ; After updating. XUpdateListener
+		$LOC_FORM_CON_EVENT_UPDATE_BEFORE = "approveUpdate", _  ; Before updating. XUpdateListener
+		$LOC_FORM_CON_EVENT_WHILE_ADJUSTING = "adjustmentValueChanged" ; While adjusting. XadjustmentListener
+
+; Form Control Image Alignment.
+Global Const _                                                  ; "com.sun.star.awt.ImagePosition"
+		$LOC_FORM_CON_IMG_ALIGN_LEFT_TOP = 0, _                 ; Specifies that the image should be positioned at the left of, and top-aligned to, the other object.
+		$LOC_FORM_CON_IMG_ALIGN_LEFT_CENTER = 1, _              ; Specifies that the image should be positioned at the left of, and vertically centered to, the other object.
+		$LOC_FORM_CON_IMG_ALIGN_LEFT_BOTTOM = 2, _              ; Specifies that the image should be positioned at the left of, and bottom-aligned to, the other object.
+		$LOC_FORM_CON_IMG_ALIGN_RIGHT_TOP = 3, _                ; Specifies that the image should be positioned at the right of, and top-aligned to, the other object.
+		$LOC_FORM_CON_IMG_ALIGN_RIGHT_CENTER = 4, _             ; Specifies that the image should be positioned at the right of, and vertically centered to, the other object.
+		$LOC_FORM_CON_IMG_ALIGN_RIGHT_BOTTOM = 5, _             ; Specifies that the image should be positioned at the right of, and bottom-aligned to, the other object.
+		$LOC_FORM_CON_IMG_ALIGN_ABOVE_LEFT = 6, _               ; Specifies that the image should be positioned above and left-aligned to the other object.
+		$LOC_FORM_CON_IMG_ALIGN_ABOVE_CENTER = 7, _             ; Specifies that the image should be positioned above and horizontally centered to the other object.
+		$LOC_FORM_CON_IMG_ALIGN_ABOVE_RIGHT = 8, _              ; Specifies that the image should be positioned above and right-aligned to the other object.
+		$LOC_FORM_CON_IMG_ALIGN_BELOW_LEFT = 9, _               ; Specifies that the image should be positioned below and left-aligned to the other object.
+		$LOC_FORM_CON_IMG_ALIGN_BELOW_CENTER = 10, _            ; Specifies that the image should be positioned below and horizontally centered to the other object.
+		$LOC_FORM_CON_IMG_ALIGN_BELOW_RIGHT = 11, _             ; Specifies that the image should be positioned below and right-aligned centered to the other object.
+		$LOC_FORM_CON_IMG_ALIGN_CENTERED = 12                   ; Specifies that the image should be horizontally and vertically centered to the other object.
+
+; Form Control Image Scale.
+Global Const _                                                  ; "com.sun.star.awt.ImageScaleMode"
+		$LOC_FORM_CON_IMG_BTN_SCALE_NONE = 0, _                 ; No scaling should happen at all.
+		$LOC_FORM_CON_IMG_BTN_SCALE_KEEP_ASPECT = 1, _          ; The image should be scaled up or down to the size of the surrounding area by keeping its aspect ratio.
+		$LOC_FORM_CON_IMG_BTN_SCALE_FIT = 2                     ; The image should be scaled up or down to the size of the surrounding area, he image will finally cover all of the surrounding area, but its dimensions might be distorted.
+
+; Form Control Mouse Wheel Behaviour.
+Global Const _                                                  ; "com.sun.star.awt.MouseWheelBehavior"
+		$LOC_FORM_CON_MOUSE_SCROLL_DISABLED = 0, _              ; The mouse wheel cannot be used to scroll through the control's content.
+		$LOC_FORM_CON_MOUSE_SCROLL_FOCUS = 1, _                 ; The mouse can only be used to scroll through the control's content if it currently has the focus.
+		$LOC_FORM_CON_MOUSE_SCROLL_ALWAYS = 2                   ; The mouse can be used to scroll through the control's content, no matter whether or not it has the focus, as long as the mouse pointer is over the control.
+
+; Form Control Push Button Action.
+Global Enum _
+		$LOC_FORM_CON_PUSH_CMD_NONE, _                          ; 0 No action occurs.
+		$LOC_FORM_CON_PUSH_CMD_SUBMIT_FORM, _                   ; 1 Submit the data that is entered in other control fields to the current form.
+		$LOC_FORM_CON_PUSH_CMD_RESET_FORM, _                    ; 2 Resets the settings in other control fields to the predefined defaults.
+		$LOC_FORM_CON_PUSH_CMD_OPEN, _                          ; 3 Opens the URL that is specified under URL.
+		$LOC_FORM_CON_PUSH_CMD_FIRST_REC, _                     ; 4 Moves the current form to the first record.
+		$LOC_FORM_CON_PUSH_CMD_LAST_REC, _                      ; 5 Moves the current form to the last record.
+		$LOC_FORM_CON_PUSH_CMD_NEXT_REC, _                      ; 6 Moves the current form to the next record.
+		$LOC_FORM_CON_PUSH_CMD_PREV_REC, _                      ; 7 Moves the current form to the previous record.
+		$LOC_FORM_CON_PUSH_CMD_SAVE_REC, _                      ; 8 Saves the current record, if necessary.
+		$LOC_FORM_CON_PUSH_CMD_UNDO, _                          ; 9 Reverses the changes in the current record.
+		$LOC_FORM_CON_PUSH_CMD_NEW_REC, _                       ; 10 Moves the current form to the insert row.
+		$LOC_FORM_CON_PUSH_CMD_DELETE_REC, _                    ; 11 Deletes the current record.
+		$LOC_FORM_CON_PUSH_CMD_REFRESH_FORM                     ; 12 Reloads the most recently saved version of the current form.
+
+; Form Control Scrollbars.
+Global Enum _
+		$LOC_FORM_CON_SCROLL_NONE, _                            ; 0 No Scrollbars are added.
+		$LOC_FORM_CON_SCROLL_HORI, _                            ; 1 A Horizontal Scrollbar is added.
+		$LOC_FORM_CON_SCROLL_VERT, _                            ; 2 A Vertical Scrollbar is added.
+		$LOC_FORM_CON_SCROLL_BOTH                               ; 3 Both a Horizontal and Vertical Scrollbar is added.
+
+; Form Control List Source Type.
+Global Const _                                                  ; "com.sun.star.form.ListSourceType"
+		$LOC_FORM_CON_SOURCE_TYPE_VALUE_LIST = 0, _             ; The control should be filled with a list of string values.
+		$LOC_FORM_CON_SOURCE_TYPE_TABLE = 1, _                  ; The control should be filled with the data of a table.
+		$LOC_FORM_CON_SOURCE_TYPE_QUERY = 2, _                  ; The control should be filled with the results of a database query.
+		$LOC_FORM_CON_SOURCE_TYPE_SQL = 3, _                    ; The control should be filled with the results of a database statement.
+		$LOC_FORM_CON_SOURCE_TYPE_SQL_NATIVE = 4, _             ; The control should be filled with the results of a database statement, which is not evaluated by the database engine.
+		$LOC_FORM_CON_SOURCE_TYPE_TABLE_FIELDS = 5              ; The control should be filled with the field names of a database table.
+
+; Form Control Spin Button and Scrollbar Orientation.
+Global Enum _
+		$LOC_FORM_CON_SPINSCROLL_ORIENT_HORI, _                 ; 0 The Spin Button or Scrollbar is Horizontally Oriented.
+		$LOC_FORM_CON_SPINSCROLL_ORIENT_VERT                    ; 1 The Spin Button or Scrollbar is Vertically Oriented.
+
+; Time Field Format
+Global Const _                                                  ; "com.sun.star.awt.UnoControlTimeFieldModel:TimeFormat"
+		$LOC_FORM_CON_TIME_FRMT_24_SHORT = 0, _                 ; HH:MM
+		$LOC_FORM_CON_TIME_FRMT_24_LONG = 1, _                  ; HH:MM:SS
+		$LOC_FORM_CON_TIME_FRMT_12_SHORT = 2, _                 ; HH:MM AM/PM
+		$LOC_FORM_CON_TIME_FRMT_12_LONG = 3, _                  ; HH:MM:SS AM/PM
+		$LOC_FORM_CON_TIME_FRMT_DURATION_SHORT = 4, _           ; - May not be available?
+		$LOC_FORM_CON_TIME_FRMT_DURATION_LONG = 5               ; - May not be available?
+
+; Form Control Line Break type.
+Global Enum _
+		$LOC_FORM_CON_TXT_TYPE_SINGLE_LINE, _                   ; 0 No line-breaks are used.
+		$LOC_FORM_CON_TXT_TYPE_MULTI_LINE, _                    ; 1 Line-breaks may be used.
+		$LOC_FORM_CON_TXT_TYPE_MULTI_LINE_FORMATTED             ; 2 Line-breaks may be used and text can be formatted. Cannot bind the control to a database field.
+
+; Form Control Type.
+Global Enum Step *2 _
+		$LOC_FORM_CON_TYPE_CHECK_BOX = 1, _                     ; 1 CHECKBOX
+		$LOC_FORM_CON_TYPE_COMBO_BOX, _                         ; 2 COMBOBOX
+		$LOC_FORM_CON_TYPE_CURRENCY_FIELD, _                    ; 4 CURRENCY_FIELD
+		$LOC_FORM_CON_TYPE_DATE_FIELD, _                        ; 8 DATE_FIELD
+		$LOC_FORM_CON_TYPE_FILE_SELECTION, _                    ; 16 FILE_CONTROL
+		$LOC_FORM_CON_TYPE_FORMATTED_FIELD, _                   ; 32 FORMATTED_FIELD
+		$LOC_FORM_CON_TYPE_GROUP_BOX, _                         ; 64 GROUP_BOX
+		$LOC_FORM_CON_TYPE_GROUPED_CONTROL, _                   ; 128 A Group of Controls, consisting of a Group box and various controls.
+		$LOC_FORM_CON_TYPE_HIDDEN_CONTROL, _                    ; 256 HIDDEN_CONTROL
+		$LOC_FORM_CON_TYPE_IMAGE_BUTTON, _                      ; 512 IMAGE_BUTTON
+		$LOC_FORM_CON_TYPE_IMAGE_CONTROL, _                     ; 1024 IMAGE_CONTROL
+		$LOC_FORM_CON_TYPE_LABEL, _                             ; 2048 FIXED_TEXT
+		$LOC_FORM_CON_TYPE_LIST_BOX, _                          ; 4096 LIST_BOX
+		$LOC_FORM_CON_TYPE_NAV_BAR, _                           ; 8192 NAV_TOOLBAR
+		$LOC_FORM_CON_TYPE_NUMERIC_FIELD, _                     ; 16384 NUMERIC_FIELD
+		$LOC_FORM_CON_TYPE_OPTION_BUTTON, _                     ; 32768 RADIO_BUTTON
+		$LOC_FORM_CON_TYPE_PATTERN_FIELD, _                     ; 65536 PATTERN_FIELD
+		$LOC_FORM_CON_TYPE_PUSH_BUTTON, _                       ; 131072 COMMAND_BUTTON
+		$LOC_FORM_CON_TYPE_SCROLLBAR, _                         ; 262144  Scrollbar
+		$LOC_FORM_CON_TYPE_SPIN_BUTTON, _                       ; 524288  Spin Button
+		$LOC_FORM_CON_TYPE_TABLE_CONTROL, _                     ; 1048576  GRID_CONTROL
+		$LOC_FORM_CON_TYPE_TEXT_BOX, _                          ; 2097152  TEXT_FIELD
+		$LOC_FORM_CON_TYPE_TIME_FIELD, _                        ; 4194304  TIME_FIELD
+		$LOC_FORM_CON_TYPE_ALL = 8388607                        ; 8388607 All of the above Control Types. (This value is the BitOR value of all above)
+
+; Form Tab Key Action.
+Global Const _                                                  ; com.sun.star.form.TabulatorCycle
+		$LOC_FORM_CYCLE_MODE_ALL_RECORDS = 0, _                 ; Pressing the TAB key from the last control moves the focus to the first control in the tab order of the next record.
+		$LOC_FORM_CYCLE_MODE_ACTIVE_RECORD = 1, _               ; Pressing the TAB key from the last control moves the focus to the first control in the tab order of the same record.
+		$LOC_FORM_CYCLE_MODE_CURRENT_PAGE = 2                   ; Pressing the TAB key from the last control of a form moves the focus to the first control of the next form in the tab order.
+
+; Form Events
+Global Const _
+		$LOC_FORM_EVENT_CONFIRM_DELETION = "confirmDelete", _   ; Confirm deletion. XConfirmDeleteListener
+		$LOC_FORM_EVENT_ERROR_OCCURRED = "errorOccured", _      ; Error occurred. XSQLErrorListener
+		$LOC_FORM_EVENT_FILL_PARAMS = "approveParameter", _     ; Fill parameters. XDatabaseParameterListener
+		$LOC_FORM_EVENT_LOADING_WHEN = "loaded", _              ; When loading. XLoadListener
+		$LOC_FORM_EVENT_RECORD_ACTION_AFTER = "rowChanged", _   ; After record action. XRowSetListener
+		$LOC_FORM_EVENT_RECORD_ACTION_BEFORE = "approveRowChange", _ ; Before record action. XRowSetApproveListener
+		$LOC_FORM_EVENT_RECORD_CHANGE_AFTER = "cursorMoved", _  ; After record change. XRowSetListener
+		$LOC_FORM_EVENT_RECORD_CHANGE_BEFORE = "approveCursorMove", _ ; Before record change. XRowSetApproveListener
+		$LOC_FORM_EVENT_RELOAD_BEFORE = "reloading", _          ; Before reloading. XLoadListener
+		$LOC_FORM_EVENT_RELOAD_WHEN = "reloaded", _             ; When reloading. XLoadListener
+		$LOC_FORM_EVENT_RESET_AFTER = "resetted", _             ; After resetting. XResetListener
+		$LOC_FORM_EVENT_RESET_PRIOR = "approveReset", _         ; Prior to reset. XResetListener
+		$LOC_FORM_EVENT_SUBMIT_BEFORE = "approveSubmit", _      ; Before submitting. XSubmitListener
+		$LOC_FORM_EVENT_UNLOAD_BEFORE = "unloading", _          ; Before unloading. XLoadListener
+		$LOC_FORM_EVENT_UNLOAD_WHEN = "unloaded"                ; When unloading. XLoadListener
+
+; Form Navigation Bar Mode.
+Global Const _                                                  ; com.sun.star.form.NavigationBarMode
+		$LOC_FORM_NAV_BAR_MODE_NO = 0, _                        ; No navigation bar is provided.
+		$LOC_FORM_NAV_BAR_MODE_YES = 1, _                       ; A navigation bar is provided.
+		$LOC_FORM_NAV_BAR_MODE_PARENT = 2                       ; A navigation bar is provided and navigation will be performed on the parent of the current/active form.
+
+; Form Submit type.
+Global Const _
+		$LOC_FORM_SUBMIT_ENCODING_URL = 0, _                    ; Specifies to use "application/x-www-form-urlencoded" as submit encoding.
+		$LOC_FORM_SUBMIT_ENCODING_MULTIPART = 1, _              ; Specifies to use "multipart/form-data" as submit encoding.
+		$LOC_FORM_SUBMIT_ENCODING_TEXT = 2                      ; Specifies to use "text/plain"
+
+; Form Submit Method.
+Global Const _
+		$LOC_FORM_SUBMIT_METHOD_GET = 0, _                      ; Specifies to append the input information of a form to the target URL as parameters.
+		$LOC_FORM_SUBMIT_METHOD_POST = 1                        ; Specifies to send the input information in a data body.
+
 ; Format Key Type
 Global Const _                                                  ; com.sun.star.util.NumberFormat
 		$LOC_FORMAT_KEYS_ALL = 0, _                             ; Returns All number formats.
@@ -440,6 +657,14 @@ Global Const _                                                  ; com.sun.star.s
 		$LOC_FORMULA_RESULT_TYPE_STRING = 2, _                  ; The formula's result is a string.
 		$LOC_FORMULA_RESULT_TYPE_ERROR = 4, _                   ; The formula has an error of some form.
 		$LOC_FORMULA_RESULT_TYPE_ALL = 7                        ; All of the above types.
+
+; Frame Target
+Global Const _
+		$LOC_FRAME_TARGET_NONE = "", _                          ;
+		$LOC_FRAME_TARGET_TOP = "_top", _                       ; File opens in the topmost frame in the hierarchy.
+		$LOC_FRAME_TARGET_PARENT = "_parent", _                 ; File opens in the parent frame of the current frame. If there is no parent frame, the current frame is used.
+		$LOC_FRAME_TARGET_BLANK = "_blank", _                   ; File opens in a new page.
+		$LOC_FRAME_TARGET_SELF = "_self"                        ; File opens in the current frame.
 
 ; Gradient Names
 Global Const _

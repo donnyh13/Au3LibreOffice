@@ -32,6 +32,137 @@ Go to [legend](#legend---types-of-changes) for further information about the typ
 
 - Fixed a few headers with bad error description formatting.
 
+### LibreOfficeCalc
+
+#### Added
+
+- $LOC_ALIGN_HORI_*
+- $LOC_ALIGN_VERT_*
+- $LOC_FRAME_TARGET_*
+- Form Constants:
+  - $LOC_FORM_CONTENT_TYPE_*
+  - $LOC_FORM_CON_BORDER_*
+  - $LOC_FORM_CON_CHKBX_STATE_*
+  - $LOC_FORM_CON_DATE_FRMT_*
+  - $LOC_FORM_CON_EVENT_*
+  - $LOC_FORM_CON_IMG_ALIGN_*
+  - $LOC_FORM_CON_IMG_BTN_SCALE_*
+  - $LOC_FORM_CON_MOUSE_SCROLL_*
+  - $LOC_FORM_CON_PUSH_CMD_*
+  - $LOC_FORM_CON_SCROLL_*
+  - $LOC_FORM_CON_SOURCE_TYPE_*
+  - $LOC_FORM_CON_SPINSCROLL_ORIENT_*
+  - $LOC_FORM_CON_TIME_FRMT_*
+  - $LOC_FORM_CON_TXT_TYPE_*
+  - $LOC_FORM_CON_TYPE_*
+  - $LOC_FORM_CYCLE_MODE_*
+  - $LOC_FORM_EVENT_*
+  - $LOC_FORM_NAV_BAR_MODE_*
+  - $LOC_FORM_SUBMIT_ENCODING_*
+  - $LOC_FORM_SUBMIT_METHOD_*
+- _LOCalc_DateStructCreate
+- _LOCalc_DateStructModify
+- _LOCalc_DocExecuteDispatch
+- _LOCalc_FontDescCreate
+- _LOCalc_FontDescEdit
+- __LOCalc_DateStructCompare
+- __LOCalc_FormConGetObj
+- __LOCalc_FormConIdentify
+- __LOCalc_FormConSetGetFontDesc
+- Form Functions:
+  - _LOCalc_FormAdd
+  - _LOCalc_FormConCheckBoxData
+  - _LOCalc_FormConCheckBoxGeneral
+  - _LOCalc_FormConCheckBoxState
+  - _LOCalc_FormConComboBoxData
+  - _LOCalc_FormConComboBoxGeneral
+  - _LOCalc_FormConComboBoxValue
+  - _LOCalc_FormConCurrencyFieldData
+  - _LOCalc_FormConCurrencyFieldGeneral
+  - _LOCalc_FormConCurrencyFieldValue
+  - _LOCalc_FormConDateFieldData
+  - _LOCalc_FormConDateFieldGeneral
+  - _LOCalc_FormConDateFieldValue
+  - _LOCalc_FormConDelete
+  - _LOCalc_FormConEvents
+  - _LOCalc_FormConFileSelFieldGeneral
+  - _LOCalc_FormConFileSelFieldValue
+  - _LOCalc_FormConFormattedFieldData
+  - _LOCalc_FormConFormattedFieldGeneral
+  - _LOCalc_FormConFormattedFieldValue
+  - _LOCalc_FormConGetParent
+  - _LOCalc_FormConGroupBoxGeneral
+  - _LOCalc_FormConHiddenGeneral
+  - _LOCalc_FormConImageButtonGeneral
+  - _LOCalc_FormConImageControlData
+  - _LOCalc_FormConImageControlGeneral
+  - _LOCalc_FormConInsert
+  - _LOCalc_FormConLabelGeneral
+  - _LOCalc_FormConListBoxData
+  - _LOCalc_FormConListBoxGeneral
+  - _LOCalc_FormConListBoxGetCount
+  - _LOCalc_FormConListBoxSelection
+  - _LOCalc_FormConNavBarGeneral
+  - _LOCalc_FormConNumericFieldData
+  - _LOCalc_FormConNumericFieldGeneral
+  - _LOCalc_FormConNumericFieldValue
+  - _LOCalc_FormConOptionButtonData
+  - _LOCalc_FormConOptionButtonGeneral
+  - _LOCalc_FormConOptionButtonState
+  - _LOCalc_FormConPatternFieldData
+  - _LOCalc_FormConPatternFieldGeneral
+  - _LOCalc_FormConPatternFieldValue
+  - _LOCalc_FormConPosition
+  - _LOCalc_FormConPushButtonGeneral
+  - _LOCalc_FormConPushButtonState
+  - _LOCalc_FormConScrollbarData
+  - _LOCalc_FormConScrollbarGeneral
+  - _LOCalc_FormConScrollbarValue
+  - _LOCalc_FormConsGetList
+  - _LOCalc_FormConSize
+  - _LOCalc_FormConSpinBtnData
+  - _LOCalc_FormConSpinBtnGeneral
+  - _LOCalc_FormConSpinBtnValue
+  - _LOCalc_FormConTableConCheckBoxData
+  - _LOCalc_FormConTableConCheckBoxGeneral
+  - _LOCalc_FormConTableConColumnAdd
+  - _LOCalc_FormConTableConColumnDelete
+  - _LOCalc_FormConTableConColumnsGetList
+  - _LOCalc_FormConTableConComboBoxData
+  - _LOCalc_FormConTableConComboBoxGeneral
+  - _LOCalc_FormConTableConCurrencyFieldData
+  - _LOCalc_FormConTableConCurrencyFieldGeneral
+  - _LOCalc_FormConTableConDateFieldData
+  - _LOCalc_FormConTableConDateFieldGeneral
+  - _LOCalc_FormConTableConFormattedFieldData
+  - _LOCalc_FormConTableConFormattedFieldGeneral
+  - _LOCalc_FormConTableConGeneral
+  - _LOCalc_FormConTableConListBoxData
+  - _LOCalc_FormConTableConListBoxGeneral
+  - _LOCalc_FormConTableConNumericFieldData
+  - _LOCalc_FormConTableConNumericFieldGeneral
+  - _LOCalc_FormConTableConPatternFieldData
+  - _LOCalc_FormConTableConPatternFieldGeneral
+  - _LOCalc_FormConTableConTextBoxData
+  - _LOCalc_FormConTableConTextBoxGeneral
+  - _LOCalc_FormConTableConTimeFieldData
+  - _LOCalc_FormConTableConTimeFieldGeneral
+  - _LOCalc_FormConTextBoxCreateTextCursor
+  - _LOCalc_FormConTextBoxData
+  - _LOCalc_FormConTextBoxGeneral
+  - _LOCalc_FormConTimeFieldData
+  - _LOCalc_FormConTimeFieldGeneral
+  - _LOCalc_FormConTimeFieldValue
+  - _LOCalc_FormDelete
+  - _LOCalc_FormDocSettings
+  - _LOCalc_FormEvents
+  - _LOCalc_FormGetObjByIndex
+  - _LOCalc_FormParent
+  - _LOCalc_FormPropertiesData
+  - _LOCalc_FormPropertiesGeneral
+  - _LOCalc_FormsGetCount
+  - _LOCalc_FormsGetList
+
 ### LibreOfficeMath
 
 #### Fixed
