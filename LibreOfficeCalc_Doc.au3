@@ -1855,7 +1855,7 @@ EndFunc   ;==>_LOCalc_DocSelectionGet
 
 ; #FUNCTION# ====================================================================================================================
 ; Name ..........: _LOCalc_DocSelectionPaste
-; Description ...: Inserts a ParObjCopy Object at the current ViewCursor location.
+; Description ...: Inserts a ParObjCopy Object at the current Cursor location.
 ; Syntax ........: _LOCalc_DocSelectionPaste(ByRef $oDoc, ByRef $oData)
 ; Parameters ....: $oDoc                - A Document object returned by a previous _LOCalc_DocOpen, _LOCalc_DocConnect, or _LOCalc_DocCreate function.
 ;                  $oData               - A Object returned from _LOCalc_DocSelectionCopy to insert.

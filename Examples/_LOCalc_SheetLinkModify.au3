@@ -56,14 +56,14 @@ Func Example()
 	If @error Then _ERROR($oDoc, $oDoc2, $sPath, "Failed to Create a new Calc Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	; Link the Sheet "New Sheet" from Document 1 into this Document.
-	$oSheet2 = _LOCalc_SheetLink($oDoc, $oDoc2, _LOCalc_SheetName($oDoc, $oSheet), $LOC_SHEET_LINK_MODE_NORMAL, True)
+	$oSheet2 = _LOCalc_SheetLink($oDoc, $oDoc2, _LOCalc_SheetName($oSheet), $LOC_SHEET_LINK_MODE_NORMAL, True)
 	If @error Then _ERROR($oDoc, $oDoc2, $sPath, "Failed to Link Calc Sheet. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	; Activate the new Sheet
 	_LOCalc_SheetActive($oDoc2, $oSheet2)
 	If @error Then _ERROR($oDoc, $oDoc2, $sPath, "Failed to activate Sheet. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	MsgBox($MB_OK + $MB_TOPMOST, Default, "I have linked the Sheet from Document 1 into Document 2, the new sheet is called: " & _LOCalc_SheetName($oDoc2, $oSheet2))
+	MsgBox($MB_OK + $MB_TOPMOST, Default, "I have linked the Sheet from Document 1 into Document 2, the new sheet is called: " & _LOCalc_SheetName($oSheet2))
 
 	; Create a new Sheet named "Test Sheet" in the source Document.
 	$oSheet = _LOCalc_SheetAdd($oDoc, "Test Sheet")

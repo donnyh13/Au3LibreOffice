@@ -40,7 +40,7 @@ Func Example()
 	If @error Then _ERROR($oDoc, "Failed to Set A4 Cell content. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	; Copy the Sheet, name it "New Sheet"
-	$oSheet2 = _LOCalc_SheetCopy($oDoc, $oSheet, "New Sheet")
+	$oSheet2 = _LOCalc_SheetCopy($oSheet, "New Sheet")
 	If @error Then _ERROR($oDoc, "Failed to copy the sheet. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	; Activate the new Sheet

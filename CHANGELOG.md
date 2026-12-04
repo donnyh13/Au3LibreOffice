@@ -163,6 +163,14 @@ Go to [legend](#legend---types-of-changes) for further information about the typ
   - _LOCalc_FormsGetCount
   - _LOCalc_FormsGetList
 
+#### Changed
+
+- Removed $oDoc parameter:
+  - _LOCalc_PageStyleCurrent
+  - _LOCalc_SheetCopy
+  - _LOCalc_SheetMove
+  - _LOCalc_SheetName
+
 ### LibreOfficeMath
 
 #### Fixed
