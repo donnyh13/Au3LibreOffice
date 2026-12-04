@@ -2247,6 +2247,7 @@ Func __LOCalc_FormConGetObj($oControl, $iControlType)
 		Do
 			$oDoc = $oDoc.getParent()
 			If Not IsObj($oDoc) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
+
 			If $oDoc.supportsService("com.sun.star.form.Forms") Then $oForms = $oDoc
 		Until $oDoc.supportsService("com.sun.star.sheet.SpreadsheetDocument")
 
@@ -2255,6 +2256,7 @@ Func __LOCalc_FormConGetObj($oControl, $iControlType)
 		For $i = 0 To $oDoc.Sheets.getCount() - 1
 			$oSheet = $oDoc.Sheets.getByIndex($i)
 			If Not IsObj($oSheet) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 4, 0)
+
 			If ($oForms = $oSheet.DrawPage.Forms()) Then ; This sheet contains the same forms Object, so it is the parent Sheet.
 				$oParentSheet = $oSheet
 				ExitLoop
