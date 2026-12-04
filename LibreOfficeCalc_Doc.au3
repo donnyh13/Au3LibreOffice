@@ -665,7 +665,7 @@ EndFunc   ;==>_LOCalc_DocEvents
 ;                  - uno:PasteTextImportDialog -- Paste and open a paste as dialog
 ;                  - uno:PasteTransposed -- Paste transposed.
 ;                  - uno:SelectAll -- Simulates Ctrl+A being pressed at the Cursor location.
-; Related .......: _LOCalc_DocSelection
+; Related .......: _LOCalc_DocSelectionSet, _LOCalc_DocSelectionSetMulti
 ; Link ..........:
 ; Example .......: Yes
 ; ===============================================================================================================================

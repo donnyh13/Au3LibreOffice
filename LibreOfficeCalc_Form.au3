@@ -6702,8 +6702,8 @@ EndFunc   ;==>_LOCalc_FormConNavBarGeneral
 ;                  @Error: 1, @Extended: 3 = $oLinkedCell not an Object.
 ;                  @Error: 1, @Extended: 4 = Object called in $oLinkedCell not a single cell Object.
 ;                  @Error: 1, @Extended: 5 = Cell called in $oLinkedCell not located on same sheet as Control.
-;                  @Error: 1, @Extended: 3 = $sDataField not a String.
-;                  @Error: 1, @Extended: 4 = $bInputRequired not a Boolean.
+;                  @Error: 1, @Extended: 6 = $sDataField not a String.
+;                  @Error: 1, @Extended: 7 = $bInputRequired not a Boolean.
 ;                  --Initialization Errors--
 ;                  @Error: 2, @Extended: 1 = Failed to create "com.sun.star.beans.NamedValue" Struct.
 ;                  @Error: 2, @Extended: 2 = Failed to create a "com.sun.star.table.CellValueBinding" Object.
@@ -9261,15 +9261,15 @@ EndFunc   ;==>_LOCalc_FormConScrollbarData
 ;                  @Error: 1, @Extended: 13 = $iSmallChng not an Integer.
 ;                  @Error: 1, @Extended: 14 = $iLargeChng not an Integer.
 ;                  @Error: 1, @Extended: 15 = $iDelay not an Integer, less than 0 or greater than 2147483647.
-;                  @Error: 1, @Extended: 15 = $iVisibleSize not an Integer, less than 0 or greater than 2147483647.
-;                  @Error: 1, @Extended: 16 = $iOrient not an Integer, less than 0 or greater than 1. See Constants, $LOC_FORM_CON_SPINSCROLL_ORIENT_** as defined in LibreOfficeCalc_Constants.au3.
-;                  @Error: 1, @Extended: 17 = $iBackColor not an Integer, less than 0 or greater than 16777215.
-;                  @Error: 1, @Extended: 18 = $iSymbolColor not an Integer, less than 0 or greater than 16777215.
-;                  @Error: 1, @Extended: 19 = $iBorder not an Integer, less than 0 or greater than 2. See Constants $LOC_FORM_CON_BORDER_* as defined in LibreOfficeCalc_Constants.au3.
-;                  @Error: 1, @Extended: 20 = $iBorderColor not an Integer, less than 0 or greater than 16777215.
-;                  @Error: 1, @Extended: 21 = $sAddInfo not a String.
-;                  @Error: 1, @Extended: 22 = $sHelpText not a String.
-;                  @Error: 1, @Extended: 23 = $sHelpURL not a String.
+;                  @Error: 1, @Extended: 16 = $iVisibleSize not an Integer, less than 0 or greater than 2147483647.
+;                  @Error: 1, @Extended: 17 = $iOrient not an Integer, less than 0 or greater than 1. See Constants, $LOC_FORM_CON_SPINSCROLL_ORIENT_** as defined in LibreOfficeCalc_Constants.au3.
+;                  @Error: 1, @Extended: 18 = $iBackColor not an Integer, less than 0 or greater than 16777215.
+;                  @Error: 1, @Extended: 19 = $iSymbolColor not an Integer, less than 0 or greater than 16777215.
+;                  @Error: 1, @Extended: 20 = $iBorder not an Integer, less than 0 or greater than 2. See Constants $LOC_FORM_CON_BORDER_* as defined in LibreOfficeCalc_Constants.au3.
+;                  @Error: 1, @Extended: 21 = $iBorderColor not an Integer, less than 0 or greater than 16777215.
+;                  @Error: 1, @Extended: 22 = $sAddInfo not a String.
+;                  @Error: 1, @Extended: 23 = $sHelpText not a String.
+;                  @Error: 1, @Extended: 24 = $sHelpURL not a String.
 ;                  --Processing Errors--
 ;                  @Error: 3, @Extended: 1 = Failed to identify Control type.
 ;                  --Property Setting Errors--
@@ -9569,6 +9569,7 @@ EndFunc   ;==>_LOCalc_FormConScrollbarGeneral
 ;                  @Error: 1, @Extended: 3 = $iValue not an Integer.
 ;                  --Processing Errors--
 ;                  @Error: 3, @Extended: 1 = Failed to identify Control type.
+;                  @Error: 3, @Extended: 2 = Failed to retrieve current value.
 ;                  --Property Setting Errors--
 ;                  @Error: 4, @Extended: ? = Some settings were not successfully set. Use BitAND to test @Extended for following values:
 ;                  |                               1 = Error setting $iValue
@@ -10358,6 +10359,7 @@ EndFunc   ;==>_LOCalc_FormConSpinBtnGeneral
 ;                  @Error: 1, @Extended: 3 = $iValue not an Integer.
 ;                  --Processing Errors--
 ;                  @Error: 3, @Extended: 1 = Failed to identify Control type.
+;                  @Error: 3, @Extended: 2 = Failed to retrieve current value.
 ;                  --Property Setting Errors--
 ;                  @Error: 4, @Extended: ? = Some settings were not successfully set. Use BitAND to test @Extended for following values:
 ;                  |                               1 = Error setting $iValue
