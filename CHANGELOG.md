@@ -170,14 +170,35 @@ Go to [legend](#legend---types-of-changes) for further information about the typ
   - _LOCalc_SheetCopy
   - _LOCalc_SheetMove
   - _LOCalc_SheetName
+- Add leading dot removal to `_LOCalc_DocExecuteDispatch`.
+
+### LibreOfficeDraw
+
+#### Changed
+
+- Add leading dot removal to `_LODraw_DocExecuteDispatch`.
+
+### LibreOfficeImpress
+
+#### Changed
+
+- Add leading dot removal to `_LOImpress_DocExecuteDispatch`.
 
 ### LibreOfficeMath
+
+#### Changed
+
+- Add leading dot removal to `_LOMath_DocExecuteDispatch`.
 
 #### Fixed
 
 - Wrong extension in `_LOMath_DocSave` example.
 
 ### LibreOfficeWriter
+
+#### Changed
+
+- Add leading dot removal to `_LOWriter_DocExecuteDispatch`.
 
 #### Fixed
 

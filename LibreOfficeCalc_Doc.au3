@@ -685,6 +685,8 @@ Func _LOCalc_DocExecuteDispatch(ByRef $oDoc, $sDispatch)
 	$oDispatcher = $oServiceManager.createInstance("com.sun.star.frame.DispatchHelper")
 	If Not IsObj($oDispatcher) Then Return SetError($__LO_STATUS_INIT_ERROR, 2, 0)
 
+	$sDispatch = StringRegExpReplace($sDispatch, "^\s*\.", "") ; Remove any leading dots to prevent errors.
+
 	$oDispatcher.executeDispatch($oDoc.CurrentController(), "." & $sDispatch, "", 0, $aArray)
 
 	Return SetError($__LO_STATUS_SUCCESS, 0, 1)
