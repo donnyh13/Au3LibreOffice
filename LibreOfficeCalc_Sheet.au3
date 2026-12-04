@@ -202,15 +202,15 @@ EndFunc   ;==>_LOCalc_SheetAdd
 Func _LOCalc_SheetCopy(ByRef $oSheet, $sNewName = Null, $iPosition = Null)
 	Local $oCOM_ErrorHandler = ObjEvent("AutoIt.Error", __LOCalc_InternalComErrorHandler)
 	#forceref $oCOM_ErrorHandler
- 
+
 	Local $oDoc, $oSheets, $oNewSheet
 	Local $sName
 	Local $iCount
 
 	If Not IsObj($oSheet) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
 
-		$oDoc = $oSheet.DrawPage.Forms.getParent()
-		If Not IsObj($oDoc) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 1, 0)
+	$oDoc = $oSheet.DrawPage.Forms.getParent()
+	If Not IsObj($oDoc) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 1, 0)
 
 	$oSheets = $oDoc.Sheets()
 	If Not IsObj($oSheets) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
@@ -1089,7 +1089,7 @@ EndFunc   ;==>_LOCalc_SheetLinkModify
 Func _LOCalc_SheetMove(ByRef $oSheet, $iPosition = Null)
 	Local $oCOM_ErrorHandler = ObjEvent("AutoIt.Error", __LOCalc_InternalComErrorHandler)
 	#forceref $oCOM_ErrorHandler
- 
+
 	Local $oDoc, $oSheets
 	Local $iCurPos
 	Local $sName
@@ -1106,8 +1106,8 @@ Func _LOCalc_SheetMove(ByRef $oSheet, $iPosition = Null)
 	$sName = $oSheet.Name()
 	If Not IsString($sName) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
 
-		$oDoc = $oSheet.DrawPage.Forms.getParent()
-		If Not IsObj($oDoc) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
+	$oDoc = $oSheet.DrawPage.Forms.getParent()
+	If Not IsObj($oDoc) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
 
 	$oSheets = $oDoc.Sheets()
 	If Not IsObj($oSheets) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 4, 0)
@@ -1149,7 +1149,7 @@ EndFunc   ;==>_LOCalc_SheetMove
 Func _LOCalc_SheetName(ByRef $oSheet, $sName = Null)
 	Local $oCOM_ErrorHandler = ObjEvent("AutoIt.Error", __LOCalc_InternalComErrorHandler)
 	#forceref $oCOM_ErrorHandler
- 
+
 	Local $oDoc, $oSheets
 	Local $sCurName
 	Local $iError = 0
@@ -1165,8 +1165,8 @@ Func _LOCalc_SheetName(ByRef $oSheet, $sName = Null)
 
 	If Not IsString($sName) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
 
-		$oDoc = $oSheet.DrawPage.Forms.getParent()
-		If Not IsObj($oDoc) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
+	$oDoc = $oSheet.DrawPage.Forms.getParent()
+	If Not IsObj($oDoc) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
 
 	$oSheets = $oDoc.Sheets()
 	If Not IsObj($oSheets) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)

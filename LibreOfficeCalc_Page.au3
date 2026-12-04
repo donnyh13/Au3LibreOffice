@@ -490,9 +490,8 @@ Func _LOCalc_PageStyleCurrent(ByRef $oSheet, $sPageStyle = Null)
 
 	If Not IsString($sPageStyle) Then Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0)
 
-		$oDoc = $oSheet.DrawPage.Forms.getParent()
-		If Not IsObj($oDoc) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
-
+	$oDoc = $oSheet.DrawPage.Forms.getParent()
+	If Not IsObj($oDoc) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
 	If Not _LOCalc_PageStyleExists($oDoc, $sPageStyle) Then Return SetError($__LO_STATUS_INPUT_ERROR, 4, 0)
 
 	$oSheet.PageStyle = $sPageStyle
