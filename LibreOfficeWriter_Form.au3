@@ -130,10 +130,11 @@
 ;                  @Error: 2, @Extended: 1 = Failed to create a "com.sun.star.form.component.Form" object.
 ;                  --Processing Errors--
 ;                  @Error: 3, @Extended: 1 = Failed to retrieve parent Document Object.
-;                  @Error: 3, @Extended: 2 = Parent Document is Read Only.
-;                  @Error: 3, @Extended: 3 = Failed to insert new Form.
-;                  @Error: 3, @Extended: 4 = Failed to retrieve new Form Object.
-;                  @Error: 3, @Extended: 5 = Failed to name Form.
+;                  @Error: 3, @Extended: 2 = Failed to retrieve insertion Object.
+;                  @Error: 3, @Extended: 3 = Parent Document is Read Only.
+;                  @Error: 3, @Extended: 4 = Failed to insert new Form.
+;                  @Error: 3, @Extended: 5 = Failed to retrieve new Form Object.
+;                  @Error: 3, @Extended: 6 = Failed to name Form.
 ; Author ........: donnyh13
 ; Modified ......:
 ; Remarks .......: If $oObj is called with a Document object, the new form will be a top level form. If a Form object is called, a sub-form will be created.
@@ -165,13 +166,14 @@ Func _LOWriter_FormAdd(ByRef $oObj, $sName)
 	ElseIf $oObj.supportsService("com.sun.star.text.TextDocument") Then
 		$oDoc = $oObj
 		$oInsertObj = $oObj.DrawPage.Forms()
+		If Not IsObj($oInsertObj) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
 
 	Else
 
 		Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0) ; wrong type of input item.
 	EndIf
 
-	If $oDoc.IsReadOnly() Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
+	If $oDoc.IsReadOnly() Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
 
 	$oForm = $oDoc.createInstance("com.sun.star.form.component.Form")
 	If Not IsObj($oForm) Then Return SetError($__LO_STATUS_INIT_ERROR, 1, 0)
@@ -181,13 +183,13 @@ Func _LOWriter_FormAdd(ByRef $oObj, $sName)
 	WEnd
 
 	$oInsertObj.insertByName($sTempName & $iCount, $oForm)
-	If Not $oInsertObj.hasByName($sTempName & $iCount) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
+	If Not $oInsertObj.hasByName($sTempName & $iCount) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 4, 0)
 
 	$oForm = $oInsertObj.getByName($sTempName & $iCount)
-	If Not IsObj($oForm) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 4, 0)
+	If Not IsObj($oForm) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 5, 0)
 
 	$oForm.Name = $sName
-	If ($oForm.Name() <> $sName) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 5, 0)
+	If ($oForm.Name() <> $sName) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 6, 0)
 
 	Return SetError($__LO_STATUS_SUCCESS, 0, $oForm)
 EndFunc   ;==>_LOWriter_FormAdd
