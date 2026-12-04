@@ -29,6 +29,7 @@
 ; _LOCalc_DocConnect
 ; _LOCalc_DocCreate
 ; _LOCalc_DocEvents
+; _LOCalc_DocExecuteDispatch
 ; _LOCalc_DocExport
 ; _LOCalc_DocFormulaBarHeight
 ; _LOCalc_DocGetName
@@ -601,6 +602,93 @@ Func _LOCalc_DocEvents(ByRef $oDoc, $asEvents = Null)
 
 	Return ($iError > 0) ? (SetError($__LO_STATUS_PROP_SETTING_ERROR, $iError, 0)) : (SetError($__LO_STATUS_SUCCESS, 0, 1))
 EndFunc   ;==>_LOCalc_DocEvents
+
+; #FUNCTION# ====================================================================================================================
+; Name ..........: _LOCalc_DocExecuteDispatch
+; Description ...: Executes a command for a document.
+; Syntax ........: _LOCalc_DocExecuteDispatch(ByRef $oDoc, $sDispatch)
+; Parameters ....: $oDoc                - A Document object returned by a previous _LOCalc_DocOpen, _LOCalc_DocConnect, or _LOCalc_DocCreate function.
+;                  $sDispatch           - The Dispatch command to execute. See List of commands below.
+; Return values .: Success: 1
+;                  @Error: 0, @Extended: 0, Return: 1 = Success. Successfully executed dispatch command.
+;                  Failure: 0 and sets @Error and @Extended to non-zero.
+;                  --Input Errors--
+;                  @Error: 1, @Extended: 1 = $oDoc not an Object.
+;                  @Error: 1, @Extended: 2 = $sDispatch not a String.
+;                  --Initialization Errors--
+;                  @Error: 2, @Extended: 1 = Error creating "com.sun.star.ServiceManager" Object.
+;                  @Error: 2, @Extended: 2 = Error creating "com.sun.star.frame.DispatchHelper" Object.
+; Author ........: donnyh13
+; Modified ......:
+; Remarks .......: A Dispatch is essentially a simulation of the user performing an action, such as pressing Ctrl+A to select all, etc.
+;                  Dispatch Commands:
+;                  - uno:AutomaticCalculation -- Toggle Automatic calculation.
+;                  - uno:Calculate -- Recalculate
+;                  - uno:CalculateHard -- Hard Recalculate
+;                  - uno:FullScreen -- Toggles full screen mode.
+;                  - uno:FreezePanes -- Toggle Freeze Rows and Columns near the current selection.
+;                  - uno:FreezePanesColumn -- Freeze First Column
+;                  - uno:FreezePanesRow -- Freeze First Row
+;                  - uno:HideAllNotes -- Hide all comments
+;                  - uno:ShowAllNotes 	Show All Comments
+;                  - uno:ViewHiddenColRow -- Toggle the indicator for hidden rows and columns
+;                  - uno:ViewRowColumnHeaders -- Toggle Viewing Headers
+;                  - uno:ViewValueHighlighting -- Toggle Value Highlighting
+;                  - uno:Zoom50Percent -- Set the zoom level to 50%.
+;                  - uno:Zoom75Percent -- Set the zoom level to 75%.
+;                  - uno:Zoom100Percent -- Set the zoom level to 100%.
+;                  - uno:Zoom150Percent -- Set the zoom level to 150%.
+;                  - uno:Zoom200Percent -- Set the zoom level to 200%.
+;                  - uno:ZoomMinus -- Decreases the zoom value to the next increment down.
+;                  - uno:ZoomPlus -- Increases the zoom value to the next increment up.
+;                  - uno:ZoomPageWidth -- Set zoom to fit page width.
+;                  - uno:ZoomPage -- Set zoom to fit page.
+;                  - uno:CursorEndOfScreen -- Move cursor to bottom of screen in the current row
+;                  - uno:CursorTopOfScreen -- Move cursor to top of screen in the current row
+;                  - uno:GoToCurrentCell -- Go To Currently selected Cell
+;                  - uno:JumpToNextUnprotected -- Jump To Next Unprotected Cell to the right
+;                  - uno:JumpToPreviousUnprotected -- Jump To Previous Unprotected Cell to the left
+;                  - uno:JumpToNextCell -- Jump to next cell below
+;                  - uno:JumpToPreviousCell -- Jump to previous cell above
+;                  - uno:InsertCellsDown -- Insert a row below the current selection
+;                  - uno:InsertCellsRight -- Insert Cells Right -- Doesn't seem to do anything?
+;                  - uno:InsertCurrentDate -- Insert a Date Field
+;                  - uno:InsertCurrentTime -- Insert a Time Field
+;                  - uno:Copy -- Simulates Ctrl+C, copies selected data to the clipboard. Data must be selected.
+;                  - uno:Cut -- Simulates Ctrl+X, cuts selected data, placing it into the clipboard. Data must be selected.
+;                  - uno:Paste -- Pastes the data out of the clipboard. Simulating Ctrl+V.
+;                  - uno:PasteUnformatted -- Pastes the data out of the clipboard unformatted.
+;                  - uno:PasteAsLink -- Paste as a link to a Sheet/Cell
+;                  - uno:PasteOnlyFormula -- Paste only formulas
+;                  - uno:PasteOnlyText -- Paste only text
+;                  - uno:PasteOnlyValue -- Paste only numerical values
+;                  - uno:PasteTextImportDialog -- Paste and open a paste as dialog
+;                  - uno:PasteTransposed -- Paste transposed.
+;                  - uno:SelectAll -- Simulates Ctrl+A being pressed at the Cursor location.
+; Related .......: _LOCalc_DocSelection
+; Link ..........:
+; Example .......: Yes
+; ===============================================================================================================================
+Func _LOCalc_DocExecuteDispatch(ByRef $oDoc, $sDispatch)
+	Local $oCOM_ErrorHandler = ObjEvent("AutoIt.Error", __LOCalc_InternalComErrorHandler)
+	#forceref $oCOM_ErrorHandler
+
+	Local $aArray[0]
+	Local $oServiceManager, $oDispatcher
+
+	If Not IsObj($oDoc) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
+	If Not IsString($sDispatch) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
+
+	$oServiceManager = __LO_ServiceManager()
+	If Not IsObj($oServiceManager) Then Return SetError($__LO_STATUS_INIT_ERROR, 1, 0)
+
+	$oDispatcher = $oServiceManager.createInstance("com.sun.star.frame.DispatchHelper")
+	If Not IsObj($oDispatcher) Then Return SetError($__LO_STATUS_INIT_ERROR, 2, 0)
+
+	$oDispatcher.executeDispatch($oDoc.CurrentController(), "." & $sDispatch, "", 0, $aArray)
+
+	Return SetError($__LO_STATUS_SUCCESS, 0, 1)
+EndFunc   ;==>_LOCalc_DocExecuteDispatch
 
 ; #FUNCTION# ====================================================================================================================
 ; Name ..........: _LOCalc_DocExport
