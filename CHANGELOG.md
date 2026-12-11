@@ -256,6 +256,7 @@ Go to [legend](#legend---types-of-changes) for further information about the typ
 
 - `_LOWriter_FormParent` and `_LOWriter_FormDelete` were assuming a top-level form's parent was a Document Object, rather than the actual Forms collection Object.
 - Fixed missing Object error check to `_LOWriter_FormAdd`.
+- Missing ByRef in `_LOWriter_ShapeDelete`.
 
 ## [1.0.0] - 2026-11-18
 

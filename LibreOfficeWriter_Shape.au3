@@ -835,7 +835,7 @@ EndFunc   ;==>_LOWriter_ShapeAreaTransparencyGradientMulti
 ; #FUNCTION# ====================================================================================================================
 ; Name ..........: _LOWriter_ShapeDelete
 ; Description ...: Delete a Shape.
-; Syntax ........: _LOWriter_ShapeDelete(ByRef $oDoc, $oShape)
+; Syntax ........: _LOWriter_ShapeDelete(ByRef $oDoc, ByRef $oShape)
 ; Parameters ....: $oDoc                - A Document object returned by a previous _LOWriter_DocOpen, _LOWriter_DocConnect, or _LOWriter_DocCreate function.
 ;                  $oShape              - A Shape object returned by a previous _LOWriter_ShapeInsert, or _LOWriter_ShapeGetObjByName function.
 ; Return values .: Success: 1
@@ -854,7 +854,7 @@ EndFunc   ;==>_LOWriter_ShapeAreaTransparencyGradientMulti
 ; Link ..........:
 ; Example .......: Yes
 ; ===============================================================================================================================
-Func _LOWriter_ShapeDelete(ByRef $oDoc, $oShape)
+Func _LOWriter_ShapeDelete(ByRef $oDoc, ByRef $oShape)
 	Local $oCOM_ErrorHandler = ObjEvent("AutoIt.Error", __LOWriter_InternalComErrorHandler)
 	#forceref $oCOM_ErrorHandler
 
