@@ -1597,7 +1597,6 @@ Func _LOWriter_ShapeName(ByRef $oShape, $sName = Null)
 	$oDoc = $oDrawPage.Forms.getParent()
 	If Not IsObj($oDoc) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
 	If Not $oDoc.supportsService("com.sun.star.text.TextDocument") Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 4, 0)
-
 	If _LOWriter_ShapeExists($oDoc, $sName) Then Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0)
 
 	$oShape.Name = $sName
