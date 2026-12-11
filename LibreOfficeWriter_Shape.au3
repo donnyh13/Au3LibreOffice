@@ -46,6 +46,7 @@
 ; _LOWriter_ShapeRotateSlant
 ; _LOWriter_ShapesGetNames
 ; _LOWriter_ShapeTextBox
+; _LOWriter_ShapeTextColumns
 ; _LOWriter_ShapeTypePosition
 ; _LOWriter_ShapeTypeSize
 ; _LOWriter_ShapeWrap
@@ -2781,6 +2782,97 @@ Func _LOWriter_ShapeTextBox(ByRef $oShape, $bTextBox = Null, $sContent = Null)
 
 	Return ($iError > 0) ? (SetError($__LO_STATUS_PROP_SETTING_ERROR, $iError, 0)) : (SetError($__LO_STATUS_SUCCESS, 0, 1))
 EndFunc   ;==>_LOWriter_ShapeTextBox
+
+; #FUNCTION# ====================================================================================================================
+; Name ..........: _LOWriter_ShapeTextColumns
+; Description ...: Set or Retrieve Shape Text Column settings.
+; Syntax ........: _LOWriter_ShapeTextColumns(ByRef $oDoc, ByRef $oShape[, $iColumns = Null[, $iSpacing = Null]])
+; Parameters ....: $oShape              - A Shape object returned by a previous _LOWriter_ShapeInsert, or _LOWriter_ShapeGetObjByName function.
+;                  $iColumns            - [optional] (1-16) Default is Null. The number of columns to break the text area into.
+;                  $iSpacing            - [optional] Default is Null. The amount of spacing between the columns, in Hundredths of a Millimeter (HMM).
+; Return values .: Success: 1 or Array
+;                  @Error: 0, @Extended: 0, Return: 1 = Success. Settings were successfully set.
+;                  @Error: 0, @Extended: 1, Return: Array = Success. All optional parameters were called with Null, returning current settings in a 2 Element Array with values in order of function parameters.
+;                  Failure: 0 and sets @Error and @Extended to non-zero.
+;                  --Input Errors--
+;                  @Error: 1, @Extended: 1 = $oShape not an Object.
+;                  @Error: 1, @Extended: 2 = $iColumns not an Integer, less than 0 or greater than 16.
+;                  @Error: 1, @Extended: 3 = $iSpacing not an Integer, or less than 0.
+;                  --Initialization Errors--
+;                  @Error: 2, @Extended: 1 = Failed to create "com.sun.star.text.TextColumns" Object.
+;                  --Processing Errors--
+;                  @Error: 3, @Extended: 1 = Failed to retrieve parent DrawPage Object.
+;                  @Error: 3, @Extended: 2 = Failed to retrieve parent Document Object.
+;                  @Error: 3, @Extended: 3 = Retrieved Document Object isn't the expected type of Object.
+;                  @Error: 3, @Extended: 4 = Failed to retrieve Text Columns Object.
+;                  --Property Setting Errors--
+;                  @Error: 4, @Extended: ? = Some settings were not successfully set. Use BitAND to test @Extended for following values:
+;                  |                               1 = Error setting $iColumns
+;                  |                               2 = Error setting $iSpacing
+; Author ........: donnyh13
+; Modified ......:
+; Remarks .......: To retrieve the current value(s): Omit all optional parameters, or pass Null for each parameter.
+;                  To skip parameters: Pass the Null keyword to any optional parameter.
+; Related .......: _LO_UnitConvert
+; Link ..........:
+; Example .......: Yes
+; ===============================================================================================================================
+Func _LOWriter_ShapeTextColumns(ByRef $oShape, $iColumns = Null, $iSpacing = Null)
+	Local $oCOM_ErrorHandler = ObjEvent("AutoIt.Error", __LOWriter_InternalComErrorHandler)
+	#forceref $oCOM_ErrorHandler
+
+	Local $oTextColumns, $oDrawPage, $oDoc
+	Local $aiColumn[2]
+	Local $iError = 0
+
+	If Not IsObj($oShape) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
+
+	$oTextColumns = $oShape.TextColumns()
+
+	If ($oTextColumns = "") Then ; If Columns haven't been set before, Text Columns is Null/empty string, I have to create a Text Columns Object and then insert it.
+
+		$oDrawPage = $oShape.getParent() ; Identify the parent document.
+		If Not IsObj($oDrawPage) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 1, 0)
+
+		$oDoc = $oDrawPage.Forms.getParent()
+		If Not IsObj($oDoc) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
+		If Not $oDoc.supportsService("com.sun.star.text.TextDocument") Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
+
+		$oTextColumns = $oDoc.createInstance("com.sun.star.text.TextColumns")
+		If Not IsObj($oTextColumns) Then Return SetError($__LO_STATUS_INIT_ERROR, 1, 0)
+
+		$oTextColumns.ColumnCount = 1
+		$oShape.TextColumns = $oTextColumns
+		$oTextColumns = $oShape.TextColumns()
+	EndIf
+
+	If Not IsObj($oTextColumns) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 4, 0)
+
+	If __LO_VarsAreNull($iColumns, $iSpacing) Then
+		__LO_ArrayFill($aiColumn, $oTextColumns.ColumnCount(), $oTextColumns.AutomaticDistance())
+
+		Return SetError($__LO_STATUS_SUCCESS, 1, $aiColumn)
+	EndIf
+
+	If ($iColumns <> Null) Then
+		If Not __LO_IntIsBetween($iColumns, 1, 16) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
+
+		$oTextColumns.ColumnCount = $iColumns
+	EndIf
+
+	If ($iSpacing <> Null) Then
+		If Not __LO_IntIsBetween($iSpacing, 0, $iSpacing) Then Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0)
+
+		$oTextColumns.AutomaticDistance = $iSpacing
+	EndIf
+
+	$oShape.TextColumns = $oTextColumns
+
+	$iError = (__LO_VarsAreNull($iColumns)) ? ($iError) : (($oShape.TextColumns.ColumnCount() = $iColumns) ? ($iError) : (BitOR($iError, 1)))
+	$iError = (__LO_VarsAreNull($iSpacing)) ? ($iError) : ((__LO_IntIsBetween($oShape.TextColumns.AutomaticDistance(), $iSpacing - 1, $iSpacing + 1)) ? ($iError) : (BitOR($iError, 1)))
+
+	Return ($iError > 0) ? (SetError($__LO_STATUS_PROP_SETTING_ERROR, $iError, 0)) : (SetError($__LO_STATUS_SUCCESS, 0, 1))
+EndFunc   ;==>_LOWriter_ShapeTextColumns
 
 ; #FUNCTION# ====================================================================================================================
 ; Name ..........: _LOWriter_ShapeTypePosition

@@ -244,6 +244,10 @@ Go to [legend](#legend---types-of-changes) for further information about the typ
 
 ### LibreOfficeWriter
 
+#### Added
+
+- _LOWriter_ShapeTextColumns
+
 #### Changed
 
 - Add leading dot removal to `_LOWriter_DocExecuteDispatch`.
