@@ -251,6 +251,11 @@ Go to [legend](#legend---types-of-changes) for further information about the typ
 #### Changed
 
 - Add leading dot removal to `_LOWriter_DocExecuteDispatch`.
+- Removed $oDoc parameter:
+  - _LOWriter_ShapeAreaGradient
+  - _LOWriter_ShapeAreaTransparencyGradient
+  - _LOWriter_ShapeDelete
+  - _LOWriter_ShapeName
 
 #### Fixed
 
