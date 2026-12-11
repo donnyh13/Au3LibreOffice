@@ -36,11 +36,23 @@ Func Example()
 			"The Control's X position is: " & $avPos[0] & @CRLF & _
 			"The Control's Y Position is: " & $avPos[1] & @CRLF & _
 			"The Control's anchor is to the following Cell or Cell Range: " & _LOCalc_RangeGetAddressAsName($avPos[2]) & @CRLF & _
-			"Is the Control's Position protected against user changes? True/False: " & $avPos[3])
+			"Is the Control's size adjusted with the Cell size? True/False: " & $avPos[3] & @CRLF & _
+			"Is the Control's Position protected against user changes? True/False: " & $avPos[4])
 
 	; Modify the Control's position settings.
-	_LOCalc_FormConPosition($oControl, 2500, 3000, $oCell, True)
+	_LOCalc_FormConPosition($oControl, 2500, 3000, $oCell, True, True)
 	If @error Then _ERROR($oDoc, "Failed to set Control's position settings. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
+
+	; Retrieve the current Position settings. Return will be an array of Strings.
+	$avPos = _LOCalc_FormConPosition($oControl)
+	If @error Then _ERROR($oDoc, "Failed to retrieve Control's current position settings. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
+
+	MsgBox($MB_OK + $MB_TOPMOST, Default, "The Control's current position settings are: " & @CRLF & _
+			"The Control's X position is: " & $avPos[0] & @CRLF & _
+			"The Control's Y Position is: " & $avPos[1] & @CRLF & _
+			"The Control's anchor is to the following Cell or Cell Range: " & _LOCalc_RangeGetAddressAsName($avPos[2]) & @CRLF & _
+			"Is the Control's size adjusted with the Cell size? True/False: " & $avPos[3] & @CRLF & _
+			"Is the Control's Position protected against user changes? True/False: " & $avPos[4])
 
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "Press ok to close the document.")
 

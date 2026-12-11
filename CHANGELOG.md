@@ -162,6 +162,54 @@ Go to [legend](#legend---types-of-changes) for further information about the typ
   - _LOCalc_FormPropertiesGeneral
   - _LOCalc_FormsGetCount
   - _LOCalc_FormsGetList
+- Shape functions:
+  - $LOC_SHAPE_LINE_ARROW_TYPE_*
+  - $LOC_SHAPE_LINE_CAP_*
+  - $LOC_SHAPE_LINE_JOINT_*
+  - $LOC_SHAPE_LINE_STYLE_*
+  - $LOC_SHAPE_POINT_TYPE_*
+  - $LOC_SHAPE_TYPE_*
+  - __LOCalc_ColorRemoveAlpha
+  - __LOCalc_CreatePoint
+  - __LOCalc_GetShapeName
+  - __LOCalc_Shape_CreateArrow
+  - __LOCalc_Shape_CreateBasic
+  - __LOCalc_Shape_CreateCallout
+  - __LOCalc_Shape_CreateFlowchart
+  - __LOCalc_Shape_CreateLine
+  - __LOCalc_Shape_CreateStars
+  - __LOCalc_Shape_CreateSymbol
+  - __LOCalc_Shape_GetCustomType
+  - __LOCalc_ShapeArrowStyleName
+  - __LOCalc_ShapeLineStyleName
+  - __LOCalc_ShapePointGetSettings
+  - __LOCalc_ShapePointModify
+  - _LOCalc_ShapeAreaColor
+  - _LOCalc_ShapeAreaFillStyle
+  - _LOCalc_ShapeAreaGradient
+  - _LOCalc_ShapeAreaGradientMulticolor
+  - _LOCalc_ShapeAreaTransparency
+  - _LOCalc_ShapeAreaTransparencyGradient
+  - _LOCalc_ShapeAreaTransparencyGradientMulti
+  - _LOCalc_ShapeDelete
+  - _LOCalc_ShapeExists
+  - _LOCalc_ShapeGetObjByName
+  - _LOCalc_ShapeGetType
+  - _LOCalc_ShapeInsert
+  - _LOCalc_ShapeLineArrowStyles
+  - _LOCalc_ShapeLineProperties
+  - _LOCalc_ShapeName
+  - _LOCalc_ShapePointsAdd
+  - _LOCalc_ShapePointsGetCount
+  - _LOCalc_ShapePointsModify
+  - _LOCalc_ShapePointsRemove
+  - _LOCalc_ShapePosition
+  - _LOCalc_ShapeRotateSlant
+  - _LOCalc_ShapesGetNames
+  - _LOCalc_ShapeSize
+  - _LOCalc_ShapeTextBox
+  - _LOCalc_ShapeTextColumns
+  - _LOCalc_ShapeTextSettings
 
 #### Changed
 

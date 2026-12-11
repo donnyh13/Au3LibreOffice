@@ -39,10 +39,12 @@
 ; __LOCalc_CellTextOrient
 ; __LOCalc_CellTextProperties
 ; __LOCalc_CellUnderLine
+; __LOCalc_ColorRemoveAlpha
 ; __LOCalc_CommentAreaShadowModify
 ; __LOCalc_CommentArrowStyleName
 ; __LOCalc_CommentGetObjByCell
 ; __LOCalc_CommentLineStyleName
+; __LOCalc_CreatePoint
 ; __LOCalc_DateStructCompare
 ; __LOCalc_FieldGetObj
 ; __LOCalc_FieldTypeServices
@@ -50,6 +52,7 @@
 ; __LOCalc_FormConGetObj
 ; __LOCalc_FormConIdentify
 ; __LOCalc_FormConSetGetFontDesc
+; __LOCalc_GetShapeName
 ; __LOCalc_Internal_CursorGetType
 ; __LOCalc_InternalComErrorHandler
 ; __LOCalc_NamedRangeGetScopeObj
@@ -57,6 +60,18 @@
 ; __LOCalc_PageStyleFooterBorder
 ; __LOCalc_PageStyleHeaderBorder
 ; __LOCalc_RangeAddressIsSame
+; __LOCalc_Shape_CreateArrow
+; __LOCalc_Shape_CreateBasic
+; __LOCalc_Shape_CreateCallout
+; __LOCalc_Shape_CreateFlowchart
+; __LOCalc_Shape_CreateLine
+; __LOCalc_Shape_CreateStars
+; __LOCalc_Shape_CreateSymbol
+; __LOCalc_Shape_GetCustomType
+; __LOCalc_ShapeArrowStyleName
+; __LOCalc_ShapeLineStyleName
+; __LOCalc_ShapePointGetSettings
+; __LOCalc_ShapePointModify
 ; __LOCalc_TransparencyGradientConvert
 ; __LOCalc_TransparencyGradientNameInsert
 ; ===============================================================================================================================
@@ -1517,6 +1532,40 @@ Func __LOCalc_CellUnderLine(ByRef $oObj, $iUnderLineStyle = Null, $iULColor = Nu
 EndFunc   ;==>__LOCalc_CellUnderLine
 
 ; #INTERNAL_USE_ONLY# ===========================================================================================================
+; Name ..........: __LOCalc_ColorRemoveAlpha
+; Description ...: Remove the Alpha value from a RGB Color Integer.
+; Syntax ........: __LOCalc_ColorRemoveAlpha($iColor)
+; Parameters ....: $iColor              - A RGB Color Integer to remove Alpha from.
+; Return values .: Success: Integer
+;                  @Error: 0, @Extended: 0, Return: Integer = Success. Color already has no Alpha value, returning same color.
+;                  @Error: 0, @Extended: 1, Return: Integer = Success. Removed Alpha value from the RGB Color Integer, returning new Color value.
+;                  Failure: Integer and sets @Error and @Extended to non-zero.
+;                  --Input Errors--
+;                  @Error: 1, @Extended: 1 = $iColor not an Integer. Returning $iColor to be sure not to lose the value.
+; Author ........: donnyh13
+; Modified ......:
+; Remarks .......: In functions which return the current color value, generally background colors, if Transparency (alpha) is set, the background color value is not the literal color set, but also includes the transparency value added to it. This functions removes that value for simpler color values.
+; Related .......:
+; Link ..........:
+; Example .......: No
+; ===============================================================================================================================
+Func __LOCalc_ColorRemoveAlpha($iColor)
+	Local $iRed, $iGreen, $iBlue, $iLong
+
+	If Not IsInt($iColor) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, $iColor)
+
+	If __LO_IntIsBetween($iColor, $LO_COLOR_OFF, $LO_COLOR_WHITE) Then Return SetError($__LO_STATUS_SUCCESS, 0, $iColor) ; If Color value is not greater than White(16777215) or less than -1, then there is no alpha to remove.
+
+	; Obtain individual color values.
+	$iRed = BitAND(BitShift($iColor, 16), 0xff)
+	$iGreen = BitAND(BitShift($iColor, 8), 0xff)
+	$iBlue = BitAND($iColor, 0xff)
+	$iLong = BitShift($iRed, -16) + BitShift($iGreen, -8) + $iBlue
+
+	Return SetError($__LO_STATUS_SUCCESS, 1, $iLong)
+EndFunc   ;==>__LOCalc_ColorRemoveAlpha
+
+; #INTERNAL_USE_ONLY# ===========================================================================================================
 ; Name ..........: __LOCalc_CommentAreaShadowModify
 ; Description ...: Internal function for setting or retrieving Comment Shadow Location and Distance settings.
 ; Syntax ........: __LOCalc_CommentAreaShadowModify($oAnnotationShape[, $iLocation = Null[, $iDistance = Null]])
@@ -1881,6 +1930,45 @@ Func __LOCalc_CommentLineStyleName($iLineStyle = Null, $sLineStyle = Null)
 		Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0) ; No values called.
 	EndIf
 EndFunc   ;==>__LOCalc_CommentLineStyleName
+
+; #INTERNAL_USE_ONLY# ===========================================================================================================
+; Name ..........: __LOCalc_CreatePoint
+; Description ...: Creates a Position structure.
+; Syntax ........: __LOCalc_CreatePoint($iX, $iY)
+; Parameters ....: $iX                  - The X position, in Hundredths of a Millimeter (HMM).
+;                  $iY                  - The Y position, in Hundredths of a Millimeter (HMM).
+; Return values .: Success: Structure
+;                  @Error: 0, @Extended: 0, Return: Structure = Success. Returning created Position Structure using $iX and $iY values.
+;                  Failure: 0 and sets @Error and @Extended to non-zero.
+;                  --Input Errors--
+;                  @Error: 1, @Extended: 1 = $iX not an Integer.
+;                  @Error: 1, @Extended: 2 = $iY not an Integer.
+;                  --Initialization Errors--
+;                  @Error: 2, @Extended: 1 = Failed to Create a Position Structure.
+; Author ........: donnyh13
+; Modified ......:
+; Remarks .......: Modified from A. Pitonyak, Listing 493. in OOME 3.0
+; Related .......: _LO_UnitConvert
+; Link ..........:
+; Example .......: No
+; ===============================================================================================================================
+Func __LOCalc_CreatePoint($iX, $iY)
+	Local $oCOM_ErrorHandler = ObjEvent("AutoIt.Error", __LOCalc_InternalComErrorHandler)
+	#forceref $oCOM_ErrorHandler
+
+	Local $tPoint
+
+	If Not IsInt($iX) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
+	If Not IsInt($iY) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
+
+	$tPoint = __LO_CreateStruct("com.sun.star.awt.Point")
+	If @error Then Return SetError($__LO_STATUS_INIT_ERROR, 1, 0)
+
+	$tPoint.X = $iX
+	$tPoint.Y = $iY
+
+	Return SetError($__LO_STATUS_SUCCESS, 0, $tPoint)
+EndFunc   ;==>__LOCalc_CreatePoint
 
 ; #INTERNAL_USE_ONLY# ===========================================================================================================
 ; Name ..........: __LOCalc_DateStructCompare
@@ -2465,6 +2553,58 @@ Func __LOCalc_FormConSetGetFontDesc(ByRef $oControl, $mFontDesc = Null)
 
 	Return ($iError > 0) ? (SetError($__LO_STATUS_PROP_SETTING_ERROR, $iError, 0)) : (SetError($__LO_STATUS_SUCCESS, 0, 1))
 EndFunc   ;==>__LOCalc_FormConSetGetFontDesc
+
+; #INTERNAL_USE_ONLY# ===========================================================================================================
+; Name ..........: __LOCalc_GetShapeName
+; Description ...: Create a Shape Name that hasn't been used yet in the Sheet.
+; Syntax ........: __LOCalc_GetShapeName(ByRef $oSheet, $sShapeName)
+; Parameters ....: $oSheet              - A Sheet object returned by a previous _LOCalc_SheetAdd, _LOCalc_SheetActive, _LOCalc_SheetCopy, or _LOCalc_SheetGetObjByName function.
+;                  $sShapeName          - The Shape name to begin with.
+; Return values .: Success: String
+;                  @Error: 0, @Extended: 0, Return: String = Success. Sheet contained no shapes, returning the Shape name with a "1" appended.
+;                  @Error: 0, @Extended: 1, Return: String = Success. Returning the unique Shape name to use.
+;                  Failure: 0 and sets @Error and @Extended to non-zero.
+;                  --Input Errors--
+;                  @Error: 1, @Extended: 1 = $oSheet not an Object.
+;                  @Error: 1, @Extended: 2 = $sShapeName not a String.
+;                  --Processing Errors--
+;                  @Error: 3, @Extended: 1 = Failed to retrieve DrawPage object.
+; Author ........: donnyh13
+; Modified ......:
+; Remarks .......: This function adds a digit after the shape name, incrementing it until that name hasn't been used yet in L.O.
+; Related .......:
+; Link ..........:
+; Example .......: No
+; ===============================================================================================================================
+Func __LOCalc_GetShapeName(ByRef $oSheet, $sShapeName)
+	Local $oCOM_ErrorHandler = ObjEvent("AutoIt.Error", __LOCalc_InternalComErrorHandler)
+	#forceref $oCOM_ErrorHandler
+
+	Local $oShapes
+	Local $iCount = 0
+
+	If Not IsObj($oSheet) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
+	If Not IsString($sShapeName) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
+
+	$oShapes = $oSheet.DrawPage()
+	If Not IsObj($oShapes) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 1, 0)
+
+	If $oShapes.hasElements() Then
+		Do
+			$iCount += 1
+			For $i = 0 To $oShapes.getCount() - 1
+				If ($oShapes.getByIndex($i).Name() = $sShapeName & $iCount) Then ExitLoop
+				Sleep((IsInt($i / $__LOCCONST_SLEEP_DIV) ? (10) : (0)))
+			Next
+		Until $i = $oShapes.getCount()
+
+	Else
+
+		Return SetError($__LO_STATUS_SUCCESS, 0, $sShapeName & "1") ; If Sheet has no shapes, just return the name with a "1" appended.
+	EndIf
+
+	Return SetError($__LO_STATUS_SUCCESS, 1, $sShapeName & $iCount)
+EndFunc   ;==>__LOCalc_GetShapeName
 
 ; #INTERNAL_USE_ONLY# ===========================================================================================================
 ; Name ..........: __LOCalc_Internal_CursorGetType
@@ -3074,6 +3214,2564 @@ Func __LOCalc_RangeAddressIsSame($tRange1, $tRange2)
 
 	Return SetError($__LO_STATUS_SUCCESS, 0, False)
 EndFunc   ;==>__LOCalc_RangeAddressIsSame
+
+; #INTERNAL_USE_ONLY# ===========================================================================================================
+; Name ..........: __LOCalc_Shape_CreateArrow
+; Description ...: Create an Arrow type Shape.
+; Syntax ........: __LOCalc_Shape_CreateArrow(ByRef $oSheet, $iWidth, $iHeight, $iX, $iY, $iShapeType)
+; Parameters ....: $oSheet              - A Document object returned by a previous _LOCalc_DocOpen, _LOCalc_DocConnect, or _LOCalc_DocCreate function.
+;                  $iWidth              - The Shape's Width in Hundredths of a Millimeter (HMM).
+;                  $iHeight             - The Shape's Height in Hundredths of a Millimeter (HMM).
+;                  $iX                  - The X position from the insertion point, in Hundredths of a Millimeter (HMM).
+;                  $iY                  - The Y position from the insertion point, in Hundredths of a Millimeter (HMM).
+;                  $iShapeType          - (0-25) The Type of shape to create. See Constants, $LOC_SHAPE_TYPE_ARROWS_* as defined in LibreOfficeCalc_Constants.au3
+; Return values .: Success: Object
+;                  @Error: 0, @Extended: 0, Return: Object = Success. Returning the newly created shape.
+;                  Failure: 0 and sets @Error and @Extended to non-zero.
+;                  --Input Errors--
+;                  @Error: 1, @Extended: 1 = $oSheet not an Object.
+;                  @Error: 1, @Extended: 2 = $iWidth not an Integer.
+;                  @Error: 1, @Extended: 3 = $iHeight not an Integer.
+;                  @Error: 1, @Extended: 4 = $iX not an Integer.
+;                  @Error: 1, @Extended: 5 = $iY not an Integer.
+;                  @Error: 1, @Extended: 6 = $iShapeType not an Integer.
+;                  --Initialization Errors--
+;                  @Error: 2, @Extended: 1 = Failed to create "com.sun.star.drawing.CustomShape" or "com.sun.star.drawing.EllipseShape" Object.
+;                  @Error: 2, @Extended: 2 = Failed to create a property structure.
+;                  @Error: 2, @Extended: 3 = Failed to create "MirroredX" property structure.
+;                  --Processing Errors--
+;                  @Error: 3, @Extended: 1 = Failed to retrieve parent Document.
+;                  @Error: 3, @Extended: 2 = Failed to create a unique Shape name.
+;                  @Error: 3, @Extended: 3 = Failed to retrieve the Position Structure.
+;                  @Error: 3, @Extended: 4 = Failed to retrieve the Size Structure.
+; Author ........: donnyh13
+; Modified ......:
+; Remarks .......: The following shapes are not implemented into LibreOffice as of L.O. Version 7.3.4.2 for automation, and thus will not work:
+;                  $LOC_SHAPE_TYPE_ARROWS_ARROW_S_SHAPED, $LOC_SHAPE_TYPE_ARROWS_ARROW_SPLIT, $LOC_SHAPE_TYPE_ARROWS_ARROW_RIGHT_OR_LEFT,
+;                  $LOC_SHAPE_TYPE_ARROWS_ARROW_CORNER_RIGHT, $LOC_SHAPE_TYPE_ARROWS_ARROW_UP_RIGHT_DOWN, $LOC_SHAPE_TYPE_ARROWS_ARROW_CALLOUT_UP_RIGHT
+; Related .......: _LO_UnitConvert
+; Link ..........:
+; Example .......: No
+; ===============================================================================================================================
+Func __LOCalc_Shape_CreateArrow(ByRef $oSheet, $iWidth, $iHeight, $iX, $iY, $iShapeType)
+	Local $oCOM_ErrorHandler = ObjEvent("AutoIt.Error", __LOCalc_InternalComErrorHandler)
+	#forceref $oCOM_ErrorHandler
+
+	Local $oShape, $oDoc
+	Local $tProp, $tProp2, $tSize, $tPos
+	Local $atCusShapeGeo[1]
+
+	If Not IsObj($oSheet) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
+	If Not IsInt($iWidth) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
+	If Not IsInt($iHeight) Then Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0)
+	If Not IsInt($iX) Then Return SetError($__LO_STATUS_INPUT_ERROR, 4, 0)
+	If Not IsInt($iY) Then Return SetError($__LO_STATUS_INPUT_ERROR, 5, 0)
+	If Not IsInt($iShapeType) Then Return SetError($__LO_STATUS_INPUT_ERROR, 6, 0)
+
+	$oDoc = $oSheet.DrawPage.Forms.getParent()
+	If Not IsObj($oDoc) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 1, 0)
+
+	$oShape = $oDoc.createInstance("com.sun.star.drawing.CustomShape")
+	If Not IsObj($oShape) Then Return SetError($__LO_STATUS_INIT_ERROR, 1, 0)
+
+	$tProp = __LO_SetPropertyValue("Type", "")
+	If @error Then Return SetError($__LO_STATUS_INIT_ERROR, 2, 0)
+
+	Switch $iShapeType
+		Case $LOC_SHAPE_TYPE_ARROWS_ARROW_4_WAY
+			$tProp.Value = "quad-arrow"
+
+		Case $LOC_SHAPE_TYPE_ARROWS_ARROW_CALLOUT_4_WAY
+			$tProp.Value = "quad-arrow-callout"
+
+		Case $LOC_SHAPE_TYPE_ARROWS_ARROW_CALLOUT_DOWN
+			$tProp.Value = "down-arrow-callout"
+
+		Case $LOC_SHAPE_TYPE_ARROWS_ARROW_CALLOUT_LEFT
+			$tProp.Value = "left-arrow-callout"
+
+		Case $LOC_SHAPE_TYPE_ARROWS_ARROW_CALLOUT_LEFT_RIGHT
+			$tProp.Value = "left-right-arrow-callout"
+
+		Case $LOC_SHAPE_TYPE_ARROWS_ARROW_CALLOUT_RIGHT
+			$tProp.Value = "right-arrow-callout"
+
+		Case $LOC_SHAPE_TYPE_ARROWS_ARROW_CALLOUT_UP
+			$tProp.Value = "up-arrow-callout"
+
+		Case $LOC_SHAPE_TYPE_ARROWS_ARROW_CALLOUT_UP_DOWN
+			$tProp.Value = "up-down-arrow-callout"
+
+		Case $LOC_SHAPE_TYPE_ARROWS_ARROW_CALLOUT_UP_RIGHT
+			$tProp.Value = "mso-spt100"
+
+		Case $LOC_SHAPE_TYPE_ARROWS_ARROW_CIRCULAR
+			$tProp.Value = "circular-arrow"
+
+		Case $LOC_SHAPE_TYPE_ARROWS_ARROW_CORNER_RIGHT
+			$tProp.Value = "corner-right-arrow" ; "non-primitive"
+
+		Case $LOC_SHAPE_TYPE_ARROWS_ARROW_DOWN
+			$tProp.Value = "down-arrow"
+
+		Case $LOC_SHAPE_TYPE_ARROWS_ARROW_LEFT
+			$tProp.Value = "left-arrow"
+
+		Case $LOC_SHAPE_TYPE_ARROWS_ARROW_LEFT_RIGHT
+			$tProp.Value = "left-right-arrow"
+
+		Case $LOC_SHAPE_TYPE_ARROWS_ARROW_NOTCHED_RIGHT
+			$tProp.Value = "notched-right-arrow"
+
+		Case $LOC_SHAPE_TYPE_ARROWS_ARROW_RIGHT
+			$tProp.Value = "right-arrow"
+
+		Case $LOC_SHAPE_TYPE_ARROWS_ARROW_RIGHT_OR_LEFT
+			$tProp.Value = "split-arrow" ; "non-primitive"??
+
+		Case $LOC_SHAPE_TYPE_ARROWS_ARROW_S_SHAPED
+			$tProp.Value = "s-sharped-arrow" ; "non-primitive"
+
+		Case $LOC_SHAPE_TYPE_ARROWS_ARROW_SPLIT
+			$tProp.Value = "split-arrow" ; "non-primitive"
+
+		Case $LOC_SHAPE_TYPE_ARROWS_ARROW_STRIPED_RIGHT
+			$tProp.Value = "striped-right-arrow" ; "mso-spt100"
+
+		Case $LOC_SHAPE_TYPE_ARROWS_ARROW_UP
+			$tProp.Value = "up-arrow"
+
+		Case $LOC_SHAPE_TYPE_ARROWS_ARROW_UP_DOWN
+			$tProp.Value = "up-down-arrow"
+
+		Case $LOC_SHAPE_TYPE_ARROWS_ARROW_UP_RIGHT
+			$tProp.Value = "up-right-arrow-callout" ; "mso-spt89"
+
+		Case $LOC_SHAPE_TYPE_ARROWS_ARROW_UP_RIGHT_DOWN
+			$tProp.Value = "up-right-down-arrow" ; "mso-spt100"
+
+			$tProp2 = __LO_SetPropertyValue("MirroredX", True) ; Shape is an up and left arrow without this Property.
+			If @error Then Return SetError($__LO_STATUS_INIT_ERROR, 3, 0)
+
+			ReDim $atCusShapeGeo[2]
+			$atCusShapeGeo[1] = $tProp2
+
+		Case $LOC_SHAPE_TYPE_ARROWS_CHEVRON
+			$tProp.Value = "chevron"
+
+		Case $LOC_SHAPE_TYPE_ARROWS_PENTAGON
+			$tProp.Value = "pentagon-right"
+	EndSwitch
+
+	$oShape.Name = __LOCalc_GetShapeName($oSheet, "Shape ")
+	If @error Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
+
+	$oSheet.DrawPage.Add($oShape)
+
+	$atCusShapeGeo[0] = $tProp
+	$oShape.CustomShapeGeometry = $atCusShapeGeo
+
+	$tPos = $oShape.Position()
+	If Not IsObj($tPos) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
+
+	$tPos.X = $iX
+	$tPos.Y = $iY
+
+	$oShape.Position = $tPos
+
+	$tSize = $oShape.Size()
+	If Not IsObj($tSize) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 4, 0)
+
+	$tSize.Width = $iWidth
+	$tSize.Height = $iHeight
+
+	$oShape.Size = $tSize
+
+	$oShape.Anchor = $oSheet
+
+	; Settings for TextBox use.
+	$oShape.TextMinimumFrameWidth = $iWidth
+	$oShape.TextMinimumFrameHeight = $iHeight
+	$oShape.TextVerticalAdjust = $LOC_ALIGN_VERT_MIDDLE
+	$oShape.TextAutoGrowHeight = False
+	$oShape.TextAutoGrowWidth = False
+
+	Return SetError($__LO_STATUS_SUCCESS, 0, $oShape)
+EndFunc   ;==>__LOCalc_Shape_CreateArrow
+
+; #INTERNAL_USE_ONLY# ===========================================================================================================
+; Name ..........: __LOCalc_Shape_CreateBasic
+; Description ...: Create a Basic type Shape.
+; Syntax ........: __LOCalc_Shape_CreateBasic(ByRef $oSheet, $iWidth, $iHeight, $iX, $iY, $iShapeType)
+; Parameters ....: $oSheet              - A Document object returned by a previous _LOCalc_DocOpen, _LOCalc_DocConnect, or _LOCalc_DocCreate function.
+;                  $iWidth              - The Shape's Width in Hundredths of a Millimeter (HMM).
+;                  $iHeight             - The Shape's Height in Hundredths of a Millimeter (HMM).
+;                  $iX                  - The X position from the insertion point, in Hundredths of a Millimeter (HMM).
+;                  $iY                  - The Y position from the insertion point, in Hundredths of a Millimeter (HMM).
+;                  $iShapeType          - (26-49) The Type of shape to create. See Constants, $LOC_SHAPE_TYPE_BASIC_* as defined in LibreOfficeCalc_Constants.au3
+; Return values .: Success: Object
+;                  @Error: 0, @Extended: 0, Return: Object = Success. Returning the newly created shape.
+;                  Failure: 0 and sets @Error and @Extended to non-zero.
+;                  --Input Errors--
+;                  @Error: 1, @Extended: 1 = $oSheet not an Object.
+;                  @Error: 1, @Extended: 2 = $iWidth not an Integer.
+;                  @Error: 1, @Extended: 3 = $iHeight not an Integer.
+;                  @Error: 1, @Extended: 4 = $iX not an Integer.
+;                  @Error: 1, @Extended: 5 = $iY not an Integer.
+;                  @Error: 1, @Extended: 6 = $iShapeType not an Integer.
+;                  --Initialization Errors--
+;                  @Error: 2, @Extended: 1 = Failed to create "com.sun.star.drawing.CustomShape" or "com.sun.star.drawing.EllipseShape" Object.
+;                  @Error: 2, @Extended: 2 = Failed to create a property structure.
+;                  --Processing Errors--
+;                  @Error: 3, @Extended: 1 = Failed to retrieve parent Document.
+;                  @Error: 3, @Extended: 2 = Failed to create a unique Shape name.
+;                  @Error: 3, @Extended: 3 = Failed to retrieve the Position Structure.
+;                  @Error: 3, @Extended: 4 = Failed to retrieve the Size Structure.
+; Author ........: donnyh13
+; Modified ......:
+; Remarks .......: The following shapes are not implemented into LibreOffice as of L.O. Version 7.3.4.2 for automation, and thus will not work:
+;                  $LOC_SHAPE_TYPE_BASIC_CIRCLE_PIE, $LOC_SHAPE_TYPE_BASIC_FRAME
+; Related .......: _LO_UnitConvert
+; Link ..........:
+; Example .......: No
+; ===============================================================================================================================
+Func __LOCalc_Shape_CreateBasic(ByRef $oSheet, $iWidth, $iHeight, $iX, $iY, $iShapeType)
+	Local $oCOM_ErrorHandler = ObjEvent("AutoIt.Error", __LOCalc_InternalComErrorHandler)
+	#forceref $oCOM_ErrorHandler
+
+	Local $oShape, $oDoc
+	Local $tProp, $tSize, $tPos
+	Local $atCusShapeGeo[1]
+	Local $iCircleKind_CUT = 2 ; a circle with a cut connected by a line.
+	Local $iCircleKind_ARC = 3 ; a circle with an open cut.
+
+	If Not IsObj($oSheet) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
+	If Not IsInt($iWidth) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
+	If Not IsInt($iHeight) Then Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0)
+	If Not IsInt($iX) Then Return SetError($__LO_STATUS_INPUT_ERROR, 4, 0)
+	If Not IsInt($iY) Then Return SetError($__LO_STATUS_INPUT_ERROR, 5, 0)
+	If Not IsInt($iShapeType) Then Return SetError($__LO_STATUS_INPUT_ERROR, 6, 0)
+
+	$oDoc = $oSheet.DrawPage.Forms.getParent()
+	If Not IsObj($oDoc) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 1, 0)
+
+	If ($iShapeType = $LOC_SHAPE_TYPE_BASIC_CIRCLE_SEGMENT) Or ($iShapeType = $LOC_SHAPE_TYPE_BASIC_ARC) Then ; These two shapes need special procedures.
+		$oShape = $oDoc.createInstance("com.sun.star.drawing.EllipseShape")
+		If Not IsObj($oShape) Then Return SetError($__LO_STATUS_INIT_ERROR, 1, 0)
+
+		If ($iShapeType = $LOC_SHAPE_TYPE_BASIC_CIRCLE_SEGMENT) Then
+			$oShape.Name = __LOCalc_GetShapeName($oSheet, "Ellipse Segment ")
+			If @error Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
+
+		ElseIf ($iShapeType = $LOC_SHAPE_TYPE_BASIC_ARC) Then
+			$oShape.Name = __LOCalc_GetShapeName($oSheet, "Elliptical arc ")
+			If @error Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
+		EndIf
+
+	Else
+		$oShape = $oDoc.createInstance("com.sun.star.drawing.CustomShape")
+		If Not IsObj($oShape) Then Return SetError($__LO_STATUS_INIT_ERROR, 1, 0)
+
+		$tProp = __LO_SetPropertyValue("Type", "")
+		If @error Then Return SetError($__LO_STATUS_INIT_ERROR, 2, 0)
+
+		$oShape.Name = __LOCalc_GetShapeName($oSheet, "Shape ")
+		If @error Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
+	EndIf
+
+	$oSheet.DrawPage.Add($oShape)
+
+	$oShape.Anchor = $oSheet
+
+	Switch $iShapeType
+		Case $LOC_SHAPE_TYPE_BASIC_ARC
+			$oShape.FillColor = $LO_COLOR_OFF
+			$oShape.CircleKind = $iCircleKind_ARC
+			$oShape.CircleStartAngle = 0
+			$oShape.CircleEndAngle = 25000
+
+		Case $LOC_SHAPE_TYPE_BASIC_ARC_BLOCK
+			$tProp.Value = "block-arc"
+
+		Case $LOC_SHAPE_TYPE_BASIC_CIRCLE_PIE
+			$tProp.Value = "circle-pie" ; "mso-spt100"
+
+		Case $LOC_SHAPE_TYPE_BASIC_CIRCLE_SEGMENT
+			$oShape.CircleKind = $iCircleKind_CUT
+			$oShape.CircleStartAngle = 0
+			$oShape.CircleEndAngle = 25000
+
+		Case $LOC_SHAPE_TYPE_BASIC_CROSS
+			$tProp.Value = "cross"
+
+		Case $LOC_SHAPE_TYPE_BASIC_CUBE
+			$tProp.Value = "cube"
+
+		Case $LOC_SHAPE_TYPE_BASIC_CYLINDER
+			$tProp.Value = "can"
+
+		Case $LOC_SHAPE_TYPE_BASIC_DIAMOND
+			$tProp.Value = "diamond"
+
+		Case $LOC_SHAPE_TYPE_BASIC_ELLIPSE, $LOC_SHAPE_TYPE_BASIC_CIRCLE
+			$tProp.Value = "ellipse"
+
+		Case $LOC_SHAPE_TYPE_BASIC_FOLDED_CORNER
+			$tProp.Value = "paper"
+
+		Case $LOC_SHAPE_TYPE_BASIC_FRAME
+			$tProp.Value = "frame" ; Not working
+
+		Case $LOC_SHAPE_TYPE_BASIC_HEXAGON
+			$tProp.Value = "hexagon"
+
+		Case $LOC_SHAPE_TYPE_BASIC_OCTAGON
+			$tProp.Value = "octagon"
+
+		Case $LOC_SHAPE_TYPE_BASIC_PARALLELOGRAM
+			$tProp.Value = "parallelogram"
+
+		Case $LOC_SHAPE_TYPE_BASIC_RECTANGLE, $LOC_SHAPE_TYPE_BASIC_SQUARE
+			$tProp.Value = "rectangle"
+
+		Case $LOC_SHAPE_TYPE_BASIC_RECTANGLE_ROUNDED, $LOC_SHAPE_TYPE_BASIC_SQUARE_ROUNDED
+			$tProp.Value = "round-rectangle"
+
+		Case $LOC_SHAPE_TYPE_BASIC_REGULAR_PENTAGON
+			$tProp.Value = "pentagon"
+
+		Case $LOC_SHAPE_TYPE_BASIC_RING
+			$tProp.Value = "ring"
+
+		Case $LOC_SHAPE_TYPE_BASIC_TRAPEZOID
+			$tProp.Value = "trapezoid"
+
+		Case $LOC_SHAPE_TYPE_BASIC_TRIANGLE_ISOSCELES
+			$tProp.Value = "isosceles-triangle"
+
+		Case $LOC_SHAPE_TYPE_BASIC_TRIANGLE_RIGHT
+			$tProp.Value = "right-triangle"
+	EndSwitch
+
+	If ($iShapeType <> $LOC_SHAPE_TYPE_BASIC_CIRCLE_SEGMENT) And ($iShapeType <> $LOC_SHAPE_TYPE_BASIC_ARC) Then
+		$atCusShapeGeo[0] = $tProp
+		$oShape.CustomShapeGeometry = $atCusShapeGeo
+		; Settings for TextBox use.
+		$oShape.TextMinimumFrameWidth = $iWidth
+		$oShape.TextMinimumFrameHeight = $iHeight
+		$oShape.TextVerticalAdjust = $LOC_ALIGN_VERT_MIDDLE
+		$oShape.TextAutoGrowHeight = False
+		$oShape.TextAutoGrowWidth = False
+	EndIf
+
+	$tPos = $oShape.Position()
+	If Not IsObj($tPos) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
+
+	$tPos.X = $iX
+	$tPos.Y = $iY
+
+	$oShape.Position = $tPos
+
+	$tSize = $oShape.Size()
+	If Not IsObj($tSize) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 4, 0)
+
+	$tSize.Width = $iWidth
+	$tSize.Height = $iHeight
+
+	$oShape.Size = $tSize
+
+	Return SetError($__LO_STATUS_SUCCESS, 0, $oShape)
+EndFunc   ;==>__LOCalc_Shape_CreateBasic
+
+; #INTERNAL_USE_ONLY# ===========================================================================================================
+; Name ..........: __LOCalc_Shape_CreateCallout
+; Description ...: Create a Callout type Shape.
+; Syntax ........: __LOCalc_Shape_CreateCallout(ByRef $oSheet, $iWidth, $iHeight, $iX, $iY, $iShapeType)
+; Parameters ....: $oSheet              - A Document object returned by a previous _LOCalc_DocOpen, _LOCalc_DocConnect, or _LOCalc_DocCreate function.
+;                  $iWidth              - The Shape's Width in Hundredths of a Millimeter (HMM).
+;                  $iHeight             - The Shape's Height in Hundredths of a Millimeter (HMM).
+;                  $iX                  - The X position from the insertion point, in Hundredths of a Millimeter (HMM).
+;                  $iY                  - The Y position from the insertion point, in Hundredths of a Millimeter (HMM).
+;                  $iShapeType          - (50-56) The Type of shape to create. See Constants, $LOC_SHAPE_TYPE_CALLOUT_* as defined in LibreOfficeCalc_Constants.au3
+; Return values .: Success: Object
+;                  @Error: 0, @Extended: 0, Return: Object = Success. Returning the newly created shape.
+;                  Failure: 0 and sets @Error and @Extended to non-zero.
+;                  --Input Errors--
+;                  @Error: 1, @Extended: 1 = $oSheet not an Object.
+;                  @Error: 1, @Extended: 2 = $iWidth not an Integer.
+;                  @Error: 1, @Extended: 3 = $iHeight not an Integer.
+;                  @Error: 1, @Extended: 4 = $iX not an Integer.
+;                  @Error: 1, @Extended: 5 = $iY not an Integer.
+;                  @Error: 1, @Extended: 6 = $iShapeType not an Integer.
+;                  --Initialization Errors--
+;                  @Error: 2, @Extended: 1 = Failed to create "com.sun.star.drawing.CustomShape" Object.
+;                  @Error: 2, @Extended: 2 = Failed to create a property structure.
+;                  --Processing Errors--
+;                  @Error: 3, @Extended: 1 = Failed to retrieve parent Document.
+;                  @Error: 3, @Extended: 2 = Failed to create a unique Shape name.
+;                  @Error: 3, @Extended: 3 = Failed to retrieve the Position Structure.
+;                  @Error: 3, @Extended: 4 = Failed to retrieve the Size Structure.
+; Author ........: donnyh13
+; Modified ......:
+; Remarks .......:
+; Related .......: _LO_UnitConvert
+; Link ..........:
+; Example .......: No
+; ===============================================================================================================================
+Func __LOCalc_Shape_CreateCallout(ByRef $oSheet, $iWidth, $iHeight, $iX, $iY, $iShapeType)
+	Local $oCOM_ErrorHandler = ObjEvent("AutoIt.Error", __LOCalc_InternalComErrorHandler)
+	#forceref $oCOM_ErrorHandler
+
+	Local $oShape, $oDoc
+	Local $tProp, $tSize, $tPos
+	Local $atCusShapeGeo[1]
+
+	If Not IsObj($oSheet) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
+	If Not IsInt($iWidth) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
+	If Not IsInt($iHeight) Then Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0)
+	If Not IsInt($iX) Then Return SetError($__LO_STATUS_INPUT_ERROR, 4, 0)
+	If Not IsInt($iY) Then Return SetError($__LO_STATUS_INPUT_ERROR, 5, 0)
+	If Not IsInt($iShapeType) Then Return SetError($__LO_STATUS_INPUT_ERROR, 6, 0)
+
+	$oDoc = $oSheet.DrawPage.Forms.getParent()
+	If Not IsObj($oDoc) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 1, 0)
+
+	$oShape = $oDoc.createInstance("com.sun.star.drawing.CustomShape")
+	If Not IsObj($oShape) Then Return SetError($__LO_STATUS_INIT_ERROR, 1, 0)
+
+	$tProp = __LO_SetPropertyValue("Type", "")
+	If @error Then Return SetError($__LO_STATUS_INIT_ERROR, 2, 0)
+
+	Switch $iShapeType
+		Case $LOC_SHAPE_TYPE_CALLOUT_CLOUD
+			$tProp.Value = "cloud-callout"
+
+		Case $LOC_SHAPE_TYPE_CALLOUT_LINE_1
+			$tProp.Value = "line-callout-1"
+
+		Case $LOC_SHAPE_TYPE_CALLOUT_LINE_2
+			$tProp.Value = "line-callout-2"
+
+		Case $LOC_SHAPE_TYPE_CALLOUT_LINE_3
+			$tProp.Value = "line-callout-3"
+
+		Case $LOC_SHAPE_TYPE_CALLOUT_RECTANGULAR
+			$tProp.Value = "rectangular-callout"
+
+		Case $LOC_SHAPE_TYPE_CALLOUT_RECTANGULAR_ROUNDED
+			$tProp.Value = "round-rectangular-callout"
+
+		Case $LOC_SHAPE_TYPE_CALLOUT_ROUND
+			$tProp.Value = "round-callout"
+	EndSwitch
+
+	$oShape.Name = __LOCalc_GetShapeName($oSheet, "Shape ")
+	If @error Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
+
+	$oSheet.DrawPage.Add($oShape)
+
+	$oShape.Anchor = $oSheet
+
+	$atCusShapeGeo[0] = $tProp
+	$oShape.CustomShapeGeometry = $atCusShapeGeo
+
+	$tPos = $oShape.Position()
+	If Not IsObj($tPos) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
+
+	$tPos.X = $iX
+	$tPos.Y = $iY
+
+	$oShape.Position = $tPos
+
+	$tSize = $oShape.Size()
+	If Not IsObj($tSize) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 4, 0)
+
+	$tSize.Width = $iWidth
+	$tSize.Height = $iHeight
+
+	$oShape.Size = $tSize
+
+	; Settings for TextBox use.
+	$oShape.TextMinimumFrameWidth = $iWidth
+	$oShape.TextMinimumFrameHeight = $iHeight
+	$oShape.TextVerticalAdjust = $LOC_ALIGN_VERT_MIDDLE
+	$oShape.TextAutoGrowHeight = False
+	$oShape.TextAutoGrowWidth = False
+
+	Return SetError($__LO_STATUS_SUCCESS, 0, $oShape)
+EndFunc   ;==>__LOCalc_Shape_CreateCallout
+
+; #INTERNAL_USE_ONLY# ===========================================================================================================
+; Name ..........: __LOCalc_Shape_CreateFlowchart
+; Description ...: Create a FlowChart type Shape.
+; Syntax ........: __LOCalc_Shape_CreateFlowchart(ByRef $oSheet, $iWidth, $iHeight, $iX, $iY, $iShapeType)
+; Parameters ....: $oSheet              - A Document object returned by a previous _LOCalc_DocOpen, _LOCalc_DocConnect, or _LOCalc_DocCreate function.
+;                  $iWidth              - The Shape's Width in Hundredths of a Millimeter (HMM).
+;                  $iHeight             - The Shape's Height in Hundredths of a Millimeter (HMM).
+;                  $iX                  - The X position from the insertion point, in Hundredths of a Millimeter (HMM).
+;                  $iY                  - The Y position from the insertion point, in Hundredths of a Millimeter (HMM).
+;                  $iShapeType          - (57-84) The Type of shape to create. See Constants, $LOC_SHAPE_TYPE_FLOWCHART_* as defined in LibreOfficeCalc_Constants.au3
+; Return values .: Success: Object
+;                  @Error: 0, @Extended: 0, Return: Object = Success. Returning the newly created shape.
+;                  Failure: 0 and sets @Error and @Extended to non-zero.
+;                  --Input Errors--
+;                  @Error: 1, @Extended: 1 = $oSheet not an Object.
+;                  @Error: 1, @Extended: 2 = $iWidth not an Integer.
+;                  @Error: 1, @Extended: 3 = $iHeight not an Integer.
+;                  @Error: 1, @Extended: 4 = $iX not an Integer.
+;                  @Error: 1, @Extended: 5 = $iY not an Integer.
+;                  @Error: 1, @Extended: 6 = $iShapeType not an Integer.
+;                  --Initialization Errors--
+;                  @Error: 2, @Extended: 1 = Failed to create "com.sun.star.drawing.CustomShape" Object.
+;                  @Error: 2, @Extended: 2 = Failed to create a property structure.
+;                  --Processing Errors--
+;                  @Error: 3, @Extended: 1 = Failed to retrieve parent Document.
+;                  @Error: 3, @Extended: 2 = Failed to create a unique Shape name.
+;                  @Error: 3, @Extended: 3 = Failed to retrieve the Position Structure.
+;                  @Error: 3, @Extended: 4 = Failed to retrieve the Size Structure.
+; Author ........: donnyh13
+; Modified ......:
+; Remarks .......:
+; Related .......: _LO_UnitConvert
+; Link ..........:
+; Example .......: No
+; ===============================================================================================================================
+Func __LOCalc_Shape_CreateFlowchart(ByRef $oSheet, $iWidth, $iHeight, $iX, $iY, $iShapeType)
+	Local $oCOM_ErrorHandler = ObjEvent("AutoIt.Error", __LOCalc_InternalComErrorHandler)
+	#forceref $oCOM_ErrorHandler
+
+	Local $oShape, $oDoc
+	Local $tProp, $tSize, $tPos
+	Local $atCusShapeGeo[1]
+
+	If Not IsObj($oSheet) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
+	If Not IsInt($iWidth) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
+	If Not IsInt($iHeight) Then Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0)
+	If Not IsInt($iX) Then Return SetError($__LO_STATUS_INPUT_ERROR, 4, 0)
+	If Not IsInt($iY) Then Return SetError($__LO_STATUS_INPUT_ERROR, 5, 0)
+	If Not IsInt($iShapeType) Then Return SetError($__LO_STATUS_INPUT_ERROR, 6, 0)
+
+	$oDoc = $oSheet.DrawPage.Forms.getParent()
+	If Not IsObj($oDoc) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 1, 0)
+
+	$oShape = $oDoc.createInstance("com.sun.star.drawing.CustomShape")
+	If Not IsObj($oShape) Then Return SetError($__LO_STATUS_INIT_ERROR, 1, 0)
+
+	$tProp = __LO_SetPropertyValue("Type", "")
+	If @error Then Return SetError($__LO_STATUS_INIT_ERROR, 2, 0)
+
+	Switch $iShapeType
+		Case $LOC_SHAPE_TYPE_FLOWCHART_CARD
+			$tProp.Value = "flowchart-card"
+
+		Case $LOC_SHAPE_TYPE_FLOWCHART_COLLATE
+			$tProp.Value = "flowchart-collate"
+
+		Case $LOC_SHAPE_TYPE_FLOWCHART_CONNECTOR
+			$tProp.Value = "flowchart-connector"
+
+		Case $LOC_SHAPE_TYPE_FLOWCHART_CONNECTOR_OFF_PAGE
+			$tProp.Value = "flowchart-off-page-connector"
+
+		Case $LOC_SHAPE_TYPE_FLOWCHART_DATA
+			$tProp.Value = "flowchart-data"
+
+		Case $LOC_SHAPE_TYPE_FLOWCHART_DECISION
+			$tProp.Value = "flowchart-decision"
+
+		Case $LOC_SHAPE_TYPE_FLOWCHART_DELAY
+			$tProp.Value = "flowchart-delay"
+
+		Case $LOC_SHAPE_TYPE_FLOWCHART_DIRECT_ACCESS_STORAGE
+			$tProp.Value = "flowchart-direct-access-storage"
+
+		Case $LOC_SHAPE_TYPE_FLOWCHART_DISPLAY
+			$tProp.Value = "flowchart-display"
+
+		Case $LOC_SHAPE_TYPE_FLOWCHART_DOCUMENT
+			$tProp.Value = "flowchart-document"
+
+		Case $LOC_SHAPE_TYPE_FLOWCHART_EXTRACT
+			$tProp.Value = "flowchart-extract"
+
+		Case $LOC_SHAPE_TYPE_FLOWCHART_INTERNAL_STORAGE
+			$tProp.Value = "flowchart-internal-storage"
+
+		Case $LOC_SHAPE_TYPE_FLOWCHART_MAGNETIC_DISC
+			$tProp.Value = "flowchart-magnetic-disk"
+
+		Case $LOC_SHAPE_TYPE_FLOWCHART_MANUAL_INPUT
+			$tProp.Value = "flowchart-manual-input"
+
+		Case $LOC_SHAPE_TYPE_FLOWCHART_MANUAL_OPERATION
+			$tProp.Value = "flowchart-manual-operation"
+
+		Case $LOC_SHAPE_TYPE_FLOWCHART_MERGE
+			$tProp.Value = "flowchart-merge"
+
+		Case $LOC_SHAPE_TYPE_FLOWCHART_MULTIDOCUMENT
+			$tProp.Value = "flowchart-multidocument"
+
+		Case $LOC_SHAPE_TYPE_FLOWCHART_OR
+			$tProp.Value = "flowchart-or"
+
+		Case $LOC_SHAPE_TYPE_FLOWCHART_PREPARATION
+			$tProp.Value = "flowchart-preparation"
+
+		Case $LOC_SHAPE_TYPE_FLOWCHART_PROCESS
+			$tProp.Value = "flowchart-process"
+
+		Case $LOC_SHAPE_TYPE_FLOWCHART_PROCESS_ALTERNATE
+			$tProp.Value = "flowchart-alternate-process"
+
+		Case $LOC_SHAPE_TYPE_FLOWCHART_PROCESS_PREDEFINED
+			$tProp.Value = "flowchart-predefined-process"
+
+		Case $LOC_SHAPE_TYPE_FLOWCHART_PUNCHED_TAPE
+			$tProp.Value = "flowchart-punched-tape"
+
+		Case $LOC_SHAPE_TYPE_FLOWCHART_SEQUENTIAL_ACCESS
+			$tProp.Value = "flowchart-sequential-access"
+
+		Case $LOC_SHAPE_TYPE_FLOWCHART_SORT
+			$tProp.Value = "flowchart-sort"
+
+		Case $LOC_SHAPE_TYPE_FLOWCHART_STORED_DATA
+			$tProp.Value = "flowchart-stored-data"
+
+		Case $LOC_SHAPE_TYPE_FLOWCHART_SUMMING_JUNCTION
+			$tProp.Value = "flowchart-summing-junction"
+
+		Case $LOC_SHAPE_TYPE_FLOWCHART_TERMINATOR
+			$tProp.Value = "flowchart-terminator"
+	EndSwitch
+
+	$oShape.Name = __LOCalc_GetShapeName($oSheet, "Shape ")
+	If @error Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
+
+	$oSheet.DrawPage.Add($oShape)
+
+	$oShape.Anchor = $oSheet
+
+	$atCusShapeGeo[0] = $tProp
+	$oShape.CustomShapeGeometry = $atCusShapeGeo
+
+	$tPos = $oShape.Position()
+	If Not IsObj($tPos) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
+
+	$tPos.X = $iX
+	$tPos.Y = $iY
+
+	$oShape.Position = $tPos
+
+	$tSize = $oShape.Size()
+	If Not IsObj($tSize) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 4, 0)
+
+	$tSize.Width = $iWidth
+	$tSize.Height = $iHeight
+
+	$oShape.Size = $tSize
+
+	; Settings for TextBox use.
+	$oShape.TextMinimumFrameWidth = $iWidth
+	$oShape.TextMinimumFrameHeight = $iHeight
+	$oShape.TextVerticalAdjust = $LOC_ALIGN_VERT_MIDDLE
+	$oShape.TextAutoGrowHeight = False
+	$oShape.TextAutoGrowWidth = False
+
+	Return SetError($__LO_STATUS_SUCCESS, 0, $oShape)
+EndFunc   ;==>__LOCalc_Shape_CreateFlowchart
+
+; #INTERNAL_USE_ONLY# ===========================================================================================================
+; Name ..........: __LOCalc_Shape_CreateLine
+; Description ...: Create a Line type Shape.
+; Syntax ........: __LOCalc_Shape_CreateLine(ByRef $oSheet, $iWidth, $iHeight, $iX, $iY, $iShapeType)
+; Parameters ....: $oSheet              - A Document object returned by a previous _LOCalc_DocOpen, _LOCalc_DocConnect, or _LOCalc_DocCreate function.
+;                  $iWidth              - The Shape's Width in Hundredths of a Millimeter (HMM).
+;                  $iHeight             - The Shape's Height in Hundredths of a Millimeter (HMM).
+;                  $iX                  - The X position from the insertion point, in Hundredths of a Millimeter (HMM).
+;                  $iY                  - The Y position from the insertion point, in Hundredths of a Millimeter (HMM).
+;                  $iShapeType          - (85-92) The Type of shape to create. See $LOC_SHAPE_TYPE_LINE_* as defined in LibreOfficeCalc_Constants.au3
+; Return values .: Success: Object
+;                  @Error: 0, @Extended: 0, Return: Object = Success. Returning the newly created shape.
+;                  Failure: 0 and sets @Error and @Extended to non-zero.
+;                  --Input Errors--
+;                  @Error: 1, @Extended: 1 = $oSheet not an Object.
+;                  @Error: 1, @Extended: 2 = $iWidth not an Integer.
+;                  @Error: 1, @Extended: 3 = $iHeight not an Integer.
+;                  @Error: 1, @Extended: 4 = $iX not an Integer.
+;                  @Error: 1, @Extended: 5 = $iY not an Integer.
+;                  @Error: 1, @Extended: 6 = $iShapeType not an Integer.
+;                  --Initialization Errors--
+;                  @Error: 2, @Extended: 1 = Failed to create the requested Line type Object.
+;                  @Error: 2, @Extended: 2 = Failed to create a Position structure.
+;                  @Error: 2, @Extended: 3 = Failed to create "com.sun.star.drawing.PolyPolygonBezierCoords" Structure.
+;                  --Processing Errors--
+;                  @Error: 3, @Extended: 1 = Failed to retrieve parent Document.
+;                  @Error: 3, @Extended: 2 = Failed to create a unique Shape name.
+;                  @Error: 3, @Extended: 3 = Failed to retrieve the Position Structure.
+;                  @Error: 3, @Extended: 4 = Failed to retrieve the Size Structure.
+; Author ........: donnyh13
+; Modified ......:
+; Remarks .......:
+; Related .......: _LO_UnitConvert
+; Link ..........:
+; Example .......: No
+; ===============================================================================================================================
+Func __LOCalc_Shape_CreateLine(ByRef $oSheet, $iWidth, $iHeight, $iX, $iY, $iShapeType)
+	Local $oCOM_ErrorHandler = ObjEvent("AutoIt.Error", __LOCalc_InternalComErrorHandler)
+	#forceref $oCOM_ErrorHandler
+
+	Local $oShape, $oDoc
+	Local $tSize, $tPos, $tPolyCoords
+	Local $atPoint[0], $aiFlags[0]
+	Local $avArray[1]
+
+	If Not IsObj($oSheet) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
+	If Not IsInt($iWidth) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
+	If Not IsInt($iHeight) Then Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0)
+	If Not IsInt($iX) Then Return SetError($__LO_STATUS_INPUT_ERROR, 4, 0)
+	If Not IsInt($iY) Then Return SetError($__LO_STATUS_INPUT_ERROR, 5, 0)
+	If Not IsInt($iShapeType) Then Return SetError($__LO_STATUS_INPUT_ERROR, 6, 0)
+
+	$tPolyCoords = __LO_CreateStruct("com.sun.star.drawing.PolyPolygonBezierCoords")
+	If @error Then Return SetError($__LO_STATUS_INIT_ERROR, 3, 0)
+
+	$oDoc = $oSheet.DrawPage.Forms.getParent()
+	If Not IsObj($oDoc) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 1, 0)
+
+	Switch $iShapeType
+		Case $LOC_SHAPE_TYPE_LINE_CURVE
+			$oShape = $oDoc.createInstance("com.sun.star.drawing.OpenBezierShape")
+			If Not IsObj($oShape) Then Return SetError($__LO_STATUS_INIT_ERROR, 1, 0)
+
+			$oShape.Name = __LOCalc_GetShapeName($oSheet, "Bézier curve ")
+			If @error Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
+
+			ReDim $atPoint[4]
+			ReDim $aiFlags[4]
+
+			$atPoint[0] = __LOCalc_CreatePoint($iX, $iY)
+			If Not IsObj($atPoint[0]) Then Return SetError($__LO_STATUS_INIT_ERROR, 2, 0)
+
+			$atPoint[1] = __LOCalc_CreatePoint(Int(($iX + $iWidth) / 2), Int($iY + $iHeight))
+			If Not IsObj($atPoint[1]) Then Return SetError($__LO_STATUS_INIT_ERROR, 2, 0)
+
+			$atPoint[2] = __LOCalc_CreatePoint(Int(($iX + $iWidth) / 2), Int(($iY + $iHeight) / 2))
+			If Not IsObj($atPoint[2]) Then Return SetError($__LO_STATUS_INIT_ERROR, 2, 0)
+
+			$atPoint[3] = __LOCalc_CreatePoint(Int($iX + $iWidth), $iY)
+			If Not IsObj($atPoint[3]) Then Return SetError($__LO_STATUS_INIT_ERROR, 2, 0)
+
+			$aiFlags[0] = $LOC_SHAPE_POINT_TYPE_NORMAL
+			$aiFlags[1] = $LOC_SHAPE_POINT_TYPE_CONTROL
+			$aiFlags[2] = $LOC_SHAPE_POINT_TYPE_CONTROL
+			$aiFlags[3] = $LOC_SHAPE_POINT_TYPE_NORMAL
+
+			$oSheet.DrawPage.Add($oShape)
+
+			$oShape.FillColor = $LO_COLOR_OFF
+
+		Case $LOC_SHAPE_TYPE_LINE_CURVE_FILLED
+			$oShape = $oDoc.createInstance("com.sun.star.drawing.ClosedBezierShape")
+			If Not IsObj($oShape) Then Return SetError($__LO_STATUS_INIT_ERROR, 1, 0)
+
+			$oShape.Name = __LOCalc_GetShapeName($oSheet, "Bézier curve ")
+			If @error Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
+
+			ReDim $atPoint[4]
+			ReDim $aiFlags[4]
+
+			$atPoint[0] = __LOCalc_CreatePoint($iX, $iY)
+			If Not IsObj($atPoint[0]) Then Return SetError($__LO_STATUS_INIT_ERROR, 2, 0)
+
+			$atPoint[1] = __LOCalc_CreatePoint(Int(($iX + $iWidth) / 2), Int($iY + $iHeight))
+			If Not IsObj($atPoint[1]) Then Return SetError($__LO_STATUS_INIT_ERROR, 2, 0)
+
+			$atPoint[2] = __LOCalc_CreatePoint(Int(($iX + $iWidth) / 2), Int(($iY + $iHeight) / 2))
+			If Not IsObj($atPoint[2]) Then Return SetError($__LO_STATUS_INIT_ERROR, 2, 0)
+
+			$atPoint[3] = __LOCalc_CreatePoint(Int($iX + $iWidth), $iY)
+			If Not IsObj($atPoint[3]) Then Return SetError($__LO_STATUS_INIT_ERROR, 2, 0)
+
+			$aiFlags[0] = $LOC_SHAPE_POINT_TYPE_NORMAL
+			$aiFlags[1] = $LOC_SHAPE_POINT_TYPE_CONTROL
+			$aiFlags[2] = $LOC_SHAPE_POINT_TYPE_CONTROL
+			$aiFlags[3] = $LOC_SHAPE_POINT_TYPE_NORMAL
+
+			$oSheet.DrawPage.Add($oShape)
+
+			$oShape.FillColor = 7512015 ; Light blue
+
+		Case $LOC_SHAPE_TYPE_LINE_FREEFORM_LINE
+			$oShape = $oDoc.createInstance("com.sun.star.drawing.OpenBezierShape")
+			If Not IsObj($oShape) Then Return SetError($__LO_STATUS_INIT_ERROR, 1, 0)
+
+			$oShape.Name = __LOCalc_GetShapeName($oSheet, "Bézier curve ")
+			If @error Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
+
+			ReDim $atPoint[3]
+			ReDim $aiFlags[3]
+
+			$atPoint[0] = __LOCalc_CreatePoint($iX, $iY)
+			If Not IsObj($atPoint[0]) Then Return SetError($__LO_STATUS_INIT_ERROR, 2, 0)
+
+			$atPoint[1] = __LOCalc_CreatePoint(Int(($iX + $iWidth) / 2), Int(($iY + $iHeight) / 2))
+			If Not IsObj($atPoint[1]) Then Return SetError($__LO_STATUS_INIT_ERROR, 2, 0)
+
+			$atPoint[2] = __LOCalc_CreatePoint(Int($iX + $iWidth), Int($iY + $iHeight))
+			If Not IsObj($atPoint[2]) Then Return SetError($__LO_STATUS_INIT_ERROR, 2, 0)
+
+			$aiFlags[0] = $LOC_SHAPE_POINT_TYPE_NORMAL
+			$aiFlags[1] = $LOC_SHAPE_POINT_TYPE_CONTROL
+			$aiFlags[2] = $LOC_SHAPE_POINT_TYPE_NORMAL
+
+			$oSheet.DrawPage.Add($oShape)
+
+		Case $LOC_SHAPE_TYPE_LINE_FREEFORM_LINE_FILLED
+			$oShape = $oDoc.createInstance("com.sun.star.drawing.ClosedBezierShape")
+			If Not IsObj($oShape) Then Return SetError($__LO_STATUS_INIT_ERROR, 1, 0)
+
+			$oShape.Name = __LOCalc_GetShapeName($oSheet, "Bézier curve ")
+			If @error Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
+
+			ReDim $atPoint[4]
+			ReDim $aiFlags[4]
+
+			$atPoint[0] = __LOCalc_CreatePoint($iX, $iY)
+			If Not IsObj($atPoint[0]) Then Return SetError($__LO_STATUS_INIT_ERROR, 2, 0)
+
+			$atPoint[1] = __LOCalc_CreatePoint(Int($iX + $iWidth) + Int(($iX + $iWidth) / 8), Int(($iY + $iHeight) / 2))
+			If Not IsObj($atPoint[1]) Then Return SetError($__LO_STATUS_INIT_ERROR, 2, 0)
+
+			$atPoint[2] = __LOCalc_CreatePoint(Int($iX + $iWidth), Int($iY + $iHeight))
+			If Not IsObj($atPoint[2]) Then Return SetError($__LO_STATUS_INIT_ERROR, 2, 0)
+
+			$atPoint[3] = __LOCalc_CreatePoint($iX, $iY)
+			If Not IsObj($atPoint[3]) Then Return SetError($__LO_STATUS_INIT_ERROR, 2, 0)
+
+			$aiFlags[0] = $LOC_SHAPE_POINT_TYPE_NORMAL
+			$aiFlags[1] = $LOC_SHAPE_POINT_TYPE_CONTROL
+			$aiFlags[2] = $LOC_SHAPE_POINT_TYPE_NORMAL
+			$aiFlags[3] = $LOC_SHAPE_POINT_TYPE_NORMAL
+
+			$oSheet.DrawPage.Add($oShape)
+
+			$oShape.FillColor = 7512015 ; Light blue
+
+		Case $LOC_SHAPE_TYPE_LINE_LINE
+			$oShape = $oDoc.createInstance("com.sun.star.drawing.LineShape")
+			If Not IsObj($oShape) Then Return SetError($__LO_STATUS_INIT_ERROR, 1, 0)
+
+			$oShape.Name = __LOCalc_GetShapeName($oSheet, "Line ")
+			If @error Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
+
+			ReDim $atPoint[2]
+			ReDim $aiFlags[2]
+
+			$atPoint[0] = __LOCalc_CreatePoint($iX, $iY)
+			If Not IsObj($atPoint[0]) Then Return SetError($__LO_STATUS_INIT_ERROR, 2, 0)
+
+			$atPoint[1] = __LOCalc_CreatePoint(Int($iX + $iWidth), Int($iY + $iHeight))
+			If Not IsObj($atPoint[1]) Then Return SetError($__LO_STATUS_INIT_ERROR, 2, 0)
+
+			$aiFlags[0] = $LOC_SHAPE_POINT_TYPE_NORMAL
+			$aiFlags[1] = $LOC_SHAPE_POINT_TYPE_NORMAL
+
+			$oSheet.DrawPage.Add($oShape)
+
+		Case $LOC_SHAPE_TYPE_LINE_POLYGON, $LOC_SHAPE_TYPE_LINE_POLYGON_45
+			$oShape = $oDoc.createInstance("com.sun.star.drawing.PolyPolygonShape")
+			If Not IsObj($oShape) Then Return SetError($__LO_STATUS_INIT_ERROR, 1, 0)
+
+			$oShape.Name = __LOCalc_GetShapeName($oSheet, "Polygon 4 corners ")
+			If @error Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
+
+			ReDim $atPoint[5]
+			ReDim $aiFlags[5]
+
+			$atPoint[0] = __LOCalc_CreatePoint($iX, $iY)
+			If Not IsObj($atPoint[0]) Then Return SetError($__LO_STATUS_INIT_ERROR, 2, 0)
+
+			$atPoint[1] = __LOCalc_CreatePoint(Int($iX + $iWidth), $iY)
+			If Not IsObj($atPoint[1]) Then Return SetError($__LO_STATUS_INIT_ERROR, 2, 0)
+
+			$atPoint[2] = __LOCalc_CreatePoint(Int($iX + $iWidth), Int($iY + $iHeight))
+			If Not IsObj($atPoint[2]) Then Return SetError($__LO_STATUS_INIT_ERROR, 2, 0)
+
+			$atPoint[3] = __LOCalc_CreatePoint($iX, Int($iY + $iHeight))
+			If Not IsObj($atPoint[3]) Then Return SetError($__LO_STATUS_INIT_ERROR, 2, 0)
+
+			$atPoint[4] = __LOCalc_CreatePoint($iX, $iY)
+			If Not IsObj($atPoint[4]) Then Return SetError($__LO_STATUS_INIT_ERROR, 2, 0)
+
+			$aiFlags[0] = $LOC_SHAPE_POINT_TYPE_NORMAL
+			$aiFlags[1] = $LOC_SHAPE_POINT_TYPE_NORMAL
+			$aiFlags[2] = $LOC_SHAPE_POINT_TYPE_NORMAL
+			$aiFlags[3] = $LOC_SHAPE_POINT_TYPE_NORMAL
+			$aiFlags[4] = $LOC_SHAPE_POINT_TYPE_NORMAL
+
+			$oSheet.DrawPage.Add($oShape)
+
+			$oShape.FillColor = $LO_COLOR_OFF
+
+		Case $LOC_SHAPE_TYPE_LINE_POLYGON_45_FILLED
+			$oShape = $oDoc.createInstance("com.sun.star.drawing.PolyPolygonShape")
+			If Not IsObj($oShape) Then Return SetError($__LO_STATUS_INIT_ERROR, 1, 0)
+
+			$oShape.Name = __LOCalc_GetShapeName($oSheet, "Polygon 4 corners ")
+			If @error Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
+
+			ReDim $atPoint[5]
+			ReDim $aiFlags[5]
+
+			$atPoint[0] = __LOCalc_CreatePoint($iX, $iY)
+			If Not IsObj($atPoint[0]) Then Return SetError($__LO_STATUS_INIT_ERROR, 2, 0)
+
+			$atPoint[1] = __LOCalc_CreatePoint(Int($iX + $iWidth), $iY)
+			If Not IsObj($atPoint[1]) Then Return SetError($__LO_STATUS_INIT_ERROR, 2, 0)
+
+			$atPoint[2] = __LOCalc_CreatePoint(Int($iX + $iWidth), Int($iY + $iHeight))
+			If Not IsObj($atPoint[2]) Then Return SetError($__LO_STATUS_INIT_ERROR, 2, 0)
+
+			$atPoint[3] = __LOCalc_CreatePoint($iX, Int($iY + $iHeight))
+			If Not IsObj($atPoint[3]) Then Return SetError($__LO_STATUS_INIT_ERROR, 2, 0)
+
+			$atPoint[4] = __LOCalc_CreatePoint($iX, $iY)
+			If Not IsObj($atPoint[4]) Then Return SetError($__LO_STATUS_INIT_ERROR, 2, 0)
+
+			$aiFlags[0] = $LOC_SHAPE_POINT_TYPE_NORMAL
+			$aiFlags[1] = $LOC_SHAPE_POINT_TYPE_NORMAL
+			$aiFlags[2] = $LOC_SHAPE_POINT_TYPE_NORMAL
+			$aiFlags[3] = $LOC_SHAPE_POINT_TYPE_NORMAL
+			$aiFlags[4] = $LOC_SHAPE_POINT_TYPE_NORMAL
+
+			$oSheet.DrawPage.Add($oShape)
+
+			$oShape.FillColor = 7512015 ; Light blue
+	EndSwitch
+
+	$avArray[0] = $atPoint
+	$tPolyCoords.Coordinates = $avArray
+
+	$avArray[0] = $aiFlags
+	$tPolyCoords.Flags = $avArray
+
+	$oShape.PolyPolygonBezier = $tPolyCoords
+
+	$oShape.Anchor = $oSheet
+
+	$tSize = $oShape.Size()
+	If Not IsObj($tSize) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
+
+	$tSize.Width = $iWidth
+	$tSize.Height = $iHeight
+
+	$oShape.Size = $tSize
+
+	$tPos = $oShape.Position()
+	If Not IsObj($tPos) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 4, 0)
+
+	$tPos.X = $iX
+	$tPos.Y = $iY
+
+	$oShape.Position = $tPos
+
+	Return SetError($__LO_STATUS_SUCCESS, 0, $oShape)
+EndFunc   ;==>__LOCalc_Shape_CreateLine
+
+; #INTERNAL_USE_ONLY# ===========================================================================================================
+; Name ..........: __LOCalc_Shape_CreateStars
+; Description ...: Create a Star or Banner type Shape.
+; Syntax ........: __LOCalc_Shape_CreateStars(ByRef $oSheet, $iWidth, $iHeight, $iX, $iY, $iShapeType)
+; Parameters ....: $oSheet              - A Document object returned by a previous _LOCalc_DocOpen, _LOCalc_DocConnect, or _LOCalc_DocCreate function.
+;                  $iWidth              - The Shape's Width in Hundredths of a Millimeter (HMM).
+;                  $iHeight             - The Shape's Height in Hundredths of a Millimeter (HMM).
+;                  $iX                  - The X position from the insertion point, in Hundredths of a Millimeter (HMM).
+;                  $iY                  - The Y position from the insertion point, in Hundredths of a Millimeter (HMM).
+;                  $iShapeType          - (93-104) The Type of shape to create. See $LOC_SHAPE_TYPE_STARS_* as defined in LibreOfficeCalc_Constants.au3
+; Return values .: Success: Object
+;                  @Error: 0, @Extended: 0, Return: Object = Success. Returning the newly created shape.
+;                  Failure: 0 and sets @Error and @Extended to non-zero.
+;                  --Input Errors--
+;                  @Error: 1, @Extended: 1 = $oSheet not an Object.
+;                  @Error: 1, @Extended: 2 = $iWidth not an Integer.
+;                  @Error: 1, @Extended: 3 = $iHeight not an Integer.
+;                  @Error: 1, @Extended: 4 = $iX not an Integer.
+;                  @Error: 1, @Extended: 5 = $iY not an Integer.
+;                  @Error: 1, @Extended: 6 = $iShapeType not an Integer.
+;                  --Initialization Errors--
+;                  @Error: 2, @Extended: 1 = Failed to create "com.sun.star.drawing.CustomShape" Object.
+;                  @Error: 2, @Extended: 2 = Failed to create a property structure.
+;                  --Processing Errors--
+;                  @Error: 3, @Extended: 1 = Failed to retrieve parent Document.
+;                  @Error: 3, @Extended: 2 = Failed to create a unique Shape name.
+;                  @Error: 3, @Extended: 3 = Failed to retrieve the Position Structure.
+;                  @Error: 3, @Extended: 4 = Failed to retrieve the Size Structure.
+; Author ........: donnyh13
+; Modified ......:
+; Remarks .......: The following shapes are not implemented into LibreOffice as of L.O. Version 7.3.4.2 for automation, and thus will not work:
+;                  $LOC_SHAPE_TYPE_STARS_6_POINT, $LOC_SHAPE_TYPE_STARS_12_POINT, $LOC_SHAPE_TYPE_STARS_SIGNET, $LOC_SHAPE_TYPE_STARS_6_POINT_CONCAVE.
+; Related .......: _LO_UnitConvert
+; Link ..........:
+; Example .......: No
+; ===============================================================================================================================
+Func __LOCalc_Shape_CreateStars(ByRef $oSheet, $iWidth, $iHeight, $iX, $iY, $iShapeType)
+	Local $oCOM_ErrorHandler = ObjEvent("AutoIt.Error", __LOCalc_InternalComErrorHandler)
+	#forceref $oCOM_ErrorHandler
+
+	Local $oShape, $oDoc
+	Local $tProp, $tSize, $tPos
+	Local $atCusShapeGeo[1]
+
+	If Not IsObj($oSheet) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
+	If Not IsInt($iWidth) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
+	If Not IsInt($iHeight) Then Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0)
+	If Not IsInt($iX) Then Return SetError($__LO_STATUS_INPUT_ERROR, 4, 0)
+	If Not IsInt($iY) Then Return SetError($__LO_STATUS_INPUT_ERROR, 5, 0)
+	If Not IsInt($iShapeType) Then Return SetError($__LO_STATUS_INPUT_ERROR, 6, 0)
+
+	$oDoc = $oSheet.DrawPage.Forms.getParent()
+	If Not IsObj($oDoc) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 1, 0)
+
+	$oShape = $oDoc.createInstance("com.sun.star.drawing.CustomShape")
+	If Not IsObj($oShape) Then Return SetError($__LO_STATUS_INIT_ERROR, 1, 0)
+
+	$tProp = __LO_SetPropertyValue("Type", "")
+	If @error Then Return SetError($__LO_STATUS_INIT_ERROR, 2, 0)
+
+	Switch $iShapeType
+		Case $LOC_SHAPE_TYPE_STARS_4_POINT
+			$tProp.Value = "star4"
+
+		Case $LOC_SHAPE_TYPE_STARS_5_POINT
+			$tProp.Value = "star5"
+
+		Case $LOC_SHAPE_TYPE_STARS_6_POINT
+			$tProp.Value = "star6" ; "non-primitive"
+
+		Case $LOC_SHAPE_TYPE_STARS_6_POINT_CONCAVE
+			$tProp.Value = "concave-star6" ; "non-primitive"
+
+		Case $LOC_SHAPE_TYPE_STARS_8_POINT
+			$tProp.Value = "star8"
+
+		Case $LOC_SHAPE_TYPE_STARS_12_POINT
+			$tProp.Value = "star12" ; "non-primitive"
+
+		Case $LOC_SHAPE_TYPE_STARS_24_POINT
+			$tProp.Value = "star24"
+
+		Case $LOC_SHAPE_TYPE_STARS_DOORPLATE
+			$tProp.Value = "mso-spt21" ; "doorplate"
+
+		Case $LOC_SHAPE_TYPE_STARS_EXPLOSION
+			$tProp.Value = "bang"
+
+		Case $LOC_SHAPE_TYPE_STARS_SCROLL_HORIZONTAL
+			$tProp.Value = "horizontal-scroll"
+
+		Case $LOC_SHAPE_TYPE_STARS_SCROLL_VERTICAL
+			$tProp.Value = "vertical-scroll"
+
+		Case $LOC_SHAPE_TYPE_STARS_SIGNET
+			$tProp.Value = "signet" ; "non-primitive"
+	EndSwitch
+
+	$oShape.Name = __LOCalc_GetShapeName($oSheet, "Shape ")
+	If @error Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
+
+	$oSheet.DrawPage.Add($oShape)
+
+	$oShape.Anchor = $oSheet
+
+	$atCusShapeGeo[0] = $tProp
+	$oShape.CustomShapeGeometry = $atCusShapeGeo
+
+	$tPos = $oShape.Position()
+	If Not IsObj($tPos) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
+
+	$tPos.X = $iX
+	$tPos.Y = $iY
+
+	$oShape.Position = $tPos
+
+	$tSize = $oShape.Size()
+	If Not IsObj($tSize) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 4, 0)
+
+	$tSize.Width = $iWidth
+	$tSize.Height = $iHeight
+
+	$oShape.Size = $tSize
+
+	; Settings for TextBox use.
+	$oShape.TextMinimumFrameWidth = $iWidth
+	$oShape.TextMinimumFrameHeight = $iHeight
+	$oShape.TextVerticalAdjust = $LOC_ALIGN_VERT_MIDDLE
+	$oShape.TextAutoGrowHeight = False
+	$oShape.TextAutoGrowWidth = False
+
+	Return SetError($__LO_STATUS_SUCCESS, 0, $oShape)
+EndFunc   ;==>__LOCalc_Shape_CreateStars
+
+; #INTERNAL_USE_ONLY# ===========================================================================================================
+; Name ..........: __LOCalc_Shape_CreateSymbol
+; Description ...: Create a Symbol type Shape.
+; Syntax ........: __LOCalc_Shape_CreateSymbol(ByRef $oSheet, $iWidth, $iHeight, $iX, $iY, $iShapeType)
+; Parameters ....: $oSheet              - A Document object returned by a previous _LOCalc_DocOpen, _LOCalc_DocConnect, or _LOCalc_DocCreate function.
+;                  $iWidth              - The Shape's Width in Hundredths of a Millimeter (HMM).
+;                  $iHeight             - The Shape's Height in Hundredths of a Millimeter (HMM).
+;                  $iX                  - The X position from the insertion point, in Hundredths of a Millimeter (HMM).
+;                  $iY                  - The Y position from the insertion point, in Hundredths of a Millimeter (HMM).
+;                  $iShapeType          - (105-122) The Type of shape to create. See $LOC_SHAPE_TYPE_SYMBOL_* as defined in LibreOfficeCalc_Constants.au3
+; Return values .: Success: Object
+;                  @Error: 0, @Extended: 0, Return: Object = Success. Returning the newly created shape.
+;                  Failure: 0 and sets @Error and @Extended to non-zero.
+;                  --Input Errors--
+;                  @Error: 1, @Extended: 1 = $oSheet not an Object.
+;                  @Error: 1, @Extended: 2 = $iWidth not an Integer.
+;                  @Error: 1, @Extended: 3 = $iHeight not an Integer.
+;                  @Error: 1, @Extended: 4 = $iX not an Integer.
+;                  @Error: 1, @Extended: 5 = $iY not an Integer.
+;                  @Error: 1, @Extended: 6 = $iShapeType not an Integer.
+;                  --Initialization Errors--
+;                  @Error: 2, @Extended: 1 = Failed to create "com.sun.star.drawing.CustomShape" Object.
+;                  @Error: 2, @Extended: 2 = Failed to create a property structure.
+;                  --Processing Errors--
+;                  @Error: 3, @Extended: 1 = Failed to retrieve parent Document.
+;                  @Error: 3, @Extended: 2 = Failed to create a unique Shape name.
+;                  @Error: 3, @Extended: 3 = Failed to retrieve the Position Structure.
+;                  @Error: 3, @Extended: 4 = Failed to retrieve the Size Structure.
+; Author ........: donnyh13
+; Modified ......:
+; Remarks .......: The following shapes are not implemented into LibreOffice as of L.O. Version 7.3.4.2 for automation, and thus will not work:
+;                  $LOC_SHAPE_TYPE_SYMBOL_CLOUD, $LOC_SHAPE_TYPE_SYMBOL_FLOWER, $LOC_SHAPE_TYPE_SYMBOL_PUZZLE, $LOC_SHAPE_TYPE_SYMBOL_BEVEL_OCTAGON, $LOC_SHAPE_TYPE_SYMBOL_BEVEL_DIAMOND
+;                  The following shape is visually different from the manually inserted one in L.O. 7.3.4.2:
+;                  $LOC_SHAPE_TYPE_SYMBOL_LIGHTNING
+; Related .......: _LO_UnitConvert
+; Link ..........:
+; Example .......: No
+; ===============================================================================================================================
+Func __LOCalc_Shape_CreateSymbol(ByRef $oSheet, $iWidth, $iHeight, $iX, $iY, $iShapeType)
+	Local $oCOM_ErrorHandler = ObjEvent("AutoIt.Error", __LOCalc_InternalComErrorHandler)
+	#forceref $oCOM_ErrorHandler
+
+	Local $oShape, $oDoc
+	Local $tProp, $tSize, $tPos
+	Local $atCusShapeGeo[1]
+
+	If Not IsObj($oSheet) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
+	If Not IsInt($iWidth) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
+	If Not IsInt($iHeight) Then Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0)
+	If Not IsInt($iX) Then Return SetError($__LO_STATUS_INPUT_ERROR, 4, 0)
+	If Not IsInt($iY) Then Return SetError($__LO_STATUS_INPUT_ERROR, 5, 0)
+	If Not IsInt($iShapeType) Then Return SetError($__LO_STATUS_INPUT_ERROR, 6, 0)
+
+	$oDoc = $oSheet.DrawPage.Forms.getParent()
+	If Not IsObj($oDoc) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 1, 0)
+
+	$oShape = $oDoc.createInstance("com.sun.star.drawing.CustomShape")
+	If Not IsObj($oShape) Then Return SetError($__LO_STATUS_INIT_ERROR, 1, 0)
+
+	$tProp = __LO_SetPropertyValue("Type", "")
+	If @error Then Return SetError($__LO_STATUS_INIT_ERROR, 2, 0)
+
+	Switch $iShapeType
+		Case $LOC_SHAPE_TYPE_SYMBOL_BEVEL_DIAMOND
+			$tProp.Value = "col-502ad400"
+
+		Case $LOC_SHAPE_TYPE_SYMBOL_BEVEL_OCTAGON
+			$tProp.Value = "col-60da8460"
+
+		Case $LOC_SHAPE_TYPE_SYMBOL_BEVEL_SQUARE
+			$tProp.Value = "quad-bevel"
+
+		Case $LOC_SHAPE_TYPE_SYMBOL_BRACE_DOUBLE
+			$tProp.Value = "brace-pair"
+			$oShape.FillColor = $LO_COLOR_OFF
+
+		Case $LOC_SHAPE_TYPE_SYMBOL_BRACE_LEFT
+			$tProp.Value = "left-brace"
+			$oShape.FillColor = $LO_COLOR_OFF
+
+		Case $LOC_SHAPE_TYPE_SYMBOL_BRACE_RIGHT
+			$tProp.Value = "right-brace"
+			$oShape.FillColor = $LO_COLOR_OFF
+
+		Case $LOC_SHAPE_TYPE_SYMBOL_BRACKET_DOUBLE
+			$tProp.Value = "bracket-pair"
+			$oShape.FillColor = $LO_COLOR_OFF
+
+		Case $LOC_SHAPE_TYPE_SYMBOL_BRACKET_LEFT
+			$tProp.Value = "left-bracket"
+			$oShape.FillColor = $LO_COLOR_OFF
+
+		Case $LOC_SHAPE_TYPE_SYMBOL_BRACKET_RIGHT
+			$tProp.Value = "right-bracket"
+			$oShape.FillColor = $LO_COLOR_OFF
+
+		Case $LOC_SHAPE_TYPE_SYMBOL_CLOUD
+;~ Custom Shape Geometry Type = "non-primitive" ???? Try "cloud"
+			$tProp.Value = "cloud"
+
+		Case $LOC_SHAPE_TYPE_SYMBOL_FLOWER
+;~ Custom Shape Geometry Type = "non-primitive" ???? Try "flower"
+			$tProp.Value = "flower"
+
+		Case $LOC_SHAPE_TYPE_SYMBOL_HEART
+			$tProp.Value = "heart"
+
+		Case $LOC_SHAPE_TYPE_SYMBOL_LIGHTNING
+;~ Custom Shape Geometry Type = "non-primitive" ???? Try "lightning"
+			$tProp.Value = "lightning"
+
+		Case $LOC_SHAPE_TYPE_SYMBOL_MOON
+			$tProp.Value = "moon"
+
+		Case $LOC_SHAPE_TYPE_SYMBOL_SMILEY
+			$tProp.Value = "smiley"
+
+		Case $LOC_SHAPE_TYPE_SYMBOL_SUN
+			$tProp.Value = "sun"
+
+		Case $LOC_SHAPE_TYPE_SYMBOL_PROHIBITED
+			$tProp.Value = "forbidden"
+
+		Case $LOC_SHAPE_TYPE_SYMBOL_PUZZLE
+			$tProp.Value = "puzzle"
+	EndSwitch
+
+	$oShape.Name = __LOCalc_GetShapeName($oSheet, "Shape ")
+	If @error Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
+
+	$oSheet.DrawPage.Add($oShape)
+
+	$oShape.Anchor = $oSheet
+
+	$atCusShapeGeo[0] = $tProp
+	$oShape.CustomShapeGeometry = $atCusShapeGeo
+
+	$tPos = $oShape.Position()
+	If Not IsObj($tPos) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
+
+	$tPos.X = $iX
+	$tPos.Y = $iY
+
+	$oShape.Position = $tPos
+
+	$tSize = $oShape.Size()
+	If Not IsObj($tSize) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 4, 0)
+
+	$tSize.Width = $iWidth
+	$tSize.Height = $iHeight
+
+	$oShape.Size = $tSize
+
+	; Settings for TextBox use.
+	$oShape.TextMinimumFrameWidth = $iWidth
+	$oShape.TextMinimumFrameHeight = $iHeight
+	$oShape.TextVerticalAdjust = $LOC_ALIGN_VERT_MIDDLE
+	$oShape.TextAutoGrowHeight = False
+	$oShape.TextAutoGrowWidth = False
+
+	Return SetError($__LO_STATUS_SUCCESS, 0, $oShape)
+EndFunc   ;==>__LOCalc_Shape_CreateSymbol
+
+; #INTERNAL_USE_ONLY# ===========================================================================================================
+; Name ..........: __LOCalc_Shape_GetCustomType
+; Description ...: Return the Shape Type Constant corresponding to the Custom Shape Type string.
+; Syntax ........: __LOCalc_Shape_GetCustomType($sCusShapeType)
+; Parameters ....: $sCusShapeType       - The Returned Custom Shape Type Value from CustomShapeGeometry Array of properties.
+; Return values .: Success: Integer or -1
+;                  @Error: 0, @Extended: 0, Return: Integer = Success. Custom Shape Type was successfully identified. Returning the Constant value of the Shape, see Constants $LOC_SHAPE_TYPE_* as defined in LibreOfficeCalc_Constants.au3
+;                  @Error: 0, @Extended: 0, Return: -1 = Success. Custom Shape is of an unimplemented type that has an ambiguous name, and cannot be identified. See Remarks.
+;                  Failure: 0 and sets @Error and @Extended to non-zero.
+;                  --Input Errors--
+;                  @Error: 1, @Extended: 1 = $sCusShapeType not a String.
+; Author ........: donnyh13
+; Modified ......:
+; Remarks .......: Some shapes are not implemented, or not fully implemented into LibreOffice for automation, consequently they do not have appropriate type names as of yet. Many have simply ambiguous names, such as "non-primitive".
+;                  Because of this the following shape types cannot be identified, and this function will return -1:
+;                  - $LOC_SHAPE_TYPE_ARROWS_ARROW_CALLOUT_UP_RIGHT, known as "mso-spt100".
+;                  - $LOC_SHAPE_TYPE_ARROWS_ARROW_CORNER_RIGHT, known as "non-primitive", should be "corner-right-arrow".
+;                  - $LOC_SHAPE_TYPE_ARROWS_ARROW_RIGHT_OR_LEFT, known as "non-primitive", should be "right-left-arrow".
+;                  - $LOC_SHAPE_TYPE_ARROWS_ARROW_S_SHAPED, known as "non-primitive", should be "s-sharped-arrow".
+;                  - $LOC_SHAPE_TYPE_ARROWS_ARROW_SPLIT, known as "non-primitive", should be "split-arrow".
+;                  - $LOC_SHAPE_TYPE_ARROWS_ARROW_STRIPED_RIGHT, known as "mso-spt100", should be "striped-right-arrow".
+;                  - $LOC_SHAPE_TYPE_ARROWS_ARROW_UP_RIGHT, known as "mso-spt89", should be "up-right-arrow-callout".
+;                  - $LOC_SHAPE_TYPE_ARROWS_ARROW_UP_RIGHT_DOWN, known as "mso-spt100", should be "up-right-down-arrow".
+;                  - $LOC_SHAPE_TYPE_BASIC_CIRCLE_PIE, known as "mso-spt100", should be "circle-pie".
+;                  - $LOC_SHAPE_TYPE_STARS_6_POINT, known as "non-primitive", should be "star6".
+;                  - $LOC_SHAPE_TYPE_STARS_6_POINT_CONCAVE, known as "non-primitive", should be "concave-star6".
+;                  - $LOC_SHAPE_TYPE_STARS_12_POINT, known as "non-primitive", should be "star12".
+;                  - $LOC_SHAPE_TYPE_STARS_SIGNET, known as "non-primitive", should be "signet".
+;                  - $LOC_SHAPE_TYPE_SYMBOL_CLOUD, known as "non-primitive", should be "cloud"?
+;                  - $LOC_SHAPE_TYPE_SYMBOL_FLOWER, known as "non-primitive", should be "flower"?
+;                  - $LOC_SHAPE_TYPE_SYMBOL_LIGHTNING, known as "non-primitive", should be "lightning".
+;                  The following Shapes implement the same type names, and are consequently indistinguishable:
+;                  - $LOC_SHAPE_TYPE_BASIC_CIRCLE, $LOC_SHAPE_TYPE_BASIC_ELLIPSE (The Value of $LOC_SHAPE_TYPE_BASIC_CIRCLE is returned for either one.)
+;                  - $LOC_SHAPE_TYPE_BASIC_SQUARE, $LOC_SHAPE_TYPE_BASIC_RECTANGLE (The Value of $LOC_SHAPE_TYPE_BASIC_SQUARE is returned for either one.)
+;                  - $LOC_SHAPE_TYPE_BASIC_SQUARE_ROUNDED, $LOC_SHAPE_TYPE_BASIC_RECTANGLE_ROUNDED (The Value of $LOC_SHAPE_TYPE_BASIC_SQUARE_ROUNDED is returned for either one.)
+;                  The following Shapes have strange names that may change in the future, but currently are able to be identified:
+;                  - $LOC_SHAPE_TYPE_STARS_DOORPLATE, known as, "mso-spt21", should be "doorplate"
+;                  - $LOC_SHAPE_TYPE_SYMBOL_BEVEL_DIAMOND, known as, "col-502ad400", should be ??
+;                  - $LOC_SHAPE_TYPE_SYMBOL_BEVEL_OCTAGON, known as, "col-60da8460", should be ??
+; Related .......:
+; Link ..........:
+; Example .......: No
+; ===============================================================================================================================
+Func __LOCalc_Shape_GetCustomType($sCusShapeType)
+	If Not IsString($sCusShapeType) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
+
+	Switch $sCusShapeType
+		Case "quad-arrow"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_ARROWS_ARROW_4_WAY)
+
+		Case "quad-arrow-callout"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_ARROWS_ARROW_CALLOUT_4_WAY)
+
+		Case "down-arrow-callout"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_ARROWS_ARROW_CALLOUT_DOWN)
+
+		Case "left-arrow-callout"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_ARROWS_ARROW_CALLOUT_LEFT)
+
+		Case "left-right-arrow-callout"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_ARROWS_ARROW_CALLOUT_LEFT_RIGHT)
+
+		Case "right-arrow-callout"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_ARROWS_ARROW_CALLOUT_RIGHT)
+
+		Case "up-arrow-callout"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_ARROWS_ARROW_CALLOUT_UP)
+
+		Case "up-down-arrow-callout"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_ARROWS_ARROW_CALLOUT_UP_DOWN)
+
+;~ 	Case "mso-spt100" ; Can't include this one as other shapes return mso-spt100 also
+;~ Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_ARROWS_ARROW_CALLOUT_UP_RIGHT)
+
+		Case "circular-arrow"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_ARROWS_ARROW_CIRCULAR)
+
+		Case "corner-right-arrow" ; "non-primitive"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_ARROWS_ARROW_CORNER_RIGHT)
+
+		Case "down-arrow"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_ARROWS_ARROW_DOWN)
+
+		Case "left-arrow"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_ARROWS_ARROW_LEFT)
+
+		Case "left-right-arrow"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_ARROWS_ARROW_LEFT_RIGHT)
+
+		Case "notched-right-arrow"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_ARROWS_ARROW_NOTCHED_RIGHT)
+
+		Case "right-arrow"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_ARROWS_ARROW_RIGHT)
+
+		Case "right-left-arrow" ; "non-primitive"??
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_ARROWS_ARROW_RIGHT_OR_LEFT)
+
+		Case "s-sharped-arrow" ; "non-primitive"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_ARROWS_ARROW_S_SHAPED)
+
+		Case "split-arrow" ; "non-primitive"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_ARROWS_ARROW_SPLIT)
+
+		Case "striped-right-arrow" ; "mso-spt100"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_ARROWS_ARROW_STRIPED_RIGHT)
+
+		Case "up-arrow"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_ARROWS_ARROW_UP)
+
+		Case "up-down-arrow"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_ARROWS_ARROW_UP_DOWN)
+
+		Case "up-right-arrow-callout", "mso-spt89" ; "mso-spt89"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_ARROWS_ARROW_UP_RIGHT)
+
+		Case "up-right-down-arrow" ; "mso-spt100"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_ARROWS_ARROW_UP_RIGHT_DOWN)
+
+		Case "chevron"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_ARROWS_CHEVRON)
+
+		Case "pentagon-right"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_ARROWS_PENTAGON)
+
+		Case "block-arc"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_BASIC_ARC_BLOCK)
+
+		Case "circle-pie" ; "mso-spt100"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_BASIC_CIRCLE_PIE)
+
+		Case "cross"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_BASIC_CROSS)
+
+		Case "cube"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_BASIC_CUBE)
+
+		Case "can"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_BASIC_CYLINDER)
+
+		Case "diamond"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_BASIC_DIAMOND)
+
+		Case "ellipse"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_BASIC_CIRCLE)
+;~ $LOC_SHAPE_TYPE_BASIC_ELLIPSE
+
+		Case "paper"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_BASIC_FOLDED_CORNER)
+
+		Case "frame" ; Not working
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_BASIC_FRAME)
+
+		Case "hexagon"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_BASIC_HEXAGON)
+
+		Case "octagon"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_BASIC_OCTAGON)
+
+		Case "parallelogram"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_BASIC_PARALLELOGRAM)
+
+		Case "rectangle"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_BASIC_SQUARE)
+;~ $LOC_SHAPE_TYPE_BASIC_RECTANGLE
+
+		Case "round-rectangle"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_BASIC_SQUARE_ROUNDED)
+;~ $LOC_SHAPE_TYPE_BASIC_RECTANGLE_ROUNDED
+
+		Case "pentagon"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_BASIC_REGULAR_PENTAGON)
+
+		Case "ring"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_BASIC_RING)
+
+		Case "trapezoid"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_BASIC_TRAPEZOID)
+
+		Case "isosceles-triangle"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_BASIC_TRIANGLE_ISOSCELES)
+
+		Case "right-triangle"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_BASIC_TRIANGLE_RIGHT)
+
+		Case "cloud-callout"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_CALLOUT_CLOUD)
+
+		Case "line-callout-1"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_CALLOUT_LINE_1)
+
+		Case "line-callout-2"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_CALLOUT_LINE_2)
+
+		Case "line-callout-3"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_CALLOUT_LINE_3)
+
+		Case "rectangular-callout"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_CALLOUT_RECTANGULAR)
+
+		Case "round-rectangular-callout"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_CALLOUT_RECTANGULAR_ROUNDED)
+
+		Case "round-callout"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_CALLOUT_ROUND)
+
+		Case "flowchart-card"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_FLOWCHART_CARD)
+
+		Case "flowchart-collate"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_FLOWCHART_COLLATE)
+
+		Case "flowchart-connector"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_FLOWCHART_CONNECTOR)
+
+		Case "flowchart-off-page-connector"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_FLOWCHART_CONNECTOR_OFF_PAGE)
+
+		Case "flowchart-data"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_FLOWCHART_DATA)
+
+		Case "flowchart-decision"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_FLOWCHART_DECISION)
+
+		Case "flowchart-delay"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_FLOWCHART_DELAY)
+
+		Case "flowchart-direct-access-storage"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_FLOWCHART_DIRECT_ACCESS_STORAGE)
+
+		Case "flowchart-display"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_FLOWCHART_DISPLAY)
+
+		Case "flowchart-document"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_FLOWCHART_DOCUMENT)
+
+		Case "flowchart-extract"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_FLOWCHART_EXTRACT)
+
+		Case "flowchart-internal-storage"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_FLOWCHART_INTERNAL_STORAGE)
+
+		Case "flowchart-magnetic-disk"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_FLOWCHART_MAGNETIC_DISC)
+
+		Case "flowchart-manual-input"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_FLOWCHART_MANUAL_INPUT)
+
+		Case "flowchart-manual-operation"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_FLOWCHART_MANUAL_OPERATION)
+
+		Case "flowchart-merge"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_FLOWCHART_MERGE)
+
+		Case "flowchart-multidocument"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_FLOWCHART_MULTIDOCUMENT)
+
+		Case "flowchart-or"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_FLOWCHART_OR)
+
+		Case "flowchart-preparation"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_FLOWCHART_PREPARATION)
+
+		Case "flowchart-process"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_FLOWCHART_PROCESS)
+
+		Case "flowchart-alternate-process"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_FLOWCHART_PROCESS_ALTERNATE)
+
+		Case "flowchart-predefined-process"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_FLOWCHART_PROCESS_PREDEFINED)
+
+		Case "flowchart-punched-tape"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_FLOWCHART_PUNCHED_TAPE)
+
+		Case "flowchart-sequential-access"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_FLOWCHART_SEQUENTIAL_ACCESS)
+
+		Case "flowchart-sort"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_FLOWCHART_SORT)
+
+		Case "flowchart-stored-data"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_FLOWCHART_STORED_DATA)
+
+		Case "flowchart-summing-junction"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_FLOWCHART_SUMMING_JUNCTION)
+
+		Case "flowchart-terminator"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_FLOWCHART_TERMINATOR)
+
+		Case "star4"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_STARS_4_POINT)
+
+		Case "star5"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_STARS_5_POINT)
+
+		Case "star6" ; "non-primitive"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_STARS_6_POINT)
+
+		Case "concave-star6" ; "non-primitive"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_STARS_6_POINT_CONCAVE)
+
+		Case "star8"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_STARS_8_POINT)
+
+		Case "star12" ; "non-primitive"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_STARS_12_POINT)
+
+		Case "star24"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_STARS_24_POINT)
+
+		Case "mso-spt21", "doorplate" ; "doorplate"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_STARS_DOORPLATE)
+
+		Case "bang"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_STARS_EXPLOSION)
+
+		Case "horizontal-scroll"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_STARS_SCROLL_HORIZONTAL)
+
+		Case "vertical-scroll"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_STARS_SCROLL_VERTICAL)
+
+		Case "signet" ; "non-primitive"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_STARS_SIGNET)
+
+		Case "col-502ad400"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_SYMBOL_BEVEL_DIAMOND)
+
+		Case "col-60da8460"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_SYMBOL_BEVEL_OCTAGON)
+
+		Case "quad-bevel"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_SYMBOL_BEVEL_SQUARE)
+
+		Case "brace-pair"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_SYMBOL_BRACE_DOUBLE)
+
+		Case "left-brace"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_SYMBOL_BRACE_LEFT)
+
+		Case "right-brace"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_SYMBOL_BRACE_RIGHT)
+
+		Case "bracket-pair"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_SYMBOL_BRACKET_DOUBLE)
+
+		Case "left-bracket"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_SYMBOL_BRACKET_LEFT)
+
+		Case "right-bracket"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_SYMBOL_BRACKET_RIGHT)
+
+		Case "cloud"
+;~ Custom Shape Geometry Type = "non-primitive" ???? Try "cloud"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_SYMBOL_CLOUD)
+
+		Case "flower"
+;~ Custom Shape Geometry Type = "non-primitive" ???? Try "flower"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_SYMBOL_FLOWER)
+
+		Case "heart"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_SYMBOL_HEART)
+
+		Case "lightning"
+;~ Custom Shape Geometry Type = "non-primitive" ???? Try "lightning"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_SYMBOL_LIGHTNING)
+
+		Case "moon"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_SYMBOL_MOON)
+
+		Case "smiley"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_SYMBOL_SMILEY)
+
+		Case "sun"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_SYMBOL_SUN)
+
+		Case "forbidden"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_SYMBOL_PROHIBITED)
+
+		Case "puzzle"
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, $LOC_SHAPE_TYPE_SYMBOL_PUZZLE)
+
+		Case Else
+
+			Return SetError($__LO_STATUS_SUCCESS, 0, -1)
+	EndSwitch
+EndFunc   ;==>__LOCalc_Shape_GetCustomType
+
+; #INTERNAL_USE_ONLY# ===========================================================================================================
+; Name ..........: __LOCalc_ShapeArrowStyleName
+; Description ...: Convert a Arrow head Constant to the corresponding name or reverse.
+; Syntax ........: __LOCalc_ShapeArrowStyleName([$iArrowStyle = Null[, $sArrowStyle = Null]])
+; Parameters ....: $iArrowStyle         - [optional] (0-32) Default is Null. The Arrow Style Constant to convert to its corresponding name. See $LOC_SHAPE_LINE_ARROW_TYPE_* as defined in LibreOfficeCalc_Constants.au3
+;                  $sArrowStyle         - [optional] Default is Null. The Arrow Style Name to convert to the corresponding constant if found.
+; Return values .: Success: String or Integer
+;                  @Error: 0, @Extended: 0, Return: String = Success. Constant called in $iArrowStyle was successfully converted to its corresponding Arrow Type Name.
+;                  @Error: 0, @Extended: 1, Return: Integer = Success. Arrow Type Name called in $sArrowStyle was successfully converted to its corresponding Constant value.
+;                  @Error: 0, @Extended: 2, Return: String = Success. Arrow Type Name called in $sArrowStyle was not matched to an existing Constant value, returning called name. Possibly a custom value.
+;                  Failure: 0 and sets @Error and @Extended to non-zero.
+;                  --Input Errors--
+;                  @Error: 1, @Extended: 1 = $iArrowStyle not an Integer, less than 0 or greater than Arrow type constants. See $LOC_SHAPE_LINE_ARROW_TYPE_* as defined in LibreOfficeCalc_Constants.au3
+;                  @Error: 1, @Extended: 2 = $sArrowStyle not a String.
+;                  @Error: 1, @Extended: 3 = Both $iArrowStyle and $sArrowStyle called with Null.
+; Author ........: donnyh13
+; Modified ......:
+; Remarks .......:
+; Related .......:
+; Link ..........:
+; Example .......: No
+; ===============================================================================================================================
+Func __LOCalc_ShapeArrowStyleName($iArrowStyle = Null, $sArrowStyle = Null)
+	Local $asArrowStyles[33]
+
+	$asArrowStyles[$LOC_SHAPE_LINE_ARROW_TYPE_NONE] = ""
+	$asArrowStyles[$LOC_SHAPE_LINE_ARROW_TYPE_ARROW_SHORT] = "Arrow short"
+	$asArrowStyles[$LOC_SHAPE_LINE_ARROW_TYPE_CONCAVE_SHORT] = "Concave short"
+	$asArrowStyles[$LOC_SHAPE_LINE_ARROW_TYPE_ARROW] = "Arrow"
+	$asArrowStyles[$LOC_SHAPE_LINE_ARROW_TYPE_TRIANGLE] = "Triangle"
+	$asArrowStyles[$LOC_SHAPE_LINE_ARROW_TYPE_CONCAVE] = "Concave"
+	$asArrowStyles[$LOC_SHAPE_LINE_ARROW_TYPE_ARROW_LARGE] = "Arrow large"
+	$asArrowStyles[$LOC_SHAPE_LINE_ARROW_TYPE_CIRCLE] = "Circle"
+	$asArrowStyles[$LOC_SHAPE_LINE_ARROW_TYPE_SQUARE] = "Square"
+	$asArrowStyles[$LOC_SHAPE_LINE_ARROW_TYPE_SQUARE_45] = "Square 45"
+	$asArrowStyles[$LOC_SHAPE_LINE_ARROW_TYPE_DIAMOND] = "Diamond"
+	$asArrowStyles[$LOC_SHAPE_LINE_ARROW_TYPE_HALF_CIRCLE] = "Half Circle"
+	$asArrowStyles[$LOC_SHAPE_LINE_ARROW_TYPE_DIMENSIONAL_LINES] = "Dimension Lines"
+	$asArrowStyles[$LOC_SHAPE_LINE_ARROW_TYPE_DIMENSIONAL_LINE_ARROW] = "Dimension Line Arrow"
+	$asArrowStyles[$LOC_SHAPE_LINE_ARROW_TYPE_DIMENSION_LINE] = "Dimension Line"
+	$asArrowStyles[$LOC_SHAPE_LINE_ARROW_TYPE_LINE_SHORT] = "Line short"
+	$asArrowStyles[$LOC_SHAPE_LINE_ARROW_TYPE_LINE] = "Line"
+	$asArrowStyles[$LOC_SHAPE_LINE_ARROW_TYPE_TRIANGLE_UNFILLED] = "Triangle unfilled"
+	$asArrowStyles[$LOC_SHAPE_LINE_ARROW_TYPE_DIAMOND_UNFILLED] = "Diamond unfilled"
+	$asArrowStyles[$LOC_SHAPE_LINE_ARROW_TYPE_CIRCLE_UNFILLED] = "Circle unfilled"
+	$asArrowStyles[$LOC_SHAPE_LINE_ARROW_TYPE_SQUARE_45_UNFILLED] = "Square 45 unfilled"
+	$asArrowStyles[$LOC_SHAPE_LINE_ARROW_TYPE_SQUARE_UNFILLED] = "Square unfilled"
+	$asArrowStyles[$LOC_SHAPE_LINE_ARROW_TYPE_HALF_CIRCLE_UNFILLED] = "Half Circle unfilled"
+	$asArrowStyles[$LOC_SHAPE_LINE_ARROW_TYPE_HALF_ARROW_LEFT] = "Half Arrow left"
+	$asArrowStyles[$LOC_SHAPE_LINE_ARROW_TYPE_HALF_ARROW_RIGHT] = "Half Arrow right"
+	$asArrowStyles[$LOC_SHAPE_LINE_ARROW_TYPE_REVERSED_ARROW] = "Reversed Arrow"
+	$asArrowStyles[$LOC_SHAPE_LINE_ARROW_TYPE_DOUBLE_ARROW] = "Double Arrow"
+	$asArrowStyles[$LOC_SHAPE_LINE_ARROW_TYPE_CF_ONE] = "CF One"
+	$asArrowStyles[$LOC_SHAPE_LINE_ARROW_TYPE_CF_ONLY_ONE] = "CF Only One"
+	$asArrowStyles[$LOC_SHAPE_LINE_ARROW_TYPE_CF_MANY] = "CF Many"
+	$asArrowStyles[$LOC_SHAPE_LINE_ARROW_TYPE_CF_MANY_ONE] = "CF Many One"
+	$asArrowStyles[$LOC_SHAPE_LINE_ARROW_TYPE_CF_ZERO_ONE] = "CF Zero One"
+	$asArrowStyles[$LOC_SHAPE_LINE_ARROW_TYPE_CF_ZERO_MANY] = "CF Zero Many"
+
+	If ($iArrowStyle <> Null) Then
+		If Not __LO_IntIsBetween($iArrowStyle, 0, UBound($asArrowStyles) - 1) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
+
+		Return SetError($__LO_STATUS_SUCCESS, 0, $asArrowStyles[$iArrowStyle]) ; Return the requested Arrow Style name.
+
+	ElseIf ($sArrowStyle <> Null) Then
+		If Not IsString($sArrowStyle) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
+
+		For $i = 0 To UBound($asArrowStyles) - 1
+			If ($asArrowStyles[$i] = $sArrowStyle) Then Return SetError($__LO_STATUS_SUCCESS, 1, $i) ; Return the array element where the matching Arrow Style was found.
+
+			Sleep((IsInt($i / $__LOCCONST_SLEEP_DIV)) ? (10) : (0))
+		Next
+
+		Return SetError($__LO_STATUS_SUCCESS, 2, $sArrowStyle) ; If no matches, just return the name, as it could be a custom value.
+
+	Else
+
+		Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0) ; No values called.
+	EndIf
+EndFunc   ;==>__LOCalc_ShapeArrowStyleName
+
+; #INTERNAL_USE_ONLY# ===========================================================================================================
+; Name ..........: __LOCalc_ShapeLineStyleName
+; Description ...: Convert a Line Style Constant to the corresponding name or reverse.
+; Syntax ........: __LOCalc_ShapeLineStyleName([$iLineStyle = Null[, $sLineStyle = Null]])
+; Parameters ....: $iLineStyle          - [optional] (0-31) Default is Null. The Line Style Constant to convert to its corresponding name. See $LOC_SHAPE_LINE_STYLE_* as defined in LibreOfficeCalc_Constants.au3
+;                  $sLineStyle          - [optional] Default is Null. The Line Style Name to convert to the corresponding constant if found.
+; Return values .: Success: String or Integer
+;                  @Error: 0, @Extended: 0, Return: String = Success. Constant called in $iLineStyle was successfully converted to its corresponding Line Style Name.
+;                  @Error: 0, @Extended: 1, Return: Integer = Success. Line Style Name called in $sLineStyle was successfully converted to its corresponding Constant value.
+;                  @Error: 0, @Extended: 2, Return: String = Success. Line Style Name called in $sLineStyle was not matched to an existing Constant value, returning called name. Possibly a custom value.
+;                  Failure: 0 and sets @Error and @Extended to non-zero.
+;                  --Input Errors--
+;                  @Error: 1, @Extended: 1 = $iLineStyle not an Integer, less than 0 or greater than Line Style constants. See $LOC_SHAPE_LINE_STYLE_* as defined in LibreOfficeCalc_Constants.au3
+;                  @Error: 1, @Extended: 2 = $sLineStyle not a String.
+;                  @Error: 1, @Extended: 3 = Both $iLineStyle and $sLineStyle called with Null.
+; Author ........: donnyh13
+; Modified ......:
+; Remarks .......:
+; Related .......:
+; Link ..........:
+; Example .......: No
+; ===============================================================================================================================
+Func __LOCalc_ShapeLineStyleName($iLineStyle = Null, $sLineStyle = Null)
+	Local $asLineStyles[32]
+
+	; $LOC_SHAPE_LINE_STYLE_NONE, $LOC_SHAPE_LINE_STYLE_CONTINUOUS, don't have a name, so to keep things symmetrical I created my own, but those two won't be used.
+	$asLineStyles[$LOC_SHAPE_LINE_STYLE_NONE] = "NONE"
+	$asLineStyles[$LOC_SHAPE_LINE_STYLE_CONTINUOUS] = "CONTINUOUS"
+	$asLineStyles[$LOC_SHAPE_LINE_STYLE_DOT] = "Dot"
+	$asLineStyles[$LOC_SHAPE_LINE_STYLE_DOT_ROUNDED] = "Dot (Rounded)"
+	$asLineStyles[$LOC_SHAPE_LINE_STYLE_LONG_DOT] = "Long Dot"
+	$asLineStyles[$LOC_SHAPE_LINE_STYLE_LONG_DOT_ROUNDED] = "Long Dot (Rounded)"
+	$asLineStyles[$LOC_SHAPE_LINE_STYLE_DASH] = "Dash"
+	$asLineStyles[$LOC_SHAPE_LINE_STYLE_DASH_ROUNDED] = "Dash (Rounded)"
+	$asLineStyles[$LOC_SHAPE_LINE_STYLE_LONG_DASH] = "Long Dash"
+	$asLineStyles[$LOC_SHAPE_LINE_STYLE_LONG_DASH_ROUNDED] = "Long Dash (Rounded)"
+	$asLineStyles[$LOC_SHAPE_LINE_STYLE_DOUBLE_DASH] = "Double Dash"
+	$asLineStyles[$LOC_SHAPE_LINE_STYLE_DOUBLE_DASH_ROUNDED] = "Double Dash (Rounded)"
+	$asLineStyles[$LOC_SHAPE_LINE_STYLE_DASH_DOT] = "Dash Dot"
+	$asLineStyles[$LOC_SHAPE_LINE_STYLE_DASH_DOT_ROUNDED] = "Dash Dot (Rounded)"
+	$asLineStyles[$LOC_SHAPE_LINE_STYLE_LONG_DASH_DOT] = "Long Dash Dot"
+	$asLineStyles[$LOC_SHAPE_LINE_STYLE_LONG_DASH_DOT_ROUNDED] = "Long Dash Dot (Rounded)"
+	$asLineStyles[$LOC_SHAPE_LINE_STYLE_DOUBLE_DASH_DOT] = "Double Dash Dot"
+	$asLineStyles[$LOC_SHAPE_LINE_STYLE_DOUBLE_DASH_DOT_ROUNDED] = "Double Dash Dot (Rounded)"
+	$asLineStyles[$LOC_SHAPE_LINE_STYLE_DASH_DOT_DOT] = "Dash Dot Dot"
+	$asLineStyles[$LOC_SHAPE_LINE_STYLE_DASH_DOT_DOT_ROUNDED] = "Dash Dot Dot (Rounded)"
+	$asLineStyles[$LOC_SHAPE_LINE_STYLE_DOUBLE_DASH_DOT_DOT] = "Double Dash Dot Dot"
+	$asLineStyles[$LOC_SHAPE_LINE_STYLE_DOUBLE_DASH_DOT_DOT_ROUNDED] = "Double Dash Dot Dot (Rounded)"
+	$asLineStyles[$LOC_SHAPE_LINE_STYLE_ULTRAFINE_DOTTED] = "Ultrafine Dotted (var)"
+	$asLineStyles[$LOC_SHAPE_LINE_STYLE_FINE_DOTTED] = "Fine Dotted"
+	$asLineStyles[$LOC_SHAPE_LINE_STYLE_ULTRAFINE_DASHED] = "Ultrafine Dashed"
+	$asLineStyles[$LOC_SHAPE_LINE_STYLE_FINE_DASHED] = "Fine Dashed"
+	$asLineStyles[$LOC_SHAPE_LINE_STYLE_DASHED] = "Dashed (var)"
+	$asLineStyles[$LOC_SHAPE_LINE_STYLE_SPARSE_DASH] = "Sparse Dash"
+	$asLineStyles[$LOC_SHAPE_LINE_STYLE_3_DASHES_3_DOTS] = "3 Dashes 3 Dots (var)"
+	$asLineStyles[$LOC_SHAPE_LINE_STYLE_ULTRAFINE_2_DOTS_3_DASHES] = "Ultrafine 2 Dots 3 Dashes"
+	$asLineStyles[$LOC_SHAPE_LINE_STYLE_2_DOTS_1_DASH] = "2 Dots 1 Dash"
+	$asLineStyles[$LOC_SHAPE_LINE_STYLE_LINE_WITH_FINE_DOTS] = "Line with Fine Dots"
+
+	If Not __LO_VersionCheck(24.2) Then $asLineStyles[$LOC_SHAPE_LINE_STYLE_SPARSE_DASH] = "Line Style 9"
+
+	If ($iLineStyle <> Null) Then
+		If Not __LO_IntIsBetween($iLineStyle, 0, UBound($asLineStyles) - 1) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
+
+		Return SetError($__LO_STATUS_SUCCESS, 0, $asLineStyles[$iLineStyle]) ; Return the requested Line Style name.
+
+	ElseIf ($sLineStyle <> Null) Then
+		If Not IsString($sLineStyle) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
+
+		For $i = 0 To UBound($asLineStyles) - 1
+			If ($asLineStyles[$i] = $sLineStyle) Then Return SetError($__LO_STATUS_SUCCESS, 1, $i) ; Return the array element where the matching Line Style was found.
+
+			Sleep((IsInt($i / $__LOCCONST_SLEEP_DIV)) ? (10) : (0))
+		Next
+
+		Return SetError($__LO_STATUS_SUCCESS, 2, $sLineStyle) ; If no matches, just return the name, as it could be a custom value.
+
+	Else
+
+		Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0) ; No values called.
+	EndIf
+EndFunc   ;==>__LOCalc_ShapeLineStyleName
+
+; #INTERNAL_USE_ONLY# ===========================================================================================================
+; Name ..........: __LOCalc_ShapePointGetSettings
+; Description ...: Retrieve the current settings for a particular point in a shape.
+; Syntax ........: __LOCalc_ShapePointGetSettings(ByRef $avArray, ByRef $aiFlags, ByRef $atPoints, $iArrayElement)
+; Parameters ....: $avArray             - An array to fill with settings. Array will be directly modified.
+;                  $aiFlags             - An Array of Point Type Flags returned from the Shape.
+;                  $atPoints            - An Array of Points returned from the Shape.
+;                  $iArrayElement       - The Array element that contains the point to retrieve the settings for.
+; Return values .: Success: 1
+;                  @Error: 0, @Extended: 0, Return: 1 = Success. Current Settings were successfully retrieved, $avArray has been filled with the current settings.
+;                  Failure: 0 and sets @Error and @Extended to non-zero.
+;                  --Input Errors--
+;                  @Error: 1, @Extended: 1 = $avArray is not an Array.
+;                  @Error: 1, @Extended: 2 = $aiFlags is not an Array.
+;                  @Error: 1, @Extended: 3 = $atPoints is not an Array.
+;                  @Error: 1, @Extended: 4 = $iArrayElement not an Integer.
+;                  --Processing Errors--
+;                  @Error: 3, @Extended: 1 = Failed to retrieve the current X coordinate.
+;                  @Error: 3, @Extended: 2 = Failed to retrieve the current Y coordinate.
+;                  @Error: 3, @Extended: 3 = Failed to retrieve the current Point Type Flag.
+;                  @Error: 3, @Extended: 4 = Failed to determine if the Point is a Curve or not.
+; Author ........: donnyh13
+; Modified ......:
+; Remarks .......:
+; Related .......:
+; Link ..........:
+; Example .......: No
+; ===============================================================================================================================
+Func __LOCalc_ShapePointGetSettings(ByRef $avArray, ByRef $aiFlags, ByRef $atPoints, $iArrayElement)
+	Local $oCOM_ErrorHandler = ObjEvent("AutoIt.Error", __LOCalc_InternalComErrorHandler)
+	#forceref $oCOM_ErrorHandler
+
+	Local $iX, $iY, $iPointType
+	Local $bIsCurve
+
+	If Not IsArray($avArray) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
+	If Not IsArray($aiFlags) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
+	If Not IsArray($atPoints) Then Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0)
+	If Not IsInt($iArrayElement) Then Return SetError($__LO_STATUS_INPUT_ERROR, 4, 0)
+
+	$iX = $atPoints[$iArrayElement].X()
+	If Not IsInt($iX) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 1, 0)
+
+	$avArray[0] = $iX
+
+	$iY = $atPoints[$iArrayElement].Y()
+	If Not IsInt($iY) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
+
+	$avArray[1] = $iY
+
+	$iPointType = $aiFlags[$iArrayElement]
+	If Not IsInt($iPointType) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
+
+	$avArray[2] = $iPointType
+
+	If ($iPointType = $LOC_SHAPE_POINT_TYPE_NORMAL) Then
+		If ($iArrayElement <> (UBound($atPoints) - 1)) Then ; Requested point is not at the end of the array of points.
+
+			If ($aiFlags[$iArrayElement + 1] = $LOC_SHAPE_POINT_TYPE_CONTROL) Then ; Point after requested point is a Control Point.
+				; If a Point and the following Control point have the same coordinates, the point is not a curve.
+				$bIsCurve = (($atPoints[$iArrayElement].X() = $atPoints[$iArrayElement + 1].X()) And ($atPoints[$iArrayElement].Y() = $atPoints[$iArrayElement + 1].Y())) ? (False) : (True)
+
+			Else ; Next point after requested point is not a control type point.
+				$bIsCurve = False
+			EndIf
+
+		Else ; Point is the last point, cant be a curve.
+			$bIsCurve = False
+		EndIf
+
+	Else ; Point is a Smooth, or Symmetrical Point type, point is a curve regardless.
+		$bIsCurve = True
+	EndIf
+
+	If Not IsBool($bIsCurve) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 4, 0)
+
+	$avArray[3] = $bIsCurve
+
+	Return SetError($__LO_STATUS_SUCCESS, 0, 1)
+EndFunc   ;==>__LOCalc_ShapePointGetSettings
+
+; #INTERNAL_USE_ONLY# ===========================================================================================================
+; Name ..........: __LOCalc_ShapePointModify
+; Description ...: Internal function for modifying A Shape's Points.
+; Syntax ........: __LOCalc_ShapePointModify(ByRef $aiFlags, ByRef $atPoints, ByRef $iArrayElement[, $iX = Null[, $iY = Null[, $iPointType = Null[, $bIsCurve = Null]]]])
+; Parameters ....: $aiFlags             - An Array of Point Type Flags returned from the Shape. Array will be directly modified.
+;                  $atPoints            - An Array of Points returned from the Shape. Array will be directly modified.
+;                  $iArrayElement       - The Array element that contains the point to modify. This may be directly modified, depending on the settings.
+;                  $iX                  - [optional] Default is Null. The X coordinate value, set in Hundredths of a Millimeter (HMM).
+;                  $iY                  - [optional] Default is Null. The Y coordinate value, set in Hundredths of a Millimeter (HMM).
+;                  $iPointType          - [optional] (0, 1, 3) Default is Null. The Type of Point to change the called point to. See Remarks. See constants $LOC_SHAPE_POINT_TYPE_* as defined in LibreOfficeCalc_Constants.au3
+;                  $bIsCurve            - [optional] Default is Null. If True, the Normal Point is a Curve. See remarks.
+; Return values .: Success: 1
+;                  @Error: 0, @Extended: 0, Return: 1 = Success. Settings were successfully set.
+;                  Failure: 0 and sets @Error and @Extended to non-zero.
+;                  --Input Errors--
+;                  @Error: 1, @Extended: 1 = $aiFlags not an Array.
+;                  @Error: 1, @Extended: 2 = $atPoints not an Array.
+;                  @Error: 1, @Extended: 3 = $iArrayElement not an Integer.
+;                  --Initialization Errors--
+;                  @Error: 2, @Extended: 1 = Failed to Create a new Position Point Structure for the First Control Point.
+;                  @Error: 2, @Extended: 2 = Failed to Create a new Position Point Structure for the Second Control Point.
+;                  @Error: 2, @Extended: 3 = Failed to Create a new Position Point Structure for the Third Control Point.
+;                  @Error: 2, @Extended: 4 = Failed to Create a new Position Point Structure for the Fourth Control Point.
+;                  --Processing Errors--
+;                  @Error: 3, @Extended: 1 = Failed to identify the next position point in the shape.
+;                  @Error: 3, @Extended: 2 = Failed to identify the previous position point in the shape.
+; Author ........: donnyh13
+; Modified ......:
+; Remarks .......: To skip parameters: Pass the Null keyword to any optional parameter.
+;                  Only $LOC_SHAPE_TYPE_LINE_* type shapes have Points that can be added to, removed, or modified.
+;                  This is a homemade function as LibreOffice doesn't offer an easy way for modifying points in a shape. Consequently this will not produce similar results as when working with LibreOffice manually, and may wreck your shape's shape. Use with caution.
+;                  For an unknown reason, I am unable to insert "SMOOTH" Points, and consequently, any smooth Points are reverted back to "Normal" points, but still having their Smooth control points upon insertion that were already present in the shape. If you modify a point to "SMOOTH" type, it will be, for now, replaced with "Symmetrical".
+;                  The first and last points in a shape can only be a "Normal" Point Type. The last point cannot be Curved, but the first can be.
+;                  Calling and Smooth or Symmetrical point types with $bIsCurve = True, will be ignored, as they are already a curve.
+; Related .......: _LO_UnitConvert
+; Link ..........:
+; Example .......: No
+; ===============================================================================================================================
+Func __LOCalc_ShapePointModify(ByRef $aiFlags, ByRef $atPoints, ByRef $iArrayElement, $iX = Null, $iY = Null, $iPointType = Null, $bIsCurve = Null)
+	Local $oCOM_ErrorHandler = ObjEvent("AutoIt.Error", __LOCalc_InternalComErrorHandler)
+	#forceref $oCOM_ErrorHandler
+
+	Local $iNextArrayElement, $iPreviousArrayElement, $iSymmetricalPointXValue, $iSymmetricalPointYValue, $iOffset, $iForOffset, $iReDimCount
+	Local $tControlPoint1, $tControlPoint2, $tControlPoint3, $tControlPoint4
+	Local $avArray[0], $avArray2[0]
+
+	If Not IsArray($aiFlags) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
+	If Not IsArray($atPoints) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
+	If Not IsInt($iArrayElement) Then Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0) ; Error if point called is not between 0 or number of points.
+
+	If ($iArrayElement <> UBound($atPoints) - 1) Then ; If The requested point to be modified is not at the end of the Array of points, find the next regular point.
+
+		For $i = ($iArrayElement + 1) To UBound($aiFlags) - 1 ; Locate the next non-Control Point in the Array for later use.
+			If ($aiFlags[$i] <> $LOC_SHAPE_POINT_TYPE_CONTROL) Then
+				$iNextArrayElement = $i
+				ExitLoop
+			EndIf
+
+			Sleep((IsInt($i / $__LOCCONST_SLEEP_DIV)) ? (10) : (0))
+		Next
+
+		If Not IsInt($iNextArrayElement) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 1, 0)
+
+	Else
+		$iNextArrayElement = -1
+	EndIf
+
+	If ($iArrayElement > 0) Then ; If Point requested is not the first point, find the previous Point's position.
+
+		For $i = ($iArrayElement - 1) To 0 Step -1 ; Locate the previous non-Control Point in the Array for later use.
+			If ($aiFlags[$i] <> $LOC_SHAPE_POINT_TYPE_CONTROL) Then
+				$iPreviousArrayElement = $i
+				ExitLoop
+			EndIf
+
+			Sleep((IsInt($i / $__LOCCONST_SLEEP_DIV)) ? (10) : (0))
+		Next
+
+		If Not IsInt($iPreviousArrayElement) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
+
+	Else
+		$iPreviousArrayElement = -1
+	EndIf
+
+	If ($iX <> Null) Then
+		If ($iArrayElement < UBound($atPoints) - 1) And ($aiFlags[$iArrayElement + 1] = $LOC_SHAPE_POINT_TYPE_CONTROL) Then ; Next point is a control point, check if this point is a curve.
+
+			If ($atPoints[$iArrayElement].X() = $atPoints[$iArrayElement + 1].X()) And ($atPoints[$iArrayElement].Y() = $atPoints[$iArrayElement + 1].Y()) Then ; Update the coordinates, because the point is not a curve.
+				$atPoints[$iArrayElement + 1].X = $iX
+			EndIf
+		EndIf
+
+		$atPoints[$iArrayElement].X = $iX
+	EndIf
+
+	If ($iY <> Null) Then
+		If ($iArrayElement < UBound($atPoints) - 1) And ($aiFlags[$iArrayElement + 1] = $LOC_SHAPE_POINT_TYPE_CONTROL) Then ; Next point is a control point, check if this point is a curve.
+
+			If ($atPoints[$iArrayElement].X() = $atPoints[$iArrayElement + 1].X()) And ($atPoints[$iArrayElement].Y() = $atPoints[$iArrayElement + 1].Y()) Then ; Update the coordinates, because the point is not a curve.
+				$atPoints[$iArrayElement + 1].Y = $iY
+			EndIf
+		EndIf
+
+		$atPoints[$iArrayElement].Y = $iY
+	EndIf
+
+	If ($iPointType <> Null) Then
+		If ($iPointType <> $LOC_SHAPE_POINT_TYPE_NORMAL) Then ; New point type is a curve.
+
+			If ($aiFlags[$iArrayElement] = $LOC_SHAPE_POINT_TYPE_NORMAL) Then ; Converting point from Normal to a curve.
+
+				; Pick the lowest X and Y value difference between previous point and current point and Next point and current Point.
+				$iSymmetricalPointXValue = ((($atPoints[$iArrayElement].X() - $atPoints[$iPreviousArrayElement].X()) * .5) < (($atPoints[$iNextArrayElement].X() - $atPoints[$iArrayElement].X()) * .5)) ? Int((($atPoints[$iArrayElement].X() - $atPoints[$iPreviousArrayElement].X()) * .5)) : Int((($atPoints[$iNextArrayElement].X() - $atPoints[$iArrayElement].X()) * .5))
+				$iSymmetricalPointYValue = ((($atPoints[$iArrayElement].Y() - $atPoints[$iPreviousArrayElement].Y()) * .5) < (($atPoints[$iNextArrayElement].Y() - $atPoints[$iArrayElement].Y()) * .5)) ? Int((($atPoints[$iArrayElement].Y() - $atPoints[$iPreviousArrayElement].Y()) * .5)) : Int((($atPoints[$iNextArrayElement].Y() - $atPoints[$iArrayElement].Y()) * .5))
+
+				If ($aiFlags[$iArrayElement - 1] = $LOC_SHAPE_POINT_TYPE_CONTROL) Then ; previous point is a control Point, might just need to modify it.
+
+					If (($iArrayElement - 2 > $iPreviousArrayElement) And $aiFlags[$iArrayElement - 2] = $LOC_SHAPE_POINT_TYPE_CONTROL) Then ; there are two control points before this point, I can just modify the first point before.
+						$tControlPoint1 = $atPoints[$iArrayElement - 2]
+
+						$tControlPoint2 = $atPoints[$iArrayElement - 1]
+						$tControlPoint2.X = ($atPoints[$iArrayElement].X() - $iSymmetricalPointXValue)
+						$tControlPoint2.Y = ($atPoints[$iArrayElement].Y() - $iSymmetricalPointYValue)
+
+					Else ; There is only one control point, I need to create a new one.
+						$tControlPoint1 = $atPoints[$iArrayElement - 1]
+
+						$tControlPoint2 = __LOCalc_CreatePoint($atPoints[$iArrayElement].X() - $iSymmetricalPointXValue, $atPoints[$iArrayElement].Y() - $iSymmetricalPointYValue)
+						If @error Then Return SetError($__LO_STATUS_INIT_ERROR, 2, 0)
+					EndIf
+
+				Else ; Previous point is a normal point, need to create new control points.
+					$tControlPoint1 = __LOCalc_CreatePoint($atPoints[$iPreviousArrayElement].X(), $atPoints[$iPreviousArrayElement].Y())
+					If @error Then Return SetError($__LO_STATUS_INIT_ERROR, 1, 0)
+
+					$tControlPoint2 = __LOCalc_CreatePoint($atPoints[$iArrayElement].X() - $iSymmetricalPointXValue, $atPoints[$iArrayElement].Y() - $iSymmetricalPointYValue)
+					If @error Then Return SetError($__LO_STATUS_INIT_ERROR, 2, 0)
+				EndIf
+
+				If ($aiFlags[$iArrayElement + 1] = $LOC_SHAPE_POINT_TYPE_CONTROL) Then ; Next point is a control Point, might just need to modify it.
+
+					If (($iArrayElement + 2 < $iNextArrayElement) And $aiFlags[$iArrayElement + 2] = $LOC_SHAPE_POINT_TYPE_CONTROL) Then ; there are two control points after this point, I can just modify the first point after.
+						$tControlPoint4 = $atPoints[$iArrayElement + 2]
+
+						$tControlPoint3 = $atPoints[$iArrayElement + 1]
+						$tControlPoint3.X = ($atPoints[$iArrayElement].X() + $iSymmetricalPointXValue)
+						$tControlPoint3.Y = ($atPoints[$iArrayElement].Y() + $iSymmetricalPointYValue)
+
+					Else ; There is only one control point, I need to create a new one and modify the other.
+						$tControlPoint3 = __LOCalc_CreatePoint($atPoints[$iArrayElement].X() + $iSymmetricalPointXValue, $atPoints[$iArrayElement].Y() + $iSymmetricalPointYValue)
+						If @error Then Return SetError($__LO_STATUS_INIT_ERROR, 3, 0)
+
+						$tControlPoint4 = $atPoints[$iArrayElement + 1] ; Modify the Control Point.
+						$tControlPoint4.X = ($atPoints[$iNextArrayElement].X() - (($atPoints[$iNextArrayElement].X() - $atPoints[$iArrayElement].X()) * .5))
+						$tControlPoint4.Y = ($atPoints[$iNextArrayElement].Y() - (($atPoints[$iNextArrayElement].Y() - $atPoints[$iArrayElement].Y()) * .5))
+					EndIf
+
+				Else ; Next point is a normal point, need to create new control points.
+					$tControlPoint3 = __LOCalc_CreatePoint(($atPoints[$iArrayElement].X() + $iSymmetricalPointXValue), ($atPoints[$iArrayElement].Y() + $iSymmetricalPointYValue))
+					If @error Then Return SetError($__LO_STATUS_INIT_ERROR, 3, 0)
+
+					$tControlPoint4 = __LOCalc_CreatePoint(Int($atPoints[$iNextArrayElement].X() - (($atPoints[$iNextArrayElement].X() - $atPoints[$iArrayElement].X()) * .5)), Int($atPoints[$iNextArrayElement].Y() - (($atPoints[$iNextArrayElement].Y() - $atPoints[$iArrayElement].Y()) * .5)))
+					If @error Then Return SetError($__LO_STATUS_INIT_ERROR, 4, 0)
+				EndIf
+
+				$iOffset = 0
+				$iForOffset = 0
+				$iReDimCount = 4
+				; Check if there already was 4 control point present around this point I am modifying.
+				$iReDimCount -= ($aiFlags[$iArrayElement - 1] = $LOC_SHAPE_POINT_TYPE_CONTROL) ? (1) : (0)
+				$iReDimCount -= (($iArrayElement - 2 > $iPreviousArrayElement) And ($aiFlags[$iArrayElement - 2] = $LOC_SHAPE_POINT_TYPE_CONTROL)) ? (1) : (0)
+				$iReDimCount -= ($aiFlags[$iArrayElement + 1] = $LOC_SHAPE_POINT_TYPE_CONTROL) ? (1) : (0)
+				$iReDimCount -= (($iArrayElement + 2 < $iNextArrayElement) And ($aiFlags[$iArrayElement + 2] = $LOC_SHAPE_POINT_TYPE_CONTROL)) ? (1) : (0)
+
+				ReDim $avArray[UBound($atPoints) + $iReDimCount]
+				ReDim $avArray2[UBound($aiFlags) + $iReDimCount]
+				$iReDimCount = 0
+
+				For $i = 0 To UBound($atPoints) - 1
+					If ($iOffset = 0) Then
+						$avArray[$i + $iForOffset] = $atPoints[$i] ; Add the rest of the points to the array.
+						$avArray2[$i + $iForOffset] = $aiFlags[$i] ; Add the rest of the points to the array.
+
+					Else
+						$iOffset -= 1 ; minus 1 from offset per round so I don't go over array limits
+						$iForOffset -= 1 ; Minus 1 from ForOffset as I am skipping one For cycle.
+					EndIf
+
+					If ($i = $iPreviousArrayElement) Then ; Insert the new or modified control points.
+
+						$avArray[$i + 1] = $tControlPoint1
+						$avArray2[$i + 1] = $LOC_SHAPE_POINT_TYPE_CONTROL
+						$avArray[$i + 2] = $tControlPoint2
+						$avArray2[$i + 2] = $LOC_SHAPE_POINT_TYPE_CONTROL
+						$avArray[$i + 3] = $atPoints[$iArrayElement]
+						$avArray2[$i + 3] = $iPointType
+						$avArray[$i + 4] = $tControlPoint3
+						$avArray2[$i + 4] = $LOC_SHAPE_POINT_TYPE_CONTROL
+						$avArray[$i + 5] = $tControlPoint4
+						$avArray2[$i + 5] = $LOC_SHAPE_POINT_TYPE_CONTROL
+
+						$iOffset = 1 ; Add one to offset to skip the point I am modifying.
+						$iOffset += ($aiFlags[$iArrayElement - 1] = $LOC_SHAPE_POINT_TYPE_CONTROL) ? (1) : (0) ; If the point I am modifying has a control point before it, I need to skip them in the PointsArray.
+						$iOffset += (($iArrayElement - 2 > $iPreviousArrayElement) And ($aiFlags[$iArrayElement - 2] = $LOC_SHAPE_POINT_TYPE_CONTROL)) ? (1) : (0) ; If the point I am modifying has two control points before it, I need to skip them in the PointsArray.
+						$iOffset += ($aiFlags[$iArrayElement + 1] = $LOC_SHAPE_POINT_TYPE_CONTROL) ? (1) : (0) ; If the point I am modifying has a control point after it, I need to skip them in the PointsArray.
+						$iOffset += (($iArrayElement + 2 < $iNextArrayElement) And ($aiFlags[$iArrayElement + 2] = $LOC_SHAPE_POINT_TYPE_CONTROL)) ? (1) : (0) ; If the point I am modifying has two control points after it, I need to skip them in the PointsArray.
+
+						$iForOffset += 5 ; Add to $i to skip the elements I manually added.
+					EndIf
+
+					Sleep((IsInt($i / $__LOCCONST_SLEEP_DIV)) ? (10) : (0))
+				Next
+
+				; Update the ArrayElement value to its new position.
+				$iArrayElement += ($aiFlags[$iArrayElement - 1] = $LOC_SHAPE_POINT_TYPE_CONTROL) ? (0) : (1) ; If the point I am modifying has a control point before it, don't add one to array element, because I didn't have to create and insert a new control point.
+				$iArrayElement += (($iArrayElement - 2 > $iPreviousArrayElement) And ($aiFlags[$iArrayElement - 2] = $LOC_SHAPE_POINT_TYPE_CONTROL)) ? (0) : (1) ; If the point I am modifying has two control points before it, don't add one to array element, because I didn't have to create and insert a new control point.
+
+				$atPoints = $avArray
+				$aiFlags = $avArray2
+
+			Else ; Point is already a curve.
+				; Do nothing?
+			EndIf
+
+		Else ; New Point is a Normal Point.
+			If ($aiFlags[$iArrayElement] <> $LOC_SHAPE_POINT_TYPE_NORMAL) Then ; Point being modified is not a normal type of point.
+
+				If ($aiFlags[$iPreviousArrayElement] = $LOC_SHAPE_POINT_TYPE_NORMAL) Then ; If previous point is a normal point, see if I need to delete control points or not.
+
+					If ($aiFlags[$iPreviousArrayElement + 1] = $LOC_SHAPE_POINT_TYPE_CONTROL) Then ; Point after previous point is a control point, see if previous point is a curved point.
+
+						If ($atPoints[$iPreviousArrayElement].X() <> $atPoints[$iPreviousArrayElement + 1].X()) And ($atPoints[$iPreviousArrayElement].Y() <> $atPoints[$iPreviousArrayElement + 1].Y()) Then
+							; Previous Point is a Curved normal point, copy the control points present.
+
+							$tControlPoint1 = $atPoints[$iPreviousArrayElement + 1]
+
+							If ($iPreviousArrayElement + 2 < $iArrayElement) And ($atPoints[$iPreviousArrayElement + 2] = $LOC_SHAPE_POINT_TYPE_CONTROL) Then $tControlPoint2 = $atPoints[$iPreviousArrayElement + 2] ; If two control points are present, copy them.
+						EndIf
+					EndIf
+
+				Else ; Previous point is not a normal point.
+					; Copy Control Points present.
+
+					If ($aiFlags[$iPreviousArrayElement + 1] = $LOC_SHAPE_POINT_TYPE_CONTROL) Then $tControlPoint1 = $atPoints[$iPreviousArrayElement + 1]
+
+					If ($iPreviousArrayElement + 2 < $iArrayElement) And ($aiFlags[$iPreviousArrayElement + 2] = $LOC_SHAPE_POINT_TYPE_CONTROL) Then $tControlPoint2 = $atPoints[$iPreviousArrayElement + 2] ; If two control points are present, copy them.
+				EndIf
+
+				If ($aiFlags[$iNextArrayElement] <> $LOC_SHAPE_POINT_TYPE_NORMAL) Then
+					; Next point is a curve of some form, copy the control points.
+
+					If ($aiFlags[$iNextArrayElement - 1] = $LOC_SHAPE_POINT_TYPE_CONTROL) Then $tControlPoint4 = $atPoints[$iNextArrayElement - 1]
+
+					If ($iNextArrayElement - 2 > $iArrayElement) And ($aiFlags[$iNextArrayElement - 2] = $LOC_SHAPE_POINT_TYPE_CONTROL) Then $tControlPoint3 = $atPoints[$iNextArrayElement - 2] ; If two control points are present, copy them.
+				EndIf
+
+				$iOffset = 0
+				$iForOffset = 0
+				$iReDimCount = 4
+				; Check how many control points I am keeping.
+				$iReDimCount -= (IsObj($tControlPoint1)) ? (1) : (0)
+				$iReDimCount -= (IsObj($tControlPoint2)) ? (1) : (0)
+				$iReDimCount -= (IsObj($tControlPoint3)) ? (1) : (0)
+				$iReDimCount -= (IsObj($tControlPoint4)) ? (1) : (0)
+
+				ReDim $avArray[UBound($atPoints) - $iReDimCount]
+				ReDim $avArray2[UBound($aiFlags) - $iReDimCount]
+				$iReDimCount = 0
+
+				For $i = 0 To UBound($atPoints) - 1
+					If ($iOffset = 0) Then
+						$avArray[$i + $iForOffset] = $atPoints[$i + $iOffset] ; Add the rest of the points to the array.
+						$avArray2[$i + $iForOffset] = $aiFlags[$i + $iOffset] ; Add the rest of the points to the array.
+
+					Else
+						$iOffset -= 1 ; minus 1 from offset per round so I don't go over array limits
+						$iForOffset -= 1 ; Minus 1 from ForOffset as I am skipping one For cycle.
+					EndIf
+
+					If ($i = $iPreviousArrayElement) Then ; Insert the old control points or remove them.
+
+						If IsObj($tControlPoint1) Then
+							$iForOffset += 1
+							$iOffset += 1
+
+							$avArray[$i + $iForOffset] = $tControlPoint1
+							$avArray2[$i + $iForOffset] = $LOC_SHAPE_POINT_TYPE_CONTROL
+
+						Else
+							If ($aiFlags[$iPreviousArrayElement + 1] = $LOC_SHAPE_POINT_TYPE_CONTROL) Then $iOffset += 1 ; If there is a control point present, I need to skip it.
+						EndIf
+
+						If IsObj($tControlPoint2) Then
+							$iForOffset += 1
+							$iOffset += 1
+
+							$avArray[$i + $iForOffset] = $tControlPoint2
+							$avArray2[$i + $iForOffset] = $LOC_SHAPE_POINT_TYPE_CONTROL
+
+						Else
+							If (($iPreviousArrayElement + 2 < $iArrayElement) And ($aiFlags[$iPreviousArrayElement + 2] = $LOC_SHAPE_POINT_TYPE_CONTROL)) Then $iOffset += 1 ; If there is a control point present, I need to skip it.
+						EndIf
+
+						$iForOffset += 1
+						$iOffset += 1
+						$avArray[$i + $iForOffset] = $atPoints[$iArrayElement]
+						$avArray2[$i + $iForOffset] = $iPointType
+
+						If IsObj($tControlPoint3) Then
+							$iForOffset += 1
+							$iOffset += 1
+
+							$avArray[$i + $iForOffset] = $tControlPoint3
+							$avArray2[$i + $iForOffset] = $LOC_SHAPE_POINT_TYPE_CONTROL
+
+						Else
+							If ($aiFlags[$iNextArrayElement - 1] = $LOC_SHAPE_POINT_TYPE_CONTROL) Then $iOffset += 1
+						EndIf
+
+						If IsObj($tControlPoint3) Then
+							$iForOffset += 1
+							$iOffset += 1
+
+							$avArray[$i + $iForOffset] = $tControlPoint4
+							$avArray2[$i + $iForOffset] = $LOC_SHAPE_POINT_TYPE_CONTROL
+
+						Else
+							If (($iNextArrayElement - 2 > $iArrayElement) And ($aiFlags[$iNextArrayElement - 2] = $LOC_SHAPE_POINT_TYPE_CONTROL)) Then $iOffset += 1
+						EndIf
+					EndIf
+
+					Sleep((IsInt($i / $__LOCCONST_SLEEP_DIV)) ? (10) : (0))
+				Next
+
+				; Update the ArrayElement value to its new position.
+				$iArrayElement -= (IsObj($tControlPoint1)) ? (0) : (1) ; If ControlPoint 1 is a object, it means I copied it, meaning I didn't remove that point, so Array element will be in the same position. Else I need to remove from from ArrayElement.
+				$iArrayElement -= (IsObj($tControlPoint2)) ? (0) : (1) ; If ControlPoint 2 is a object, it means I copied it, meaning I didn't remove that point, so Array element will be in the same position. Else I need to remove from from ArrayElement.
+
+				$atPoints = $avArray
+				$aiFlags = $avArray2
+
+			Else ; Point being modified is a normal point already.
+				; Do nothing?
+			EndIf
+		EndIf
+	EndIf
+
+	If ($bIsCurve <> Null) Then
+		If ($aiFlags[$iArrayElement] = $LOC_SHAPE_POINT_TYPE_NORMAL) Then ; If Point to modify is a normal point, then proceed, else point is a curve already.
+
+			If ($aiFlags[$iArrayElement + 1] = $LOC_SHAPE_POINT_TYPE_CONTROL) Then ; Point after point to modify is a control point, just modify it.
+				$tControlPoint3 = $atPoints[$iArrayElement + 1]
+
+				If ($bIsCurve = True) Then
+					$tControlPoint3.X = ($atPoints[$iArrayElement].X() + (($atPoints[$iNextArrayElement].X() - $atPoints[$iArrayElement].X()) * .5))
+					$tControlPoint3.Y = ($atPoints[$iArrayElement].Y() + (($atPoints[$iNextArrayElement].Y() - $atPoints[$iArrayElement].Y()) * .5))
+
+					If (($iArrayElement + 2 < $iNextArrayElement) And ($aiFlags[$iArrayElement + 2] = $LOC_SHAPE_POINT_TYPE_CONTROL)) Then
+						$tControlPoint4 = $atPoints[$iArrayElement + 2] ; Copy the second control point.
+
+					Else ; Create a new control point.
+						$tControlPoint4 = __LOCalc_CreatePoint(Int($atPoints[$iNextArrayElement].X() - (($atPoints[$iNextArrayElement].X() - $atPoints[$iArrayElement].X()) * .5)), Int($atPoints[$iArrayElement].Y() - (($atPoints[$iNextArrayElement].Y() - $atPoints[$iArrayElement].Y()) * .5)))
+						If @error Then Return SetError($__LO_STATUS_INIT_ERROR, 4, 0)
+					EndIf
+
+				ElseIf ($bIsCurve = False) And ($aiFlags[$iNextArrayElement] <> $LOC_SHAPE_POINT_TYPE_NORMAL) Then ; Next point is a curve, so just modify the control point.
+					$tControlPoint3.X = $atPoints[$iArrayElement].X() ; When the control point after a point has the same coordinates, it means it is not a curve.
+					$tControlPoint3.Y = $atPoints[$iArrayElement].Y()
+					; Copy the second control point if it exists.
+					If (($iArrayElement + 2 < $iNextArrayElement) And ($aiFlags[$iArrayElement + 2] = $LOC_SHAPE_POINT_TYPE_CONTROL)) Then $tControlPoint4 = $atPoints[$iArrayElement + 2]
+
+				Else ; IsCurve = False, and next point is normal. delete control points.
+					$tControlPoint3 = Null
+				EndIf
+
+			Else ; Need to create new control points if IsCurve = True.
+				If ($bIsCurve = True) Then
+					$tControlPoint3 = __LOCalc_CreatePoint(Int($atPoints[$iArrayElement].X() + (($atPoints[$iNextArrayElement].X() - $atPoints[$iArrayElement].X()) * .5)), Int($atPoints[$iArrayElement].Y() + (($atPoints[$iNextArrayElement].Y() - $atPoints[$iArrayElement].Y()) * .5)))
+					If @error Then Return SetError($__LO_STATUS_INIT_ERROR, 3, 0)
+
+					$tControlPoint4 = __LOCalc_CreatePoint(Int($atPoints[$iNextArrayElement].X() - (($atPoints[$iNextArrayElement].X() - $atPoints[$iArrayElement].X()) * .5)), Int($atPoints[$iNextArrayElement].Y() - (($atPoints[$iNextArrayElement].Y() - $atPoints[$iArrayElement].Y()) * .5)))
+					If @error Then Return SetError($__LO_STATUS_INIT_ERROR, 4, 0)
+				EndIf
+			EndIf
+
+			$iOffset = 0
+			$iForOffset = 0
+			$iReDimCount = 0
+			; Check how many control points I am keeping vs creating.
+			$iReDimCount += (IsObj($tControlPoint3)) ? (1) : (0)
+			$iReDimCount += (IsObj($tControlPoint4)) ? (1) : (0)
+			$iReDimCount -= ($aiFlags[$iArrayElement + 1] = $LOC_SHAPE_POINT_TYPE_CONTROL) ? (1) : (0) ; If a control point already existed, minus one from ReDim as it is either not new, or I am deleting it.
+			$iReDimCount -= (($iArrayElement + 2 < $iNextArrayElement) And ($aiFlags[$iArrayElement + 2] = $LOC_SHAPE_POINT_TYPE_CONTROL)) ? (1) : (0)
+
+			ReDim $avArray[UBound($atPoints) + $iReDimCount]
+			ReDim $avArray2[UBound($aiFlags) + $iReDimCount]
+
+			$iReDimCount = 0
+
+			For $i = 0 To UBound($atPoints) - 1
+				If ($iOffset = 0) Then
+					$avArray[$i + $iForOffset] = $atPoints[$i] ; Add the rest of the points to the array.
+					$avArray2[$i + $iForOffset] = $aiFlags[$i] ; Add the rest of the points to the array.
+
+				Else
+					$iOffset -= 1 ; minus 1 from offset per round so I don't go over array limits
+					$iForOffset -= 1 ; Minus 1 from ForOffset as I am skipping one For cycle.
+				EndIf
+
+				If ($i = $iArrayElement) Then ; Insert the new or modified control points.
+
+					If IsObj($tControlPoint3) Then
+						$iForOffset += 1
+						If ($aiFlags[$iArrayElement + 1] = $LOC_SHAPE_POINT_TYPE_CONTROL) Then $iOffset += 1 ; If there is a control point present, I need to skip it.
+
+						$avArray[$i + $iForOffset] = $tControlPoint3
+						$avArray2[$i + $iForOffset] = $LOC_SHAPE_POINT_TYPE_CONTROL
+
+					Else
+						If ($aiFlags[$iArrayElement + 1] = $LOC_SHAPE_POINT_TYPE_CONTROL) Then $iOffset += 1 ; If there is a control point present, I need to skip it.
+					EndIf
+
+					If IsObj($tControlPoint4) Then
+						$iForOffset += 1
+						If (($iArrayElement + 2 < $iNextArrayElement) And ($aiFlags[$iArrayElement + 2] = $LOC_SHAPE_POINT_TYPE_CONTROL)) Then $iOffset += 1
+
+						$avArray[$i + $iForOffset] = $tControlPoint4
+						$avArray2[$i + $iForOffset] = $LOC_SHAPE_POINT_TYPE_CONTROL
+
+					Else
+						If (($iArrayElement + 2 < $iNextArrayElement) And ($aiFlags[$iArrayElement + 2] = $LOC_SHAPE_POINT_TYPE_CONTROL)) Then $iOffset += 1 ; If there is a control point present, I need to skip it.
+					EndIf
+				EndIf
+
+				Sleep((IsInt($i / $__LOCCONST_SLEEP_DIV)) ? (10) : (0))
+			Next
+
+			$atPoints = $avArray
+			$aiFlags = $avArray2
+
+		Else ; Point is a Curve, see if bIsCurve = False.
+			If ($bIsCurve = False) Then ; If bIsCurve = True, I can just skip it, as there is nothing to do when the point is a curve already.
+
+				If ($aiFlags[$iNextArrayElement] <> $LOC_SHAPE_POINT_TYPE_NORMAL) Then ; Next point is a curve, need to keep the control points.
+					If ($aiFlags[$iArrayElement + 1] = $LOC_SHAPE_POINT_TYPE_CONTROL) Then $tControlPoint3 = $atPoints[$iArrayElement + 1]
+					If ($iArrayElement + 2 < $iNextArrayElement) And ($aiFlags[$iArrayElement + 2] = $LOC_SHAPE_POINT_TYPE_CONTROL) Then $tControlPoint4 = $atPoints[$iArrayElement + 2]
+				EndIf
+
+				If ($iPreviousArrayElement <> -1) And ($aiFlags[$iPreviousArrayElement] <> $LOC_SHAPE_POINT_TYPE_NORMAL) Then ; There is a previous point, and it is a curve, I need to keep the control points.
+					If ($aiFlags[$iPreviousArrayElement + 1] = $LOC_SHAPE_POINT_TYPE_CONTROL) Then $tControlPoint1 = $atPoints[$iPreviousArrayElement + 1]
+					If ($iPreviousArrayElement + 2 < $iArrayElement) And ($aiFlags[$iPreviousArrayElement + 2] = $LOC_SHAPE_POINT_TYPE_CONTROL) Then $tControlPoint2 = $atPoints[$iPreviousArrayElement + 2]
+
+				ElseIf ($iPreviousArrayElement <> -1) And ($aiFlags[$iPreviousArrayElement] = $LOC_SHAPE_POINT_TYPE_NORMAL) Then ; There is a previous point, and it is a normal point.
+					; See if it is curved.
+
+					If ($aiFlags[$iPreviousArrayElement + 1] = $LOC_SHAPE_POINT_TYPE_CONTROL) And _
+							(($atPoints[$iPreviousArrayElement].X() <> $atPoints[$iPreviousArrayElement + 1].X()) And _
+							($atPoints[$iPreviousArrayElement].Y() <> $atPoints[$iPreviousArrayElement + 1].Y())) Then ; Previous Point is a curve, need to keep the control points.
+						$tControlPoint1 = $atPoints[$iPreviousArrayElement + 1]
+
+						If ($aiFlags[$iPreviousArrayElement + 2] = $LOC_SHAPE_POINT_TYPE_CONTROL) Then $tControlPoint2 = $atPoints[$iPreviousArrayElement + 2]
+					EndIf
+				EndIf
+
+				$iOffset = 0
+				$iForOffset = 0
+				$iReDimCount = 4
+				; Check how many control points I am keeping vs deleting.
+				$iReDimCount -= (IsObj($tControlPoint1)) ? (1) : (0)
+				$iReDimCount -= (IsObj($tControlPoint2)) ? (1) : (0)
+				$iReDimCount -= (IsObj($tControlPoint3)) ? (1) : (0)
+				$iReDimCount -= (IsObj($tControlPoint4)) ? (1) : (0)
+
+				ReDim $avArray[UBound($atPoints) - $iReDimCount]
+				ReDim $avArray2[UBound($aiFlags) - $iReDimCount]
+				$iReDimCount = 0
+
+				For $i = 0 To UBound($atPoints) - 1
+					If ($iOffset = 0) Then
+						$avArray[$i + $iForOffset] = $atPoints[$i] ; Add the rest of the points to the array.
+						$avArray2[$i + $iForOffset] = $aiFlags[$i] ; Add the rest of the points to the array.
+
+					Else
+						$iOffset -= 1 ; minus 1 from offset per round so I don't go over array limits
+						$iForOffset -= 1 ; Minus 1 from ForOffset as I am skipping one For cycle.
+					EndIf
+
+					If ($i = $iPreviousArrayElement) Then
+						If IsObj($tControlPoint1) Then
+							$iForOffset += 1
+							$iOffset += 1
+
+							$avArray[$i + $iForOffset] = $tControlPoint1
+							$avArray2[$i + $iForOffset] = $LOC_SHAPE_POINT_TYPE_CONTROL
+
+						Else
+							If ($aiFlags[$iPreviousArrayElement + 1] = $LOC_SHAPE_POINT_TYPE_CONTROL) Then $iOffset += 1 ; If there is a control point present, I need to skip it.
+						EndIf
+
+						If IsObj($tControlPoint2) Then
+							$iForOffset += 1
+							$iOffset += 1
+
+							$avArray[$i + $iForOffset] = $tControlPoint2
+							$avArray2[$i + $iForOffset] = $LOC_SHAPE_POINT_TYPE_CONTROL
+
+						Else
+							If (($iPreviousArrayElement + 2 < $iArrayElement) And ($aiFlags[$iPreviousArrayElement + 2] = $LOC_SHAPE_POINT_TYPE_CONTROL)) Then $iOffset += 1 ; If there is a control point present, I need to skip it.
+						EndIf
+
+					ElseIf ($i = $iArrayElement) Then ; Insert or skip Control Points as necessary.
+						$avArray[$i] = $atPoints[$iArrayElement]
+						$avArray2[$i] = $LOC_SHAPE_POINT_TYPE_NORMAL
+
+						If IsObj($tControlPoint3) Then
+							$iForOffset += 1
+							$iOffset += 1
+
+							$avArray[$i + 1] = $tControlPoint3
+							$avArray2[$i + 1] = $LOC_SHAPE_POINT_TYPE_CONTROL
+
+						Else
+							If ($aiFlags[$iPreviousArrayElement + 1] = $LOC_SHAPE_POINT_TYPE_CONTROL) Then $iOffset += 1 ; If there is a control point present, I need to skip it.
+						EndIf
+
+						If IsObj($tControlPoint4) Then
+							$iForOffset += 1
+							$iOffset += 1
+
+							$avArray[$i + 2] = $tControlPoint4
+							$avArray2[$i + 2] = $LOC_SHAPE_POINT_TYPE_CONTROL
+
+						Else
+							If (($iPreviousArrayElement + 2 < $iArrayElement) And ($aiFlags[$iPreviousArrayElement + 2] = $LOC_SHAPE_POINT_TYPE_CONTROL)) Then $iOffset += 1 ; If there is a control point present, I need to skip it.
+						EndIf
+					EndIf
+
+					Sleep((IsInt($i / $__LOCCONST_SLEEP_DIV)) ? (10) : (0))
+				Next
+
+				; Update the ArrayElement value to its new position.
+				If ($iPreviousArrayElement <> -1) Then $iArrayElement -= ((IsObj($tControlPoint2) And ($iPreviousArrayElement + 2 < $iArrayElement) And ($aiFlags[$iPreviousArrayElement + 2] = $LOC_SHAPE_POINT_TYPE_CONTROL))) ? (0) : (1) ; If ControlPoint 2 is a object, it means I copied it, meaining I didn't remove that point, so Array element will be in the same position. Else I need to remove from from ArrayElement.
+				If ($iPreviousArrayElement <> -1) Then $iArrayElement -= ((IsObj($tControlPoint1) And ($aiFlags[$iPreviousArrayElement + 1] = $LOC_SHAPE_POINT_TYPE_CONTROL))) ? (0) : (1) ; If ControlPoint 1 is a object, it means I copied it, meaning I didn't remove that point, so Array element will be in the same position. Else I need to remove from from ArrayElement.
+
+				$atPoints = $avArray
+				$aiFlags = $avArray2
+			EndIf
+		EndIf
+	EndIf
+
+	Return SetError($__LO_STATUS_SUCCESS, 0, 1)
+EndFunc   ;==>__LOCalc_ShapePointModify
 
 ; #INTERNAL_USE_ONLY# ===========================================================================================================
 ; Name ..........: __LOCalc_TransparencyGradientConvert

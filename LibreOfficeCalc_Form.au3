@@ -8429,15 +8429,16 @@ EndFunc   ;==>_LOCalc_FormConPatternFieldValue
 ; #FUNCTION# ====================================================================================================================
 ; Name ..........: _LOCalc_FormConPosition
 ; Description ...: Set or Retrieve the Control's position settings.
-; Syntax ........: _LOCalc_FormConPosition(ByRef $oControl[, $iX = Null[, $iY = Null[, $oAnchor = Null[, $bProtectPos = Null]]]])
+; Syntax ........: _LOCalc_FormConPosition(ByRef $oControl[, $iX = Null[, $iY = Null[, $oAnchor = Null[, $bResizeWithCell = Null[, $bProtectPos = Null]]]]])
 ; Parameters ....: $oControl            - A Control object returned by a previous _LOCalc_FormConInsert or _LOCalc_FormConsGetList function.
 ;                  $iX                  - [optional] Default is Null. The X position from the insertion point, in Hundredths of a Millimeter (HMM).
 ;                  $iY                  - [optional] Default is Null. The Y position from the insertion point, in Hundredths of a Millimeter (HMM).
 ;                  $oAnchor             - [optional] Default is Null. A Cell Object or a Sheet Object to anchor the control to.
-;                  $bProtectPos         - [optional] Default is Null. If True, the Shape's position is locked.
+;                  $bResizeWithCell     - [optional] Default is Null. If True, the Control resizes with the cell. Anchor must be a cell to be True. This is equivalent to Anchor to Cell (resize with cell) L.O. setting.
+;                  $bProtectPos         - [optional] Default is Null. If True, the Control's position is locked.
 ; Return values .: Success: 1 or Array.
 ;                  @Error: 0, @Extended: 0, Return: 1 = Success. Settings were successfully set.
-;                  @Error: 0, @Extended: 1, Return: Array = Success. All optional parameters were called with Null, returning current settings in a 4 Element Array with values in order of function parameters.
+;                  @Error: 0, @Extended: 1, Return: Array = Success. All optional parameters were called with Null, returning current settings in a 5 Element Array with values in order of function parameters.
 ;                  Failure: 0 and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
 ;                  @Error: 1, @Extended: 1 = $oControl not an Object.
@@ -8447,7 +8448,9 @@ EndFunc   ;==>_LOCalc_FormConPatternFieldValue
 ;                  @Error: 1, @Extended: 5 = $oAnchor not an Object
 ;                  @Error: 1, @Extended: 6 = $oAnchor not a Cell Object and not a Sheet Object.
 ;                  @Error: 1, @Extended: 7 = Anchor passed in $oAnchor not located on same Sheet as Control.
-;                  @Error: 1, @Extended: 8 = $bProtectPos not a Boolean.
+;                  @Error: 1, @Extended: 8 = $bResizeWithCell not a Boolean.
+;                  @Error: 1, @Extended: 9 = $bResizeWithCell called with True, and current anchor isn't a cell Object.
+;                  @Error: 1, @Extended: 10 = $bProtectPos not a Boolean.
 ;                  --Processing Errors--
 ;                  @Error: 3, @Extended: 1 = Failed to retrieve Control's Position Structure.
 ;                  --Property Setting Errors--
@@ -8455,7 +8458,8 @@ EndFunc   ;==>_LOCalc_FormConPatternFieldValue
 ;                  |                               1 = Error setting $iX
 ;                  |                               2 = Error setting $iY
 ;                  |                               4 = Error setting $oAnchor
-;                  |                               8 = Error setting $bProtectPos
+;                  |                               8 = Error setting $bResizeWithCell
+;                  |                               16 = Error setting $bProtectPos
 ; Author ........: donnyh13
 ; Modified ......:
 ; Remarks .......: To retrieve the current value(s): Omit all optional parameters, or pass Null for each parameter.
@@ -8466,12 +8470,12 @@ EndFunc   ;==>_LOCalc_FormConPatternFieldValue
 ; Link ..........:
 ; Example .......: Yes
 ; ===============================================================================================================================
-Func _LOCalc_FormConPosition(ByRef $oControl, $iX = Null, $iY = Null, $oAnchor = Null, $bProtectPos = Null)
+Func _LOCalc_FormConPosition(ByRef $oControl, $iX = Null, $iY = Null, $oAnchor = Null, $bResizeWithCell = Null, $bProtectPos = Null)
 	Local $oCOM_ErrorHandler = ObjEvent("AutoIt.Error", __LOCalc_InternalComErrorHandler)
 	#forceref $oCOM_ErrorHandler
 
 	Local $iError = 0
-	Local $avPosition[4]
+	Local $avPosition[5]
 	Local $tPos
 
 	If Not IsObj($oControl) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
@@ -8480,8 +8484,8 @@ Func _LOCalc_FormConPosition(ByRef $oControl, $iX = Null, $iY = Null, $oAnchor =
 	$tPos = $oControl.Position()
 	If Not IsObj($tPos) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 1, 0)
 
-	If __LO_VarsAreNull($iX, $iY, $oAnchor, $bProtectPos) Then
-		__LO_ArrayFill($avPosition, $tPos.X(), $tPos.Y(), $oControl.Anchor(), $oControl.MoveProtect())
+	If __LO_VarsAreNull($iX, $iY, $oAnchor, $bResizeWithCell, $bProtectPos) Then
+		__LO_ArrayFill($avPosition, $tPos.X(), $tPos.Y(), $oControl.Anchor(), $oControl.ResizeWithCell(), $oControl.MoveProtect())
 
 		Return SetError($__LO_STATUS_SUCCESS, 1, $avPosition)
 	EndIf
@@ -8514,11 +8518,19 @@ Func _LOCalc_FormConPosition(ByRef $oControl, $iX = Null, $iY = Null, $oAnchor =
 		$iError = (__LOCalc_RangeAddressIsSame($oControl.Anchor.Spreadsheet.RangeAddress(), $oAnchor.Spreadsheet.RangeAddress())) ? ($iError) : (BitOR($iError, 4))
 	EndIf
 
+	If ($bResizeWithCell <> Null) Then
+		If Not IsBool($bResizeWithCell) Then Return SetError($__LO_STATUS_INPUT_ERROR, 8, 0)
+		If ($bResizeWithCell = True) And Not $oControl.Anchor.supportsService("com.sun.star.sheet.SheetCell") Then Return SetError($__LO_STATUS_INPUT_ERROR, 9, 0)
+
+		$oControl.ResizeWithCell = $bResizeWithCell
+		$iError = ($oControl.ResizeWithCell() = $bResizeWithCell) ? ($iError) : (BitOR($iError, 8))
+	EndIf
+
 	If ($bProtectPos <> Null) Then
-		If Not IsBool($bProtectPos) Then Return SetError($__LO_STATUS_INPUT_ERROR, 8, 0)
+		If Not IsBool($bProtectPos) Then Return SetError($__LO_STATUS_INPUT_ERROR, 10, 0)
 
 		$oControl.MoveProtect = $bProtectPos
-		$iError = ($oControl.MoveProtect() = $bProtectPos) ? ($iError) : (BitOR($iError, 8))
+		$iError = ($oControl.MoveProtect() = $bProtectPos) ? ($iError) : (BitOR($iError, 16))
 	EndIf
 
 	Return ($iError > 0) ? (SetError($__LO_STATUS_PROP_SETTING_ERROR, $iError, 0)) : (SetError($__LO_STATUS_SUCCESS, 0, 1))
