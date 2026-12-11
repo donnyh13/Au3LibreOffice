@@ -2786,7 +2786,7 @@ EndFunc   ;==>_LOWriter_ShapeTextBox
 ; #FUNCTION# ====================================================================================================================
 ; Name ..........: _LOWriter_ShapeTextColumns
 ; Description ...: Set or Retrieve Shape Text Column settings.
-; Syntax ........: _LOWriter_ShapeTextColumns(ByRef $oDoc, ByRef $oShape[, $iColumns = Null[, $iSpacing = Null]])
+; Syntax ........: _LOWriter_ShapeTextColumns(ByRef $oShape[, $iColumns = Null[, $iSpacing = Null]])
 ; Parameters ....: $oShape              - A Shape object returned by a previous _LOWriter_ShapeInsert, or _LOWriter_ShapeGetObjByName function.
 ;                  $iColumns            - [optional] (1-16) Default is Null. The number of columns to break the text area into.
 ;                  $iSpacing            - [optional] Default is Null. The amount of spacing between the columns, in Hundredths of a Millimeter (HMM).
