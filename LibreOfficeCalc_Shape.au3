@@ -1558,7 +1558,6 @@ Func _LOCalc_ShapeName(ByRef $oShape, $sName = Null)
 	Next
 
 	If Not IsObj($oParentSheet) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 6, 0)
-
 	If _LOCalc_ShapeExists($oParentSheet, $sName) Then Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0)
 
 	$oShape.Name = $sName
@@ -2707,7 +2706,6 @@ EndFunc   ;==>_LOCalc_ShapeRotateSlant
 ;                  - Text Box: com.sun.star.drawing.TextShape.
 ;                  - Form Controls: com.sun.star.drawing.ControlShape.
 ;                  There may be other return types I haven't found yet.
-;                  Images inserted into the Sheet are also listed as TextFrames in the shapes category. There isn't an easy way to differentiate between them yet, see _LOCalc_FramesGetNames, to search for Frames in the shapes category.
 ; Related .......: _LOCalc_ShapeGetObjByName, _LOCalc_ShapeExists
 ; Link ..........:
 ; Example .......: Yes
@@ -2766,7 +2764,7 @@ EndFunc   ;==>_LOCalc_ShapesGetNames
 ; Remarks .......: To retrieve the current value(s): Omit all optional parameters, or pass Null for each parameter.
 ;                  To skip parameters: Pass the Null keyword to any optional parameter.
 ;                  I have skipped "Keep Ratio", as currently it seems unable to be set for shapes.
-; Related .......: _LO_UnitConvert, _LOCalc_ShapeTypePosition, _LOCalc_ShapePosition
+; Related .......: _LO_UnitConvert, _LOCalc_ShapePosition
 ; Link ..........:
 ; Example .......: Yes
 ; ===============================================================================================================================
@@ -2881,7 +2879,7 @@ EndFunc   ;==>_LOCalc_ShapeTextBox
 ; #FUNCTION# ====================================================================================================================
 ; Name ..........: _LOCalc_ShapeTextColumns
 ; Description ...: Set or Retrieve Shape Text Column settings.
-; Syntax ........: _LOCalc_ShapeTextColumns(ByRef $oDoc, ByRef $oShape[, $iColumns = Null[, $iSpacing = Null]])
+; Syntax ........: _LOCalc_ShapeTextColumns(ByRef $oShape[, $iColumns = Null[, $iSpacing = Null]])
 ; Parameters ....: $oShape              - A Shape object returned by a previous _LOCalc_ShapeInsert, or _LOCalc_ShapeGetObjByName function.
 ;                  $iColumns            - [optional] (1-16) Default is Null. The number of columns to break the text area into.
 ;                  $iSpacing            - [optional] Default is Null. The amount of spacing between the columns, in Hundredths of a Millimeter (HMM).
