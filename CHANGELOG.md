@@ -219,6 +219,7 @@ Go to [legend](#legend---types-of-changes) for further information about the typ
   - _LOCalc_SheetMove
   - _LOCalc_SheetName
 - Add leading dot removal to `_LOCalc_DocExecuteDispatch`.
+- Removed $sSaveName and automatic saving to a location for previously unsaved Documents from `_LOCalc_DocClose`.
 
 ### LibreOfficeDraw
 
