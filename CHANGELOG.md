@@ -257,6 +257,7 @@ Go to [legend](#legend---types-of-changes) for further information about the typ
   - _LOWriter_ShapeAreaTransparencyGradient
   - _LOWriter_ShapeDelete
   - _LOWriter_ShapeName
+- Removed $sSaveName and automatic saving to a location for previously unsaved Documents from `_LOWriter_DocClose`.
 
 #### Fixed
 
