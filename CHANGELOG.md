@@ -20,7 +20,7 @@ Go to [legend](#legend---types-of-changes) for further information about the typ
 |    **v0.0.0.2**  | [Change Log](#0002---2023-07-16)   | [v0.0.0.2][v0.0.0.2]        | 2023-07-16     | [Compare][v0.0.0.2-Compare]|
 |    **v0.0.0.1**  | [Change Log](#0001---2023-07-02)   | [v0.0.0.1][v0.0.0.1]        | 2023-07-02     |                            |
 
-## [1.0.1] - 2027
+## [2.0.0] - 2027
 
 ### LibreOfficeUDF
 
@@ -31,6 +31,12 @@ Go to [legend](#legend---types-of-changes) for further information about the typ
 #### Styled
 
 - Fixed a few headers with bad error description formatting.
+
+### LibreOfficeBase
+
+#### Changed
+
+- Removed $sSaveName and automatic saving to a location for previously unsaved Documents from `_LOBase_DocClose`.
 
 ### LibreOfficeCalc
 

@@ -47,99 +47,49 @@
 ; #FUNCTION# ====================================================================================================================
 ; Name ..........: _LOBase_DocClose
 ; Description ...: Close an existing Database Document.
-; Syntax ........: _LOBase_DocClose(ByRef $oDoc[, $bSaveChanges = True[, $sSaveName = ""[, $bDeliverOwnership = True]]])
+; Syntax ........: _LOBase_DocClose(ByRef $oDoc[, $bSaveChanges = True[, $bDeliverOwnership = True]])
 ; Parameters ....: $oDoc                - A Document object returned by a previous _LOBase_DocOpen, _LOBase_DocConnect, or _LOBase_DocCreate function.
-;                  $bSaveChanges        - [optional] Default is True. If True, saves changes if any were made before closing. See remarks.
-;                  $sSaveName           - [optional] Default is "". The file name to save the file as, if the file hasn't been saved before. See Remarks.
+;                  $bSaveChanges        - [optional] Default is True. If True, saves changes if any were made before closing.
 ;                  $bDeliverOwnership   - [optional] Default is True. If True, deliver ownership of the document Object from the script to LibreOffice, recommended is True.
-; Return values .: Success: 1 or String
-;                  @Error: 0, @Extended: 1, Return: String = Success, Document was successfully closed, and was saved to the returned file Path.
-;                  @Error: 0, @Extended: 2, Return: String = Success, Document was successfully closed, document's changes were saved to its existing location.
-;                  @Error: 0, @Extended: 3, Return: 1 = Success, Document was successfully closed.
+; Return values .: Success: String
+;                  @Error: 0, @Extended: 0, Return: String = Success, Document was successfully closed. If document had a save location, it is returned, else an empty string is returned.
 ;                  Failure: 0 and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
 ;                  @Error: 1, @Extended: 1 = $oDoc not an Object.
 ;                  @Error: 1, @Extended: 2 = $bSaveChanges not a Boolean.
-;                  @Error: 1, @Extended: 3 = $sSaveName not a String.
+;                  @Error: 1, @Extended: 3 = $bSaveChanges called with True, and Document hasn't been saved to a location.
 ;                  @Error: 1, @Extended: 4 = $bDeliverOwnership not a Boolean.
-;                  --Initialization Errors--
-;                  @Error: 2, @Extended: 1 = Error while creating Filter Name properties.
 ;                  --Processing Errors--
-;                  @Error: 3, @Extended: 1 = $bSaveChanges called with True, and Document hasn't been assigned a Database type yet. Set it using _LOBase_DocDatabaseType.
-;                  @Error: 3, @Extended: 2 = Document hasn't been assigned a Database type yet. Set it using _LOBase_DocDatabaseType.
-;                  @Error: 3, @Extended: 3 = Path Conversion to L.O. URL Failed.
-;                  @Error: 3, @Extended: 4 = Failed to close Document.
+;                  @Error: 3, @Extended: 1 = Failed to close Document.
 ; Author ........: donnyh13
 ; Modified ......:
-; Remarks .......: If $bSaveChanges is True and the document hasn't been saved yet, the document is saved to the desktop.
-;                  You must set the Database type using _LOBase_DocDatabaseType, before you can save the document that hasn't been saved before.
-;                  If $sSaveName is undefined, it is saved as an .odb document to the desktop, named Year-Month-Day_Hour-Minute-Second.odb. $sSaveName may be a name only without an extension, in which case the file will be saved in .odb format, you may also include the extension, such as "Test.odb"
+; Remarks .......:
 ; Related .......: _LOBase_DocOpen, _LOBase_DocConnect, _LOBase_DocCreate, _LOBase_DocSaveAs, _LOBase_DocSave, _LOBase_DocDatabaseType
 ; Link ..........:
 ; Example .......: Yes
 ; ===============================================================================================================================
-Func _LOBase_DocClose(ByRef $oDoc, $bSaveChanges = True, $sSaveName = "", $bDeliverOwnership = True)
+Func _LOBase_DocClose(ByRef $oDoc, $bSaveChanges = True, $bDeliverOwnership = True)
 	Local $oCOM_ErrorHandler = ObjEvent("AutoIt.Error", __LOBase_InternalComErrorHandler)
 	#forceref $oCOM_ErrorHandler
 
-	Local Const $__STR_STRIPLEADING = 1, $__STR_STRIPTRAILING = 2
-	Local $sDocPath = "", $sSavePath
-	Local $aArgs[1]
+	Local $sDocPath = ""
 
 	If Not IsObj($oDoc) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
 	If Not IsBool($bSaveChanges) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
-	If Not IsString($sSaveName) Then Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0)
+	If $bSaveChanges And Not $oDoc.hasLocation() Then Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0)
 	If Not IsBool($bDeliverOwnership) Then Return SetError($__LO_STATUS_INPUT_ERROR, 4, 0)
-	If $bSaveChanges And ($oDoc.DataSource.URL() = "") Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 1, 0)
 
-	If ($bSaveChanges = True) Then
-		If $oDoc.hasLocation() Then
-			$oDoc.store()
-			$sDocPath = _LO_PathConvert($oDoc.getURL(), $LO_PATHCONV_PCPATH_RETURN)
-			$oDoc.Close($bDeliverOwnership)
+	If $bSaveChanges Then $oDoc.store()
 
-			If Not __LO_IsObjInvalid($oDoc) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 4, 0)
-
-			$oDoc = Null
-
-			Return SetError($__LO_STATUS_SUCCESS, 2, $sDocPath)
-
-		Else
-			If ($oDoc.DataSource.URL() = "") Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
-
-			$sSavePath = @DesktopDir & "\"
-			If ($sSaveName = "") Or ($sSaveName = " ") Then
-				$sSaveName = @YEAR & "-" & @MON & "-" & @MDAY & "_" & @HOUR & "-" & @MIN & "-" & @SEC & ".odb"
-			EndIf
-
-			$sSaveName = StringStripWS($sSaveName, $__STR_STRIPLEADING + $__STR_STRIPTRAILING)
-			If Not StringRegExp($sSaveName, "\Q.odb\E[ ]*$") Then $sSaveName &= ".odb"
-
-			$sSavePath = _LO_PathConvert($sSavePath & $sSaveName, 1)
-			If @error Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
-
-			$aArgs[0] = __LO_SetPropertyValue("FilterName", "StarOffice XML (Base)")
-			If @error Then Return SetError($__LO_STATUS_INIT_ERROR, 1, 0)
-
-			$oDoc.storeAsURL($sSavePath, $aArgs)
-
-			$oDoc.Close($bDeliverOwnership)
-
-			If Not __LO_IsObjInvalid($oDoc) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 4, 0)
-
-			$oDoc = Null
-
-			Return SetError($__LO_STATUS_SUCCESS, 1, _LO_PathConvert($sSavePath, $LO_PATHCONV_PCPATH_RETURN))
-		EndIf
-	EndIf
+	If $oDoc.hasLocation() Then $sDocPath = _LO_PathConvert($oDoc.getURL(), $LO_PATHCONV_PCPATH_RETURN)
 
 	$oDoc.Close($bDeliverOwnership)
 
-	If Not __LO_IsObjInvalid($oDoc) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 4, 0)
+	If Not __LO_IsObjInvalid($oDoc) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 1, 0)
 
 	$oDoc = Null
 
-	Return SetError($__LO_STATUS_SUCCESS, 3, 1)
+	Return SetError($__LO_STATUS_SUCCESS, 0, $sDocPath)
 EndFunc   ;==>_LOBase_DocClose
 
 ; #FUNCTION# ====================================================================================================================
