@@ -226,6 +226,7 @@ Go to [legend](#legend---types-of-changes) for further information about the typ
 #### Changed
 
 - Add leading dot removal to `_LODraw_DocExecuteDispatch`.
+- Removed $sSaveName and automatic saving to a location for previously unsaved Documents from `_LODraw_DocClose`.
 
 ### LibreOfficeImpress
 
