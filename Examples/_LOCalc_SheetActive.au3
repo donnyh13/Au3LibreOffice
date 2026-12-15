@@ -27,7 +27,7 @@ Func Example()
 	If @error Then _ERROR($oDoc, "Failed to Retrieve the currently Active Sheet's Object. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	; Retrieve the Active Sheet's Name.
-	$sName = _LOCalc_SheetName($oDoc, $oCurrSheet)
+	$sName = _LOCalc_SheetName($oCurrSheet)
 	If @error Then _ERROR($oDoc, "Failed to Retrieve the currently Active Sheet's Name. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "The Currently Active Sheet's name is: " & $sName)

@@ -445,22 +445,21 @@ EndFunc   ;==>_LOCalc_PageStyleCreate
 ; #FUNCTION# ====================================================================================================================
 ; Name ..........: _LOCalc_PageStyleCurrent
 ; Description ...: Set or Retrieve the current Page style for a Sheet.
-; Syntax ........: _LOCalc_PageStyleCurrent(ByRef $oDoc, ByRef $oSheet[, $sPageStyle = Null])
-; Parameters ....: $oDoc                - A Document object returned by a previous _LOCalc_DocOpen, _LOCalc_DocConnect, or _LOCalc_DocCreate function.
-;                  $oSheet              - A Sheet object returned by a previous _LOCalc_SheetAdd, _LOCalc_SheetActive, _LOCalc_SheetCopy, or _LOCalc_SheetGetObjByName function.
+; Syntax ........: _LOCalc_PageStyleCurrent(ByRef $oSheet[, $sPageStyle = Null])
+; Parameters ....: $oSheet              - A Sheet object returned by a previous _LOCalc_SheetAdd, _LOCalc_SheetActive, _LOCalc_SheetCopy, or _LOCalc_SheetGetObjByName function.
 ;                  $sPageStyle          - [optional] Default is Null. The Page Style name to set the Page to.
 ; Return values .: Success: 1 or String.
 ;                  @Error: 0, @Extended: 0, Return: 1 = Success. Settings were successfully set.
 ;                  @Error: 0, @Extended: 1, Return: String = Success. All optional parameters were called with Null, returning current Page Style set for this Sheet.
 ;                  Failure: 0 and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
-;                  @Error: 1, @Extended: 1 = $oDoc not an Object.
-;                  @Error: 1, @Extended: 2 = $oSheet not an Object.
-;                  @Error: 1, @Extended: 3 = $oSheet is not a Sheet Object.
-;                  @Error: 1, @Extended: 4 = $sPageStyle not a String.
-;                  @Error: 1, @Extended: 5 = Page Style called in $sPageStyle doesn't exist in Document.
+;                  @Error: 1, @Extended: 1 = $oSheet not an Object.
+;                  @Error: 1, @Extended: 2 = $oSheet is not a Sheet Object.
+;                  @Error: 1, @Extended: 3 = $sPageStyle not a String.
+;                  @Error: 1, @Extended: 4 = Page Style called in $sPageStyle doesn't exist in Document.
 ;                  --Processing Errors--
 ;                  @Error: 3, @Extended: 1 = Failed to retrieve current Page Style.
+;                  @Error: 3, @Extended: 2 = Failed to retrieve Parent Document Object.
 ;                  --Property Setting Errors--
 ;                  @Error: 4, @Extended: ? = Some settings were not successfully set. Use BitAND to test @Extended for following values:
 ;                  |                               1 = Error setting $sPageStyle
@@ -471,16 +470,16 @@ EndFunc   ;==>_LOCalc_PageStyleCreate
 ; Link ..........:
 ; Example .......: Yes
 ; ===============================================================================================================================
-Func _LOCalc_PageStyleCurrent(ByRef $oDoc, ByRef $oSheet, $sPageStyle = Null)
+Func _LOCalc_PageStyleCurrent(ByRef $oSheet, $sPageStyle = Null)
 	Local $oCOM_ErrorHandler = ObjEvent("AutoIt.Error", __LOCalc_InternalComErrorHandler)
 	#forceref $oCOM_ErrorHandler
 
+	Local $oDoc
 	Local $sCurrStyle
 	Local $iError = 0
 
-	If Not IsObj($oDoc) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
-	If Not IsObj($oSheet) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
-	If Not $oSheet.supportsService("com.sun.star.sheet.Spreadsheet") Then Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0)
+	If Not IsObj($oSheet) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
+	If Not $oSheet.supportsService("com.sun.star.sheet.Spreadsheet") Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
 
 	If __LO_VarsAreNull($sPageStyle) Then
 		$sCurrStyle = $oSheet.PageStyle()
@@ -489,8 +488,11 @@ Func _LOCalc_PageStyleCurrent(ByRef $oDoc, ByRef $oSheet, $sPageStyle = Null)
 		Return SetError($__LO_STATUS_SUCCESS, 1, $sCurrStyle)
 	EndIf
 
-	If Not IsString($sPageStyle) Then Return SetError($__LO_STATUS_INPUT_ERROR, 4, 0)
-	If Not _LOCalc_PageStyleExists($oDoc, $sPageStyle) Then Return SetError($__LO_STATUS_INPUT_ERROR, 5, 0)
+	If Not IsString($sPageStyle) Then Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0)
+
+	$oDoc = $oSheet.DrawPage.Forms.getParent()
+	If Not IsObj($oDoc) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
+	If Not _LOCalc_PageStyleExists($oDoc, $sPageStyle) Then Return SetError($__LO_STATUS_INPUT_ERROR, 4, 0)
 
 	$oSheet.PageStyle = $sPageStyle
 	$iError = ($oSheet.PageStyle() = $sPageStyle) ? ($iError) : (BitOR($iError, 1))

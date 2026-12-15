@@ -55,7 +55,7 @@ Func Example()
 	If @error Then _ERROR($oDoc, $oDoc2, $sPath, "Failed to Create a new Calc Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	; Link the Sheet "New Sheet" from Document 1 into this Document.
-	_LOCalc_SheetLink($oDoc, $oDoc2, _LOCalc_SheetName($oDoc, $oSheet), $LOC_SHEET_LINK_MODE_NORMAL, True)
+	_LOCalc_SheetLink($oDoc, $oDoc2, _LOCalc_SheetName($oSheet), $LOC_SHEET_LINK_MODE_NORMAL, True)
 	If @error Then _ERROR($oDoc, $oDoc2, $sPath, "Failed to Link Calc Sheet. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	; Close the document.

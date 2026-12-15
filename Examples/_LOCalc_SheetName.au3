@@ -17,17 +17,17 @@ Func Example()
 	If @error Then _ERROR($oDoc, "Failed to Retrieve the currently Active Sheet's Object. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	; Retrieve the Active Sheet's Name.
-	$sName = _LOCalc_SheetName($oDoc, $oSheet)
+	$sName = _LOCalc_SheetName($oSheet)
 	If @error Then _ERROR($oDoc, "Failed to Retrieve the currently Active Sheet's Name. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "The Currently Active Sheet's name is: " & $sName)
 
 	; Modify the Sheet's name to "AutoIt Test Sheet"
-	_LOCalc_SheetName($oDoc, $oSheet, "AutoIt Test Sheet")
+	_LOCalc_SheetName($oSheet, "AutoIt Test Sheet")
 	If @error Then _ERROR($oDoc, "Failed to set the currently Active Sheet Name. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	; Retrieve the Active Sheet's Name again.
-	$sName = _LOCalc_SheetName($oDoc, $oSheet)
+	$sName = _LOCalc_SheetName($oSheet)
 	If @error Then _ERROR($oDoc, "Failed to Retrieve the currently Active Sheet's Name. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "The Sheet's name is now: " & $sName)

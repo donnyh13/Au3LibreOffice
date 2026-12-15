@@ -25,10 +25,14 @@
 
 ; #CURRENT# =====================================================================================================================
 ; _LOCalc_ComError_UserFunction
+; _LOCalc_DateStructCreate
+; _LOCalc_DateStructModify
 ; _LOCalc_FilterDescriptorCreate
 ; _LOCalc_FilterDescriptorModify
 ; _LOCalc_FilterFieldCreate
 ; _LOCalc_FilterFieldModify
+; _LOCalc_FontDescCreate
+; _LOCalc_FontDescEdit
 ; _LOCalc_FontExists
 ; _LOCalc_FontsGetNames
 ; _LOCalc_FormatKeyCreate
@@ -123,6 +127,259 @@ Func _LOCalc_ComError_UserFunction($vUserFunction = Default, $vParam1 = Null, $v
 		Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
 	EndIf
 EndFunc   ;==>_LOCalc_ComError_UserFunction
+
+; #FUNCTION# ====================================================================================================================
+; Name ..........: _LOCalc_DateStructCreate
+; Description ...: Create a Date Structure for inserting a Date into certain other functions.
+; Syntax ........: _LOCalc_DateStructCreate([$iYear = Null[, $iMonth = Null[, $iDay = Null[, $iHours = Null[, $iMinutes = Null[, $iSeconds = Null[, $iNanoSeconds = Null[, $bIsUTC = Null]]]]]]]])
+; Parameters ....: $iYear               - [optional] Default is Null. The Year, as a 4 digit Integer.
+;                  $iMonth              - [optional] (0-12) Default is Null. The Month, as a 2 digit Integer. Call with 0 for Void date.
+;                  $iDay                - [optional] (0-31) Default is Null. The Day, as a 2 digit Integer. Call with 0 for Void date.
+;                  $iHours              - [optional] (0-23) Default is Null. The Hour, as a 2 digit Integer.
+;                  $iMinutes            - [optional] (0-59) Default is Null. Minutes, as a 2 digit Integer.
+;                  $iSeconds            - [optional] (0-59) Default is Null. Seconds, as a 2 digit Integer.
+;                  $iNanoSeconds        - [optional] (0-999999999) Default is Null. Nano-Second, as an Integer.
+;                  $bIsUTC              - [optional] Default is Null. If True: time zone is UTC Else False: unknown time zone. LibreOffice version 4.1 and up.
+; Return values .: Success: Structure.
+;                  @Error: 0, @Extended: 0, Return: Structure = Success. Successfully created the Date/Time Structure, Returning its Object.
+;                  Failure: 0 and sets @Error and @Extended to non-zero.
+;                  --Input Errors--
+;                  @Error: 1, @Extended: 1 = $iYear not an Integer.
+;                  @Error: 1, @Extended: 2 = $iYear not 4 digits long.
+;                  @Error: 1, @Extended: 3 = $iMonth not an Integer, less than 0 or greater than 12.
+;                  @Error: 1, @Extended: 4 = $iDay not an Integer, less than 0 or greater than 31.
+;                  @Error: 1, @Extended: 5 = $iHours not an Integer, less than 0 or greater than 23.
+;                  @Error: 1, @Extended: 6 = $iMinutes not an Integer, less than 0 or greater than 59.
+;                  @Error: 1, @Extended: 7 = $iSeconds not an Integer, less than 0 or greater than 59.
+;                  @Error: 1, @Extended: 8 = $iNanoSeconds not an Integer, less than 0 or greater than 999999999.
+;                  @Error: 1, @Extended: 9 = $bIsUTC not a Boolean.
+;                  --Initialization Errors--
+;                  @Error: 2, @Extended: 1 = Failed to create "com.sun.star.util.DateTime" Object.
+;                  --Version Related Errors--
+;                  @Error: 6, @Extended: 1 = Current LibreOffice version lower than 4.1.
+; Author ........: donnyh13
+; Modified ......:
+; Remarks .......:
+; Related .......: _LOCalc_DateStructModify
+; Link ..........:
+; Example .......: Yes
+; ===============================================================================================================================
+Func _LOCalc_DateStructCreate($iYear = Null, $iMonth = Null, $iDay = Null, $iHours = Null, $iMinutes = Null, $iSeconds = Null, $iNanoSeconds = Null, $bIsUTC = Null)
+	Local $oCOM_ErrorHandler = ObjEvent("AutoIt.Error", __LOCalc_InternalComErrorHandler)
+	#forceref $oCOM_ErrorHandler
+
+	Local $tDateStruct
+
+	$tDateStruct = __LO_CreateStruct("com.sun.star.util.DateTime")
+	If Not IsObj($tDateStruct) Then Return SetError($__LO_STATUS_INIT_ERROR, 1, 0)
+
+	If ($iYear <> Null) Then
+		If Not IsInt($iYear) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
+		If Not (StringLen($iYear) = 4) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
+
+		$tDateStruct.Year = $iYear
+
+	Else
+		$tDateStruct.Year = @YEAR
+	EndIf
+
+	If ($iMonth <> Null) Then
+		If Not __LO_IntIsBetween($iMonth, 0, 12) Then Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0)
+
+		$tDateStruct.Month = $iMonth
+
+	Else
+		$tDateStruct.Month = @MON
+	EndIf
+
+	If ($iDay <> Null) Then
+		If Not __LO_IntIsBetween($iDay, 0, 31) Then Return SetError($__LO_STATUS_INPUT_ERROR, 4, 0)
+
+		$tDateStruct.Day = $iDay
+
+	Else
+		$tDateStruct.Day = @MDAY
+	EndIf
+
+	If ($iHours <> Null) Then
+		If Not __LO_IntIsBetween($iHours, 0, 23) Then Return SetError($__LO_STATUS_INPUT_ERROR, 5, 0)
+
+		$tDateStruct.Hours = $iHours
+
+	Else
+		$tDateStruct.Hours = @HOUR
+	EndIf
+
+	If ($iMinutes <> Null) Then
+		If Not __LO_IntIsBetween($iMinutes, 0, 59) Then Return SetError($__LO_STATUS_INPUT_ERROR, 6, 0)
+
+		$tDateStruct.Minutes = $iMinutes
+
+	Else
+		$tDateStruct.Minutes = @MIN
+	EndIf
+
+	If ($iSeconds <> Null) Then
+		If Not __LO_IntIsBetween($iSeconds, 0, 59) Then Return SetError($__LO_STATUS_INPUT_ERROR, 7, 0)
+
+		$tDateStruct.Seconds = $iSeconds
+
+	Else
+		$tDateStruct.Seconds = @SEC
+	EndIf
+
+	If ($iNanoSeconds <> Null) Then
+		If Not __LO_IntIsBetween($iNanoSeconds, 0, 999999999) Then Return SetError($__LO_STATUS_INPUT_ERROR, 8, 0)
+
+		$tDateStruct.NanoSeconds = $iNanoSeconds
+
+	Else
+		$tDateStruct.NanoSeconds = 0
+	EndIf
+
+	If ($bIsUTC <> Null) Then
+		If Not IsBool($bIsUTC) Then Return SetError($__LO_STATUS_INPUT_ERROR, 9, 0)
+		If Not __LO_VersionCheck(4.1) Then Return SetError($__LO_STATUS_VER_ERROR, 1, 0)
+
+		$tDateStruct.IsUTC = $bIsUTC
+
+	Else
+		If __LO_VersionCheck(4.1) Then $tDateStruct.IsUTC = False
+	EndIf
+
+	Return SetError($__LO_STATUS_SUCCESS, 0, $tDateStruct)
+EndFunc   ;==>_LOCalc_DateStructCreate
+
+; #FUNCTION# ====================================================================================================================
+; Name ..........: _LOCalc_DateStructModify
+; Description ...: Set or retrieve Date Structure settings.
+; Syntax ........: _LOCalc_DateStructModify(ByRef $tDateStruct[, $iYear = Null[, $iMonth = Null[, $iDay = Null[, $iHours = Null[, $iMinutes = Null[, $iSeconds = Null[, $iNanoSeconds = Null[, $bIsUTC = Null]]]]]]]])
+; Parameters ....: $tDateStruct         - The Date Structure to modify, returned from a _LOCalc_DateStructCreate, or setting retrieval function. Structure will be directly modified.
+;                  $iYear               - [optional] Default is Null. The Year, as a 4 digit Integer.
+;                  $iMonth              - [optional] (0-12) Default is Null. The Month, as a 2 digit Integer. Call with 0 for Void date.
+;                  $iDay                - [optional] (0-31) Default is Null. The Day, as a 2 digit Integer. Call with 0 for Void date.
+;                  $iHours              - [optional] (0-23) Default is Null. The Hour, as a 2 digit Integer.
+;                  $iMinutes            - [optional] (0-59) Default is Null. Minutes, as a 2 digit Integer.
+;                  $iSeconds            - [optional] (0-59) Default is Null. Seconds, as a 2 digit Integer.
+;                  $iNanoSeconds        - [optional] (0-999999999) Default is Null. Nano-Second, as an Integer.
+;                  $bIsUTC              - [optional] Default is Null. If True: time zone is UTC Else False: unknown time zone. LibreOffice version 4.1 and up.
+; Return values .: Success: 1 or Array
+;                  @Error: 0, @Extended: 0, Return: 1 = Success. Settings were successfully set.
+;                  @Error: 0, @Extended: 1, Return: Array = Success. All optional parameters were called with Null, returning current settings in a 8 Element Array with values in order of function parameters. If current LibreOffice version is less than 4.1, the $bIsUTC parameter will return a Null value.
+;                  Failure: 0 and sets @Error and @Extended to non-zero.
+;                  --Input Errors--
+;                  @Error: 1, @Extended: 1 = $tDateStruct not an Object.
+;                  @Error: 1, @Extended: 2 = $iYear not an Integer.
+;                  @Error: 1, @Extended: 3 = $iYear not 4 digits long.
+;                  @Error: 1, @Extended: 4 = $iMonth not an Integer, less than 0 or greater than 12.
+;                  @Error: 1, @Extended: 5 = $iDay not an Integer, less than 0 or greater than 31.
+;                  @Error: 1, @Extended: 6 = $iHours not an Integer, less than 0 or greater than 23.
+;                  @Error: 1, @Extended: 7 = $iMinutes not an Integer, less than 0 or greater than 59.
+;                  @Error: 1, @Extended: 8 = $iSeconds not an Integer, less than 0 or greater than 59.
+;                  @Error: 1, @Extended: 9 = $iNanoSeconds not an Integer, less than 0 or greater than 999999999.
+;                  @Error: 1, @Extended: 10 = $bIsUTC not a Boolean.
+;                  --Property Setting Errors--
+;                  @Error: 4, @Extended: ? = Some settings were not successfully set. Use BitAND to test @Extended for the following values:
+;                  |                               1 = Error setting $iYear
+;                  |                               2 = Error setting $iMonth
+;                  |                               4 = Error setting $iDay
+;                  |                               8 = Error setting $iHours
+;                  |                               16 = Error setting $iMinutes
+;                  |                               32 = Error setting $iSeconds
+;                  |                               64 = Error setting $iNanoSeconds
+;                  |                               128 = Error setting $bIsUTC
+;                  --Version Related Errors--
+;                  @Error: 6, @Extended: 1 = Current LibreOffice version lower than 4.1.
+; Author ........: donnyh13
+; Modified ......:
+; Remarks .......: To retrieve the current value(s): Omit all optional parameters, or pass Null for each parameter.
+;                  To skip parameters: Pass the Null keyword to any optional parameter.
+; Related .......: _LOCalc_DateStructCreate
+; Link ..........:
+; Example .......: Yes
+; ===============================================================================================================================
+Func _LOCalc_DateStructModify(ByRef $tDateStruct, $iYear = Null, $iMonth = Null, $iDay = Null, $iHours = Null, $iMinutes = Null, $iSeconds = Null, $iNanoSeconds = Null, $bIsUTC = Null)
+	Local $oCOM_ErrorHandler = ObjEvent("AutoIt.Error", __LOCalc_InternalComErrorHandler)
+	#forceref $oCOM_ErrorHandler
+
+	Local $iError = 0
+	Local $avMod[8]
+
+	If Not IsObj($tDateStruct) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
+
+	If __LO_VarsAreNull($iYear, $iMonth, $iDay, $iHours, $iMinutes, $iSeconds, $iNanoSeconds, $bIsUTC) Then
+		If __LO_VersionCheck(4.1) Then
+			__LO_ArrayFill($avMod, $tDateStruct.Year(), $tDateStruct.Month(), $tDateStruct.Day(), $tDateStruct.Hours(), _
+					$tDateStruct.Minutes(), $tDateStruct.Seconds(), $tDateStruct.NanoSeconds(), $tDateStruct.IsUTC())
+
+		Else
+			__LO_ArrayFill($avMod, $tDateStruct.Year(), $tDateStruct.Month(), $tDateStruct.Day(), $tDateStruct.Hours(), _
+					$tDateStruct.Minutes(), $tDateStruct.Seconds(), $tDateStruct.NanoSeconds(), Null)
+		EndIf
+
+		Return SetError($__LO_STATUS_SUCCESS, 1, $avMod)
+	EndIf
+
+	If ($iYear <> Null) Then
+		If Not IsInt($iYear) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
+		If Not StringRegExp($iYear, "\d{4}") Then Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0)
+
+		$tDateStruct.Year = $iYear
+		$iError = ($tDateStruct.Year() = $iYear) ? ($iError) : (BitOR($iError, 1))
+	EndIf
+
+	If ($iMonth <> Null) Then
+		If Not __LO_IntIsBetween($iMonth, 0, 12) Then Return SetError($__LO_STATUS_INPUT_ERROR, 4, 0)
+
+		$tDateStruct.Month = $iMonth
+		$iError = ($tDateStruct.Month() = $iMonth) ? ($iError) : (BitOR($iError, 2))
+	EndIf
+
+	If ($iDay <> Null) Then
+		If Not __LO_IntIsBetween($iDay, 0, 31) Then Return SetError($__LO_STATUS_INPUT_ERROR, 5, 0)
+
+		$tDateStruct.Day = $iDay
+		$iError = ($tDateStruct.Day() = $iDay) ? ($iError) : (BitOR($iError, 4))
+	EndIf
+
+	If ($iHours <> Null) Then
+		If Not __LO_IntIsBetween($iHours, 0, 23) Then Return SetError($__LO_STATUS_INPUT_ERROR, 6, 0)
+
+		$tDateStruct.Hours = $iHours
+		$iError = ($tDateStruct.Hours() = $iHours) ? ($iError) : (BitOR($iError, 8))
+	EndIf
+
+	If ($iMinutes <> Null) Then
+		If Not __LO_IntIsBetween($iMinutes, 0, 59) Then Return SetError($__LO_STATUS_INPUT_ERROR, 7, 0)
+
+		$tDateStruct.Minutes = $iMinutes
+		$iError = ($tDateStruct.Minutes() = $iMinutes) ? ($iError) : (BitOR($iError, 16))
+	EndIf
+
+	If ($iSeconds <> Null) Then
+		If Not __LO_IntIsBetween($iSeconds, 0, 59) Then Return SetError($__LO_STATUS_INPUT_ERROR, 8, 0)
+
+		$tDateStruct.Seconds = $iSeconds
+		$iError = ($tDateStruct.Seconds() = $iSeconds) ? ($iError) : (BitOR($iError, 32))
+	EndIf
+
+	If ($iNanoSeconds <> Null) Then
+		If Not __LO_IntIsBetween($iNanoSeconds, 0, 999999999) Then Return SetError($__LO_STATUS_INPUT_ERROR, 9, 0)
+
+		$tDateStruct.NanoSeconds = $iNanoSeconds
+		$iError = ($tDateStruct.NanoSeconds() = $iNanoSeconds) ? ($iError) : (BitOR($iError, 64))
+	EndIf
+
+	If ($bIsUTC <> Null) Then
+		If Not IsBool($bIsUTC) Then Return SetError($__LO_STATUS_INPUT_ERROR, 10, 0)
+		If Not __LO_VersionCheck(4.1) Then Return SetError($__LO_STATUS_VER_ERROR, 1, 0)
+
+		$tDateStruct.IsUTC = $bIsUTC
+		$iError = ($tDateStruct.IsUTC() = $bIsUTC) ? ($iError) : (BitOR($iError, 128))
+	EndIf
+
+	Return ($iError > 0) ? (SetError($__LO_STATUS_PROP_SETTING_ERROR, $iError, 0)) : (SetError($__LO_STATUS_SUCCESS, 0, 1))
+EndFunc   ;==>_LOCalc_DateStructModify
 
 ; #FUNCTION# ====================================================================================================================
 ; Name ..........: _LOCalc_FilterDescriptorCreate
@@ -496,6 +753,193 @@ Func _LOCalc_FilterFieldModify(ByRef $tFilterField, $iColumn = Null, $bIsNumeric
 
 	Return SetError($__LO_STATUS_SUCCESS, 0, 1)
 EndFunc   ;==>_LOCalc_FilterFieldModify
+
+; #FUNCTION# ====================================================================================================================
+; Name ..........: _LOCalc_FontDescCreate
+; Description ...: Create a Font Descriptor Map.
+; Syntax ........: _LOCalc_FontDescCreate([$sFontName = ""[, $iWeight = $LOC_CHAR_WEIGHT_DONT_KNOW[, $iPosture = $LOC_CHAR_POSTURE_DONTKNOW[, $nSize = 0[, $iColor = $LO_COLOR_OFF[, $iUnderlineStyle = $LOC_CHAR_UNDERLINE_DONT_KNOW[, $iUnderlineColor = $LO_COLOR_OFF[, $iStrikelineStyle = $LOC_CHAR_STRIKEOUT_DONT_KNOW[, $bIndividualWords = False[, $iRelief = $LOC_CHAR_RELIEF_NONE]]]]]]]]]])
+; Parameters ....: $sFontName           - [optional] Default is "". The Font name.
+;                  $iWeight             - [optional] (0-200) Default is $LOC_CHAR_WEIGHT_DONT_KNOW. The Font weight. See Constants $LOC_CHAR_WEIGHT_* as defined in LibreOfficeCalc_Constants.au3.
+;                  $iPosture            - [optional] (0-5) Default is $LOC_CHAR_POSTURE_DONTKNOW. The Font italic setting. See Constants $LOC_CHAR_POSTURE_* as defined in LibreOfficeCalc_Constants.au3.
+;                  $nSize               - [optional] Default is 0. The Font size.
+;                  $iColor              - [optional] (-1-16777215) Default is $LO_COLOR_OFF. The Font Color, as a RGB Color Integer. Can be a custom value, or one of the constants, $LO_COLOR_* as defined in LibreOffice_Constants.au3. Call with $LO_COLOR_OFF(-1) for Auto color.
+;                  $iUnderlineStyle     - [optional] (0-18) Default is $LOC_CHAR_UNDERLINE_DONT_KNOW. The Font underline Style. See Constants $LOC_CHAR_UNDERLINE_* as defined in LibreOfficeCalc_Constants.au3.
+;                  $iUnderlineColor     - [optional] (-1-16777215) Default is $LO_COLOR_OFF. The Font Underline color, as a RGB Color Integer. Can be a custom value, or one of the constants, $LO_COLOR_* as defined in LibreOffice_Constants.au3. Call with $LO_COLOR_OFF(-1) for Auto color.
+;                  $iStrikelineStyle    - [optional] (0-6) Default is $LOC_CHAR_STRIKEOUT_DONT_KNOW. The Strikeout line style. See Constants $LOC_CHAR_STRIKEOUT_* as defined in LibreOfficeCalc_Constants.au3.
+;                  $bIndividualWords    - [optional] Default is False. If True, only individual words are underlined.
+;                  $iRelief             - [optional] (0-2) Default is $LOC_CHAR_RELIEF_NONE. The Font relief style. See Constants $LOC_CHAR_RELIEF_* as defined in LibreOfficeCalc_Constants.au3.
+; Return values .: Success: Map
+;                  @Error: 0, @Extended: 0, Return: Map = Success. Returning the created Map Font Descriptor.
+;                  Failure: 0 and sets @Error and @Extended to non-zero.
+;                  --Input Errors--
+;                  @Error: 1, @Extended: 1 = $sFontName not a String.
+;                  @Error: 1, @Extended: 2 = Font called in $sFontName not found.
+;                  @Error: 1, @Extended: 3 = $iWeight not an Integer, less than 0 or greater than 200. See Constants $LOC_CHAR_WEIGHT_* as defined in LibreOfficeCalc_Constants.au3.
+;                  @Error: 1, @Extended: 4 = $iPosture not an Integer, less than 0 or greater than 5. See Constants $LOC_CHAR_POSTURE_* as defined in LibreOfficeCalc_Constants.au3.
+;                  @Error: 1, @Extended: 5 = $nSize not a number.
+;                  @Error: 1, @Extended: 6 = $iColor not an Integer, less than -1 or greater than 16777215.
+;                  @Error: 1, @Extended: 7 = $iUnderlineStyle not an Integer, less than 0 or greater than 18. See Constants $LOC_CHAR_UNDERLINE_* as defined in LibreOfficeCalc_Constants.au3.
+;                  @Error: 1, @Extended: 8 = $iUnderlineColor not an Integer, less than -1 or greater than 16777215.
+;                  @Error: 1, @Extended: 9 = $iStrikelineStyle not an Integer, less than 0 or greater than 6. See Constants $LOC_CHAR_STRIKEOUT_* as defined in LibreOfficeCalc_Constants.au3.
+;                  @Error: 1, @Extended: 10 = $bIndividualWords not a Boolean.
+;                  @Error: 1, @Extended: 11 = $iRelief not an Integer, less than 0 or greater than 2. See Constants $LOC_CHAR_RELIEF_* as defined in LibreOfficeCalc_Constants.au3.
+; Author ........: donnyh13
+; Modified ......:
+; Remarks .......:
+; Related .......: _LOCalc_FontDescEdit, _LOCalc_FontExists, _LOCalc_FontsGetNames, _LO_ConvertColorFromLong, _LO_ConvertColorToLong
+; Link ..........:
+; Example .......: Yes
+; ===============================================================================================================================
+Func _LOCalc_FontDescCreate($sFontName = "", $iWeight = $LOC_CHAR_WEIGHT_DONT_KNOW, $iPosture = $LOC_CHAR_POSTURE_DONTKNOW, $nSize = 0, $iColor = $LO_COLOR_OFF, $iUnderlineStyle = $LOC_CHAR_UNDERLINE_DONT_KNOW, $iUnderlineColor = $LO_COLOR_OFF, $iStrikelineStyle = $LOC_CHAR_STRIKEOUT_DONT_KNOW, $bIndividualWords = False, $iRelief = $LOC_CHAR_RELIEF_NONE)
+	Local $oCOM_ErrorHandler = ObjEvent("AutoIt.Error", __LOCalc_InternalComErrorHandler)
+	#forceref $oCOM_ErrorHandler
+
+	Local $mFontDesc[]
+
+	If Not IsString($sFontName) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
+	If Not _LOCalc_FontExists($sFontName) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
+	If Not __LO_IntIsBetween($iWeight, $LOC_CHAR_WEIGHT_DONT_KNOW, $LOC_CHAR_WEIGHT_BLACK) Then Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0)
+	If Not __LO_IntIsBetween($iPosture, $LOC_CHAR_POSTURE_NONE, $LOC_CHAR_POSTURE_REV_ITALIC) Then Return SetError($__LO_STATUS_INPUT_ERROR, 4, 0)
+	If Not IsNumber($nSize) Then Return SetError($__LO_STATUS_INPUT_ERROR, 5, 0)
+	If Not __LO_IntIsBetween($iColor, $LO_COLOR_OFF, $LO_COLOR_WHITE) Then Return SetError($__LO_STATUS_INPUT_ERROR, 6, 0)
+	If Not __LO_IntIsBetween($iUnderlineStyle, $LOC_CHAR_UNDERLINE_NONE, $LOC_CHAR_UNDERLINE_BOLD_WAVE) Then Return SetError($__LO_STATUS_INPUT_ERROR, 7, 0)
+	If Not __LO_IntIsBetween($iUnderlineColor, $LO_COLOR_OFF, $LO_COLOR_WHITE) Then Return SetError($__LO_STATUS_INPUT_ERROR, 8, 0)
+	If Not __LO_IntIsBetween($iStrikelineStyle, $LOC_CHAR_STRIKEOUT_NONE, $LOC_CHAR_STRIKEOUT_X) Then Return SetError($__LO_STATUS_INPUT_ERROR, 9, 0)
+	If Not IsBool($bIndividualWords) Then Return SetError($__LO_STATUS_INPUT_ERROR, 10, 0)
+	If Not __LO_IntIsBetween($iRelief, $LOC_CHAR_RELIEF_NONE, $LOC_CHAR_RELIEF_ENGRAVED) Then Return SetError($__LO_STATUS_INPUT_ERROR, 11, 0)
+
+	$mFontDesc.CharFontName = $sFontName
+	$mFontDesc.CharWeight = $iWeight
+	$mFontDesc.CharPosture = $iPosture
+	$mFontDesc.CharHeight = $nSize
+	$mFontDesc.CharColor = $iColor
+	$mFontDesc.CharUnderline = $iUnderlineStyle
+	$mFontDesc.CharUnderlineColor = $iUnderlineColor
+	$mFontDesc.CharStrikeout = $iStrikelineStyle
+	$mFontDesc.CharWordMode = $bIndividualWords
+	$mFontDesc.CharRelief = $iRelief
+
+	Return SetError($__LO_STATUS_SUCCESS, 0, $mFontDesc)
+EndFunc   ;==>_LOCalc_FontDescCreate
+
+; #FUNCTION# ====================================================================================================================
+; Name ..........: _LOCalc_FontDescEdit
+; Description ...: Set or Retrieve Font Descriptor settings.
+; Syntax ........: _LOCalc_FontDescEdit(ByRef $mFontDesc[, $sFontName = Null[, $iWeight = Null[, $iPosture = Null[, $nSize = Null[, $iColor = Null[, $iUnderlineStyle = Null[, $iUnderlineColor = Null[, $iStrikelineStyle = Null[, $bIndividualWords = Null[, $iRelief = Null]]]]]]]]]])
+; Parameters ....: $mFontDesc           - A Font descriptor Map as returned from a _LOCalc_FontDescCreate, or control property return function.
+;                  $sFontName           - [optional] Default is Null. The Font name.
+;                  $iWeight             - [optional] (0-200) Default is Null. The Font weight. See Constants $LOC_CHAR_WEIGHT_* as defined in LibreOfficeCalc_Constants.au3.
+;                  $iPosture            - [optional] (0-5) Default is Null. The Font italic setting. See Constants $LOC_CHAR_POSTURE_* as defined in LibreOfficeCalc_Constants.au3.
+;                  $nSize               - [optional] Default is Null. The Font size.
+;                  $iColor              - [optional] (-1-16777215) Default is Null. The Font Color, as a RGB Color Integer. Can be a custom value, or one of the constants, $LO_COLOR_* as defined in LibreOffice_Constants.au3. Call with $LO_COLOR_OFF(-1) for Auto color.
+;                  $iUnderlineStyle     - [optional] (0-18) Default is Null. The Font underline Style. See Constants $LOC_CHAR_UNDERLINE_* as defined in LibreOfficeCalc_Constants.au3.
+;                  $iUnderlineColor     - [optional] (-1-16777215) Default is Null. The Font Underline color, as a RGB Color Integer. Can be a custom value, or one of the constants, $LO_COLOR_* as defined in LibreOffice_Constants.au3. Call with $LO_COLOR_OFF(-1) for Auto color.
+;                  $iStrikelineStyle    - [optional] (0-6) Default is Null. The Strikeout line style. See Constants $LOC_CHAR_STRIKEOUT_* as defined in LibreOfficeCalc_Constants.au3.
+;                  $bIndividualWords    - [optional] Default is Null. If True, only individual words are underlined.
+;                  $iRelief             - [optional] (0-2) Default is Null. The Font relief style. See Constants $LOC_CHAR_RELIEF_* as defined in LibreOfficeCalc_Constants.au3.
+; Return values .: Success: 1 or Array
+;                  @Error: 0, @Extended: 0, Return: 1 = Success. Settings were successfully set.
+;                  @Error: 0, @Extended: 1, Return: Array = Success. All optional parameters were called with Null, returning current settings in a 10 Element Array with values in order of function parameters.
+;                  Failure: 0 and sets @Error and @Extended to non-zero.
+;                  --Input Errors--
+;                  @Error: 1, @Extended: 1 = $mFontDesc not a Map.
+;                  @Error: 1, @Extended: 2 = $sFontName not a String.
+;                  @Error: 1, @Extended: 3 = Font called in $sFontName not found.
+;                  @Error: 1, @Extended: 4 = $iWeight not an Integer, less than 0 or greater than 200. See Constants $LOC_CHAR_WEIGHT_* as defined in LibreOfficeCalc_Constants.au3.
+;                  @Error: 1, @Extended: 5 = $iPosture not an Integer, less than 0 or greater than 5. See Constants $LOC_CHAR_POSTURE_* as defined in LibreOfficeCalc_Constants.au3.
+;                  @Error: 1, @Extended: 6 = $nSize not a number.
+;                  @Error: 1, @Extended: 7 = $iColor not an Integer, less than -1 or greater than 16777215.
+;                  @Error: 1, @Extended: 8 = $iUnderlineStyle not an Integer, less than 0 or greater than 18. See Constants $LOC_CHAR_UNDERLINE_* as defined in LibreOfficeCalc_Constants.au3.
+;                  @Error: 1, @Extended: 9 = $iUnderlineColor not an Integer, less than -1 or greater than 16777215.
+;                  @Error: 1, @Extended: 10 = $iStrikelineStyle not an Integer, less than 0 or greater than 6. See Constants $LOC_CHAR_STRIKEOUT_* as defined in LibreOfficeCalc_Constants.au3.
+;                  @Error: 1, @Extended: 11 = $bIndividualWords not a Boolean.
+;                  @Error: 1, @Extended: 12 = $iRelief not an Integer, less than 0 or greater than 2. See Constants $LOC_CHAR_RELIEF_* as defined in LibreOfficeCalc_Constants.au3.
+; Author ........: donnyh13
+; Modified ......:
+; Remarks .......: To retrieve the current value(s): Omit all optional parameters, or pass Null for each parameter.
+;                  To skip parameters: Pass the Null keyword to any optional parameter.
+; Related .......: _LOCalc_FontDescCreate, _LOCalc_FontExists, _LOCalc_FontsGetNames, _LO_ConvertColorFromLong, _LO_ConvertColorToLong
+; Link ..........:
+; Example .......: Yes
+; ===============================================================================================================================
+Func _LOCalc_FontDescEdit(ByRef $mFontDesc, $sFontName = Null, $iWeight = Null, $iPosture = Null, $nSize = Null, $iColor = Null, $iUnderlineStyle = Null, $iUnderlineColor = Null, $iStrikelineStyle = Null, $bIndividualWords = Null, $iRelief = Null)
+	Local $oCOM_ErrorHandler = ObjEvent("AutoIt.Error", __LOCalc_InternalComErrorHandler)
+	#forceref $oCOM_ErrorHandler
+
+	Local $avFont[10]
+
+	If Not IsMap($mFontDesc) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
+
+	If __LO_VarsAreNull($sFontName, $iWeight, $iPosture, $nSize, $iColor, $iUnderlineStyle, $iUnderlineColor, $iStrikelineStyle, $bIndividualWords, $iRelief) Then
+		__LO_ArrayFill($avFont, $mFontDesc.CharFontName, $mFontDesc.CharWeight, $mFontDesc.CharPosture, $mFontDesc.CharHeight, $mFontDesc.CharColor, $mFontDesc.CharUnderline, _
+				$mFontDesc.CharUnderlineColor, $mFontDesc.CharStrikeout, $mFontDesc.CharWordMode, $mFontDesc.CharRelief)
+
+		Return SetError($__LO_STATUS_SUCCESS, 1, $avFont)
+	EndIf
+
+	If ($sFontName <> Null) Then
+		If Not IsString($sFontName) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
+		If Not _LOCalc_FontExists($sFontName) Then Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0)
+
+		$mFontDesc.CharFontName = $sFontName
+	EndIf
+
+	If ($iWeight <> Null) Then
+		If Not __LO_IntIsBetween($iWeight, $LOC_CHAR_WEIGHT_DONT_KNOW, $LOC_CHAR_WEIGHT_BLACK) Then Return SetError($__LO_STATUS_INPUT_ERROR, 4, 0)
+
+		$mFontDesc.CharWeight = $iWeight
+	EndIf
+
+	If ($iPosture <> Null) Then
+		If Not __LO_IntIsBetween($iPosture, $LOC_CHAR_POSTURE_NONE, $LOC_CHAR_POSTURE_REV_ITALIC) Then Return SetError($__LO_STATUS_INPUT_ERROR, 5, 0)
+
+		$mFontDesc.CharPosture = $iPosture
+	EndIf
+
+	If ($nSize <> Null) Then
+		If Not IsNumber($nSize) Then Return SetError($__LO_STATUS_INPUT_ERROR, 6, 0)
+
+		$mFontDesc.CharHeight = $nSize
+	EndIf
+
+	If ($iColor <> Null) Then
+		If Not __LO_IntIsBetween($iColor, $LO_COLOR_OFF, $LO_COLOR_WHITE) Then Return SetError($__LO_STATUS_INPUT_ERROR, 7, 0)
+
+		$mFontDesc.CharColor = $iColor
+	EndIf
+
+	If ($iUnderlineStyle <> Null) Then
+		If Not __LO_IntIsBetween($iUnderlineStyle, $LOC_CHAR_UNDERLINE_NONE, $LOC_CHAR_UNDERLINE_BOLD_WAVE) Then Return SetError($__LO_STATUS_INPUT_ERROR, 8, 0)
+
+		$mFontDesc.CharUnderline = $iUnderlineStyle
+	EndIf
+
+	If ($iUnderlineColor <> Null) Then
+		If Not __LO_IntIsBetween($iUnderlineColor, $LO_COLOR_OFF, $LO_COLOR_WHITE) Then Return SetError($__LO_STATUS_INPUT_ERROR, 9, 0)
+
+		$mFontDesc.CharUnderlineColor = $iUnderlineColor
+	EndIf
+
+	If ($iStrikelineStyle <> Null) Then
+		If Not __LO_IntIsBetween($iStrikelineStyle, $LOC_CHAR_STRIKEOUT_NONE, $LOC_CHAR_STRIKEOUT_X) Then Return SetError($__LO_STATUS_INPUT_ERROR, 10, 0)
+
+		$mFontDesc.CharStrikeout = $iStrikelineStyle
+	EndIf
+
+	If ($bIndividualWords <> Null) Then
+		If Not IsBool($bIndividualWords) Then Return SetError($__LO_STATUS_INPUT_ERROR, 11, 0)
+
+		$mFontDesc.CharWordMode = $bIndividualWords
+	EndIf
+
+	If ($iRelief <> Null) Then
+		If Not __LO_IntIsBetween($iRelief, $LOC_CHAR_RELIEF_NONE, $LOC_CHAR_RELIEF_ENGRAVED) Then Return SetError($__LO_STATUS_INPUT_ERROR, 12, 0)
+
+		$mFontDesc.CharRelief = $iRelief
+	EndIf
+
+	Return SetError($__LO_STATUS_SUCCESS, 0, 1)
+EndFunc   ;==>_LOCalc_FontDescEdit
 
 ; #FUNCTION# ====================================================================================================================
 ; Name ..........: _LOCalc_FontExists

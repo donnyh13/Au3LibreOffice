@@ -15,7 +15,7 @@ Func Example()
 	$oSheet = _LOCalc_SheetGetObjByName($oDoc, "Sheet1")
 	If @error Then _ERROR($oDoc, "Failed to retrieve the Sheet Object. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	MsgBox($MB_OK + $MB_TOPMOST, Default, "The Sheet's name is: " & _LOCalc_SheetName($oDoc, $oSheet))
+	MsgBox($MB_OK + $MB_TOPMOST, Default, "The Sheet's name is: " & _LOCalc_SheetName($oSheet))
 
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "Press ok to close the document.")
 
