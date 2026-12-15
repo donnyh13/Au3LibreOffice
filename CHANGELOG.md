@@ -247,6 +247,7 @@ Go to [legend](#legend---types-of-changes) for further information about the typ
 #### Added
 
 - _LOWriter_ShapeTextColumns
+- _LOWriter_ShapeTextSettings
 
 #### Changed
 

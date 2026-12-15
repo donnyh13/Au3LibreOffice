@@ -47,6 +47,7 @@
 ; _LOWriter_ShapesGetNames
 ; _LOWriter_ShapeTextBox
 ; _LOWriter_ShapeTextColumns
+; _LOWriter_ShapeTextSettings
 ; _LOWriter_ShapeTypePosition
 ; _LOWriter_ShapeTypeSize
 ; _LOWriter_ShapeWrap
@@ -2904,6 +2905,105 @@ Func _LOWriter_ShapeTextColumns(ByRef $oShape, $iColumns = Null, $iSpacing = Nul
 
 	Return ($iError > 0) ? (SetError($__LO_STATUS_PROP_SETTING_ERROR, $iError, 0)) : (SetError($__LO_STATUS_SUCCESS, 0, 1))
 EndFunc   ;==>_LOWriter_ShapeTextColumns
+
+; #FUNCTION# ====================================================================================================================
+; Name ..........: _LOWriter_ShapeTextSettings
+; Description ...: Set or Retrieve Shape Text settings.
+; Syntax ........: _LOWriter_ShapeTextSettings(ByRef $oShape[, $bWordWrap = Null[, $bResizeShape = Null[, $iLeft = Null[, $iRight = Null[, $iTop = Null[, $iBottom = Null]]]]]])
+; Parameters ....: $oShape              - A Shape object returned by a previous _LOWriter_ShapeInsert, or _LOWriter_ShapeGetObjByName function.
+;                  $bWordWrap           - [optional] Default is Null. If True, Wraps the text to fit inside the shape.
+;                  $bResizeShape        - [optional] Default is Null. If True, Resizes a custom shape to fit the text that you enter.
+;                  $iLeft               - [optional] Default is Null. The amount of space between the left edge of the Shape and the text in the Shape. Set in Hundredths of a Millimeter (HMM).
+;                  $iRight              - [optional] Default is Null. The amount of space between the Right edge of the Shape and the text in the Shape. Set in Hundredths of a Millimeter (HMM).
+;                  $iTop                - [optional] Default is Null. The amount of space between the Top edge of the Shape and the text in the Shape. Set in Hundredths of a Millimeter (HMM).
+;                  $iBottom             - [optional] Default is Null. The amount of space between the Bottom edge of the Shape and the text in the Shape. Set in Hundredths of a Millimeter (HMM).
+; Return values .: Success: 1 or Array
+;                  @Error: 0, @Extended: 0, Return: 1 = Success. Settings were successfully set.
+;                  @Error: 0, @Extended: 1, Return: Array = Success. All optional parameters were called with Null, returning current settings in a 6 Element Array with values in order of function parameters.
+;                  Failure: 0 and sets @Error and @Extended to non-zero.
+;                  --Input Errors--
+;                  @Error: 1, @Extended: 1 = $oShape not an Object.
+;                  @Error: 1, @Extended: 2 = $bWordWrap not a Boolean.
+;                  @Error: 1, @Extended: 3 = $bResizeShape not a Boolean.
+;                  @Error: 1, @Extended: 4 = $iLeft not an Integer.
+;                  @Error: 1, @Extended: 5 = $iRight not an Integer.
+;                  @Error: 1, @Extended: 6 = $iTop not an Integer.
+;                  @Error: 1, @Extended: 7 = $iBottom not an Integer.
+;                  --Property Setting Errors--
+;                  @Error: 4, @Extended: ? = Some settings were not successfully set. Use BitAND to test @Extended for the following values:
+;                  |                               1 = Error setting $bWordWrap
+;                  |                               2 = Error setting $bResizeShape
+;                  |                               4 = Error setting $iLeft
+;                  |                               8 = Error setting $iRight
+;                  |                               16 = Error setting $iTop
+;                  |                               32 = Error setting $iBottom
+; Author ........: donnyh13
+; Modified ......:
+; Remarks .......: To retrieve the current value(s): Omit all optional parameters, or pass Null for each parameter.
+;                  To skip parameters: Pass the Null keyword to any optional parameter.
+; Related .......: _LO_UnitConvert
+; Link ..........:
+; Example .......: Yes
+; ===============================================================================================================================
+Func _LOWriter_ShapeTextSettings(ByRef $oShape, $bWordWrap = Null, $bResizeShape = Null, $iLeft = Null, $iRight = Null, $iTop = Null, $iBottom = Null)
+	Local $oCOM_ErrorHandler = ObjEvent("AutoIt.Error", __LOWriter_InternalComErrorHandler)
+	#forceref $oCOM_ErrorHandler
+
+	Local $iError = 0
+	Local $avWrap[6]
+
+	If Not IsObj($oShape) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
+
+	If __LO_VarsAreNull($bWordWrap, $bResizeShape, $iLeft, $iRight, $iTop, $iBottom) Then
+		__LO_ArrayFill($avWrap, $oShape.TextWordWrap(), $oShape.TextAutoGrowHeight(), $oShape.TextLeftDistance(), $oShape.TextRightDistance(), $oShape.TextUpperDistance(), $oShape.TextLowerDistance())
+
+		Return SetError($__LO_STATUS_SUCCESS, 1, $avWrap)
+	EndIf
+
+	If ($bWordWrap <> Null) Then
+		If Not IsBool($bWordWrap) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
+
+		$oShape.TextWordWrap = $bWordWrap
+		$iError = ($oShape.TextWordWrap() = $bWordWrap) ? ($iError) : (BitOR($iError, 1))
+	EndIf
+
+	If ($bResizeShape <> Null) Then
+		If Not IsBool($bResizeShape) Then Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0)
+
+		$oShape.TextAutoGrowHeight = $bResizeShape
+		$iError = ($oShape.TextAutoGrowHeight() = $bResizeShape) ? ($iError) : (BitOR($iError, 2))
+	EndIf
+
+	If ($iLeft <> Null) Then
+		If Not IsInt($iLeft) Then Return SetError($__LO_STATUS_INPUT_ERROR, 4, 0)
+
+		$oShape.TextLeftDistance = $iLeft
+		$iError = (__LO_IntIsBetween($oShape.TextLeftDistance(), $iLeft - 1, $iLeft + 1)) ? ($iError) : (BitOR($iError, 4))
+	EndIf
+
+	If ($iRight <> Null) Then
+		If Not IsInt($iRight) Then Return SetError($__LO_STATUS_INPUT_ERROR, 5, 0)
+
+		$oShape.TextRightDistance = $iRight
+		$iError = (__LO_IntIsBetween($oShape.TextRightDistance(), $iRight - 1, $iRight + 1)) ? ($iError) : (BitOR($iError, 8))
+	EndIf
+
+	If ($iTop <> Null) Then
+		If Not IsInt($iTop) Then Return SetError($__LO_STATUS_INPUT_ERROR, 6, 0)
+
+		$oShape.TextUpperDistance = $iTop
+		$iError = (__LO_IntIsBetween($oShape.TextUpperDistance(), $iTop - 1, $iTop + 1)) ? ($iError) : (BitOR($iError, 16))
+	EndIf
+
+	If ($iBottom <> Null) Then
+		If Not IsInt($iBottom) Then Return SetError($__LO_STATUS_INPUT_ERROR, 7, 0)
+
+		$oShape.TextLowerDistance = $iBottom
+		$iError = (__LO_IntIsBetween($oShape.TextLowerDistance(), $iBottom - 1, $iBottom + 1)) ? ($iError) : (BitOR($iError, 32))
+	EndIf
+
+	Return ($iError > 0) ? (SetError($__LO_STATUS_PROP_SETTING_ERROR, $iError, 0)) : (SetError($__LO_STATUS_SUCCESS, 0, 1))
+EndFunc   ;==>_LOWriter_ShapeTextSettings
 
 ; #FUNCTION# ====================================================================================================================
 ; Name ..........: _LOWriter_ShapeTypePosition
