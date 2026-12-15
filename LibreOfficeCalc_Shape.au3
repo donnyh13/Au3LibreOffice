@@ -2988,10 +2988,10 @@ EndFunc   ;==>_LOCalc_ShapeTextColumns
 ; Parameters ....: $oShape              - A Shape object returned by a previous _LOCalc_ShapeInsert, or _LOCalc_ShapeGetObjByName function.
 ;                  $bWordWrap           - [optional] Default is Null. If True, Wraps the text to fit inside the shape.
 ;                  $bResizeShape        - [optional] Default is Null. If True, Resizes a custom shape to fit the text that you enter.
-;                  $iLeft               - [optional] Default is Null. The amount of space between the left edge of the Shape and the text. Set in Hundredths of a Millimeter (HMM).
-;                  $iRight              - [optional] Default is Null. The amount of space between the Right edge of the Shape and the text. Set in Hundredths of a Millimeter (HMM).
-;                  $iTop                - [optional] Default is Null. The amount of space between the Top edge of the Shape and the text. Set in Hundredths of a Millimeter (HMM).
-;                  $iBottom             - [optional] Default is Null. The amount of space between the Bottom edge of the Shape and the text. Set in Hundredths of a Millimeter (HMM).
+;                  $iLeft               - [optional] Default is Null. The amount of space between the left edge of the Shape and the text in the Shape. Set in Hundredths of a Millimeter (HMM).
+;                  $iRight              - [optional] Default is Null. The amount of space between the Right edge of the Shape and the text in the Shape. Set in Hundredths of a Millimeter (HMM).
+;                  $iTop                - [optional] Default is Null. The amount of space between the Top edge of the Shape and the text in the Shape. Set in Hundredths of a Millimeter (HMM).
+;                  $iBottom             - [optional] Default is Null. The amount of space between the Bottom edge of the Shape and the text in the Shape. Set in Hundredths of a Millimeter (HMM).
 ; Return values .: Success: 1 or Array
 ;                  @Error: 0, @Extended: 0, Return: 1 = Success. Settings were successfully set.
 ;                  @Error: 0, @Extended: 1, Return: Array = Success. All optional parameters were called with Null, returning current settings in a 6 Element Array with values in order of function parameters.
