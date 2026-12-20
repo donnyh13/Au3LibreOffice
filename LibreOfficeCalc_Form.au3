@@ -2740,6 +2740,7 @@ EndFunc   ;==>_LOCalc_FormConDelete
 ; Return values .: Success: 1 or Array.
 ;                  @Error: 0, @Extended: 0, Return: 1 = Success. Settings were successfully set.
 ;                  @Error: 0, @Extended: ?, Return: Array = Success. All optional parameters were called with Null, returning current events as a three columned Array. @Extended set to number of events.
+;                  Failure: 0 and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
 ;                  @Error: 1, @Extended: 1 = $oControl not an Object.
 ;                  @Error: 1, @Extended: 2 = Can't set or retrieve events for a hidden control.
@@ -16449,6 +16450,7 @@ EndFunc   ;==>_LOCalc_FormDocSettings
 ; Return values .: Success: 1 or Array.
 ;                  @Error: 0, @Extended: 0, Return: 1 = Success. Settings were successfully set.
 ;                  @Error: 0, @Extended: ?, Return: Array = Success. All optional parameters were called with Null, returning current events as a three columned Array. @Extended set to number of events.
+;                  Failure: 0 and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
 ;                  @Error: 1, @Extended: 1 = $oForm not an Object.
 ;                  @Error: 1, @Extended: 2 = $asEvents not an array.
