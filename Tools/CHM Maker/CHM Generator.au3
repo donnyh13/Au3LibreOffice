@@ -1011,7 +1011,7 @@ Func _AU3Lib_GetConstants($sLibraryFile)
 
 				$asConstants[$iCount][$__g_Const_Constant] = $asRegExp[0]
 
-				$asRegExp = StringRegExp($asTempConsts[$j], '\$\w+(?|\s*=\s*([-\d]+)|\s*=\s*(".*?")|[\W_]+;\s*([-\d]+)\s*)', $STR_REGEXPARRAYMATCH) ; Grab the Value if present.
+				$asRegExp = StringRegExp($asTempConsts[$j], '\$\w+(?|\s*=\s*([-\d]+)|\s*=\s*(".*?")|\s*=\s*(True|False)|[\W_]+;\s*([-\d]+)\s*)', $STR_REGEXPARRAYMATCH) ; Grab the Value if present.
 				If IsArray($asRegExp) Then
 					$asConstants[$iCount][$__g_Const_Value] = $asRegExp[0]
 				Else
