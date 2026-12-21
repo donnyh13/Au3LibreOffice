@@ -1150,6 +1150,9 @@ Func __LOImpress_DocCurrView(ByRef $oDoc, $iView = Null)
 
 	If Not IsObj($oDoc) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
 
+	; This causes a COM Error when there is no current page (Slide Sorter mode). I could use getCurrentPage(), which would prevent this, but it also
+	; would always return a valid (sometimes stale) page Object, even when no current page is set. And then IsMasterPageMode and DrawViewMode throw COM Errors when
+	; there is no current page set. So it's better to leave this as is.
 	$oCurrSlide = $oDoc.getCurrentController.CurrentPage()
 
 	If IsObj($oCurrSlide) Then
