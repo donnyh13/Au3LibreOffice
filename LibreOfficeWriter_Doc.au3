@@ -100,7 +100,7 @@
 ;                  @Error: 3, @Extended: 1 = Failed to close Document.
 ; Author ........: donnyh13
 ; Modified ......:
-; Remarks .......:
+; Remarks .......: On successful close, the ByRef $oDoc variable is set to Null.
 ; Related .......: _LOWriter_DocOpen, _LOWriter_DocConnect, _LOWriter_DocCreate, _LOWriter_DocSaveAs, _LOWriter_DocSave, _LOWriter_DocHasPath, _LOWriter_DocIsReadOnly
 ; Link ..........:
 ; Example .......: Yes
@@ -2218,7 +2218,7 @@ EndFunc   ;==>_LOWriter_DocOpen
 ;                  $iHeight             - [optional] Default is Null. The height of the window, in pixels(?).
 ; Return values .: Success: 1 or Array.
 ;                  @Error: 0, @Extended: 0, Return: 1 = Success. Settings were successfully set.
-;                  @Error: 0, @Extended: 1, Return: Array = Success. All optional parameters were called with Null, returning current settings in a 4 Element Array with values in order of function parameters.
+;                  @Error: 0, @Extended: 2, Return: Array = Success. All optional parameters were called with Null, returning current settings in a 4 Element Array with values in order of function parameters.
 ;                  Failure: 0 and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
 ;                  @Error: 1, @Extended: 1 = $oDoc not an Object.
@@ -2838,8 +2838,8 @@ EndFunc   ;==>_LOWriter_DocPrintSizeSettings
 ; Description ...: Perform one Redo action for a document.
 ; Syntax ........: _LOWriter_DocRedo(ByRef $oDoc)
 ; Parameters ....: $oDoc                - A Document object returned by a previous _LOWriter_DocOpen, _LOWriter_DocConnect, or _LOWriter_DocCreate function.
-; Return values .: Success: 1
-;                  @Error: 0, @Extended: 0, Return: 1 = Successfully performed a redo action.
+; Return values .: Success: 0.
+;                  @Error: 0, @Extended: 1, Return: 0 = Successfully performed a redo action.
 ;                  Failure: 0 and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
 ;                  @Error: 1, @Extended: 1 = $oDoc not an Object.
@@ -2970,7 +2970,7 @@ EndFunc   ;==>_LOWriter_DocRedoGetAllActionTitles
 ; Syntax ........: _LOWriter_DocRedoIsPossible(ByRef $oDoc)
 ; Parameters ....: $oDoc                - A Document object returned by a previous _LOWriter_DocOpen, _LOWriter_DocConnect, or _LOWriter_DocCreate function.
 ; Return values .: Success: Boolean
-;                  @Error: 0, @Extended: 0, Return: Boolean = Returning True if the document has a redo action to perform, else False.
+;                  @Error: 0, @Extended: 1, Return: Boolean = Returning True if the document has a redo action to perform, else False.
 ;                  Failure: 0 and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
 ;                  @Error: 1, @Extended: 1 = $oDoc not an Object.
@@ -3067,7 +3067,9 @@ EndFunc   ;==>_LOWriter_DocReplaceAll
 ;                  $atFindFormat        - [optional] Default is Null. An Array of Formatting properties to search for, either by value or simply by existence, depending on the current setting of "Value Search".
 ;                  $atReplaceFormat     - [optional] Default is Null. An Array of Formatting property values to replace any results with.
 ; Return values .: Success: Integer
-;                  @Error: 0, @Extended: 0, Return: Integer = Success. Search and Replace was successful, returning number of replacements.
+;                  @Error: 0, @Extended: 0, Return: Integer = Success. Search and Replace using formatting, returning number of replacements.
+;                  @Error: 0, @Extended: 1, Return: Integer = Success. Search and Replace of paragraph styles, returning number of replacements.
+;                  @Error: 0, @Extended: 2, Return: Integer = Success. Search and Replace using dispatch, returning number of replacements.
 ;                  Failure: 0 and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
 ;                  @Error: 1, @Extended: 1 = $oDoc not an Object.
@@ -3098,6 +3100,7 @@ EndFunc   ;==>_LOWriter_DocReplaceAll
 ;                  Replacing Paragraph Styles doesn't work with a dispatch command, so I use the "FindAllInRange" function, and then manually apply the new Paragraph Style.
 ;                  In order for $atReplaceFormat to be applied to replacements, $bSearchPropValues must be True in the Search descriptor. I'm not sure why.
 ;                  Calling $bBackwards with True can cause issues with Find and Replace using formats, perhaps other things as well.
+;                  On success, the dispatch path restores the ViewCursor selection that was active before the replacement.
 ; Related .......: _LOWriter_SearchDescriptorCreate, _LOWriter_DocFindAll, _LOWriter_DocFindNext, _LOWriter_DocFindAllInRange, _LOWriter_DocReplaceAll, _LOWriter_FindFormatModifyFont
 ; Link ..........:
 ; Example .......: Yes
@@ -3715,7 +3718,7 @@ EndFunc   ;==>_LOWriter_DocUndoGetAllActionTitles
 ; Syntax ........: _LOWriter_DocUndoIsPossible(ByRef $oDoc)
 ; Parameters ....: $oDoc                - A Document object returned by a previous _LOWriter_DocOpen, _LOWriter_DocConnect, or _LOWriter_DocCreate function.
 ; Return values .: Success: Boolean
-;                  @Error: 0, @Extended: 0, Return: Boolean = Returning True if the document has an undo action to perform, else False.
+;                  @Error: 0, @Extended: 1, Return: Boolean = Returning True if the document has an undo action to perform, else False.
 ;                  Failure: 0 and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
 ;                  @Error: 1, @Extended: 1 = $oDoc not an Object.

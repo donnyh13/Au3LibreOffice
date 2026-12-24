@@ -441,7 +441,7 @@ EndFunc   ;==>_LO_ConvertColorToLong
 ; Name ..........: _LO_DocConnect
 ; Description ...: Connect to an already opened instance of LibreOffice.
 ; Syntax ........: _LO_DocConnect([$iMode = $LO_DOC_CONNECT_MODE_CURRENT[, $sSearch = ""[, $bCaseless = False]]])
-; Parameters ....: $iMode               - [optional] (0-4) Default is $LO_DOC_CONNECT_MODE_CURRENT. The Connect mode. See Constants, $LO_DOC_CONNECT_MODE_* as defined in LibreOffice_Constants.au3.
+; Parameters ....: $iMode               - [optional] (0-5) Default is $LO_DOC_CONNECT_MODE_CURRENT. The Connect mode. See Constants, $LO_DOC_CONNECT_MODE_* as defined in LibreOffice_Constants.au3.
 ;                  $sSearch             - [optional] Default is "". The Name, Title or Path of the Document to search for. See remarks.
 ;                  $bCaseless           - [optional] Default is False. If True, searches are caseless when using $LO_DOC_CONNECT_MODE_SEARCH_* flags.
 ; Return values .: Success: Object or Array.
@@ -450,7 +450,7 @@ EndFunc   ;==>_LO_ConvertColorToLong
 ;                  @Error: 0, @Extended: ?, Return: Array = Success, An Array of all open LibreOffice Documents. @Extended is set to number of results. See remarks.
 ;                  Failure: 0 and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
-;                  @Error: 1, @Extended: 1 = $iMode not an Integer, less than 0 or greater than 4. See Constants, $LO_DOC_CONNECT_MODE_* as defined in LibreOffice_Constants.au3.
+;                  @Error: 1, @Extended: 1 = $iMode not an Integer, less than 0 or greater than 5. See Constants, $LO_DOC_CONNECT_MODE_* as defined in LibreOffice_Constants.au3.
 ;                  @Error: 1, @Extended: 2 = $sSearch not a String.
 ;                  @Error: 1, @Extended: 3 = $bCaseless not a Boolean.
 ;                  --Initialization Errors--
@@ -601,7 +601,7 @@ EndFunc   ;==>_LO_DocConnect
 ;                  @Error: 3, @Extended: 4 = Failed to retrieve Document Creation Arguments Array.
 ; Author ........: donnyh13
 ; Modified ......:
-; Remarks .......:
+; Remarks .......: Returns $LO_DOC_TYPE_UNKNOWN when the document does not match a supported document service.
 ; Related .......: _LO_DocConnect
 ; Link ..........:
 ; Example .......: Yes
@@ -768,7 +768,7 @@ EndFunc   ;==>_LO_DocGetType
 ; #FUNCTION# ====================================================================================================================
 ; Name ..........: _LO_Events
 ; Description ...: Set or Retrieve Events for the LibreOffice application.
-; Syntax ........: _LO_Events([, $asEvents = Null])
+; Syntax ........: _LO_Events([$asEvents = Null])
 ; Parameters ....: $asEvents            - [optional] Default is Null. A two columned array of event settings. See remarks.
 ; Return values .: Success: 1 or Array.
 ;                  @Error: 0, @Extended: 0, Return: 1 = Success. Settings were successfully set.
@@ -797,7 +797,7 @@ EndFunc   ;==>_LO_DocGetType
 ;                  - $aArray[0][0] is the event type name as a string.
 ;                  - $aArray[0][1] is the macro execution string returned by a previous _LOBasic_MacroExecuteLinkCreate function. Pass an empty string to disable an event.
 ;                  To retrieve the current value(s): Omit all optional parameters, or pass Null for each parameter.
-; Related .......: _LO_Events
+; Related .......: _LOBasic_MacroExecuteLinkCreate
 ; Link ..........:
 ; Example .......: Yes
 ; ===============================================================================================================================
@@ -1167,8 +1167,8 @@ EndFunc   ;==>_LO_InitializePortable
 ;                  @Error: 1, @Extended: 2 = $iReturnMode not a Integer, less than 0 or greater than 2. See constants, $LO_PATHCONV_* as defined in LibreOffice_Constants.au3..
 ; Author ........: donnyh13
 ; Modified ......:
-; Remarks .......: LibreOffice URL notation is based on the Internet Standard RFC 1738, which means only [0-9],[a-zA-Z] are allowed in paths, most other characters need to be converted into ISO 8859-1 (ISO Latin) such as is found in internet URL's (spaces become %20).
-;                  See: StarOfficeTM 6.0 Office SuiteA SunTM ONE Software Offering, Basic Programmer's Guide; Page 74
+; Remarks .......: This function converts only the characters in its substitution table; it is not a general URL-encoding or decoding function.
+;                  When converting a computer path to a LibreOffice URL, it replaces spaces with %20, percent signs with %25, backslashes with forward slashes, and ;, #, ^, {, }, and ` with their percent-encoded forms.
 ;                  The user generally should not even need this function, as I have endeavored to convert any URLs to the appropriate computer path format and any input computer paths to a LibreOffice URL.
 ; Related .......: _LO_ConvertColorFromLong, _LO_ConvertColorToLong, _LO_UnitConvert
 ; Link ..........:
@@ -1310,6 +1310,7 @@ EndFunc   ;==>_LO_PrintersGetNames
 ; Remarks .......: When $bReturnDefault is False, The function returns all installed printers for the user running the script in an array.
 ;                  If $sPrinterName is set, the name must be exact, or no results will be found, unless you use an asterisk (*) for partial name searches, either prefixed (*Canon), suffixed (Canon*), or both (*Canon*).
 ;                  When $bReturnDefault is True, The function returns only the default printer's name or sets an error if no default printer is found.
+;                  This alternative implementation queries Windows WMI (Win32_Printer) and is not portable to non-Windows systems.
 ; Related .......: _LO_PrintersGetNames
 ; Link ..........: (Printmgr.au3) https://www.autoitscript.com/forum/topic/155485-printers-management-udf/
 ; Example .......: Yes

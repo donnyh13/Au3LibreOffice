@@ -1341,7 +1341,7 @@ EndFunc   ;==>_LOBase_ReportDocClose
 ; Remarks .......: Only Base Report documents are returned using either of the flags.
 ;                  The Connect All option returns a two columned array. ($aArray[0][2]), each result is stored in a separate row.
 ;                  -Row 1 Column 0 contains the Object for that document. e.g. $aArray[0][0] = $oDoc
-;                  -Row 1 Column 1 contains the Document's type Constant as an Integer. See Constants, $LO_DOC_TYPE_* as defined in LibreOffice_Constants.au3. e.g.: $aArray[0][1] = $LO_DOC_TYPE_BASE_FORM_VIEW.
+;                  -Row 1 Column 1 contains the Document's type Constant as an Integer. See Constants, $LO_DOC_TYPE_* as defined in LibreOffice_Constants.au3. e.g.: $aArray[0][1] = $LO_DOC_TYPE_BASE_REPORT_VIEW.
 ;                  -Row 2 contains the Object for the next document. e.g. $aArray[1][0] = $oDoc2. And so on.
 ; Related .......: _LOBase_ReportDocOpen, _LOBase_ReportDocClose
 ; Link ..........:
@@ -1393,7 +1393,7 @@ Func _LOBase_ReportDocConnect($iMode = $LO_DOC_CONNECT_MODE_CURRENT)
 
 			$iDocType = _LO_DocGetType($oDoc)
 			If @error Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0) ; Failed to identify Doc type.
-			If Not __LO_IntIsBetween($iDocType, $LO_DOC_TYPE_BASE_REPORT_DESIGN, $LO_DOC_TYPE_BASE_REPORT_VIEW) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 4, 0) ; Not a Base Form Doc.
+			If Not __LO_IntIsBetween($iDocType, $LO_DOC_TYPE_BASE_REPORT_DESIGN, $LO_DOC_TYPE_BASE_REPORT_VIEW) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 4, 0) ; Not a Base Report Doc.
 
 			Return SetError($__LO_STATUS_SUCCESS, $iDocType, $oDoc)
 	EndSwitch

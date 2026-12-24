@@ -1953,7 +1953,7 @@ EndFunc   ;==>_LOWriter_TableDataSet
 ;                  @Error: 3, @Extended: 2 = Failed to delete Table.
 ; Author ........: donnyh13
 ; Modified ......:
-; Remarks .......:
+; Remarks .......: On success, the ByRef $oTable variable is set to Null.
 ; Related .......: _LOWriter_TableCreate, _LOWriter_TableGetObjByCursor, _LOWriter_TableGetObjByName
 ; Link ..........:
 ; Example .......: Yes
@@ -1985,7 +1985,8 @@ EndFunc   ;==>_LOWriter_TableDelete
 ; Parameters ....: $oDoc                - A Document object returned by a previous _LOWriter_DocOpen, _LOWriter_DocConnect, or_LOWriter_DocCreate function.
 ;                  $sTableName          - The Table name to search for.
 ; Return values .: Success: Boolean
-;                  @Error: 0, @Extended: 0, Return: Boolean = Success. Returning True if a table was found matching $sTableName, else False.
+;                  @Error: 0, @Extended: 0, Return: Boolean = Success. No table matching $sTableName was found.
+;                  @Error: 0, @Extended: 1, Return: Boolean = Success. A table matching $sTableName was found.
 ;                  Failure: 0 and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
 ;                  @Error: 1, @Extended: 1 = $oDoc not an Object.

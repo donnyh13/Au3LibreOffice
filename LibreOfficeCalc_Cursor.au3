@@ -1052,7 +1052,7 @@ EndFunc   ;==>_LOCalc_TextCursorStrikeOut
 ;                  @Error: 1, @Extended: 2 = $iUnderLineStyle not an Integer, less than 0 or greater than 18. See constants, $LOC_CHAR_UNDERLINE_* as defined in LibreOfficeCalc_Constants.au3. See Remarks.
 ;                  @Error: 1, @Extended: 3 = $iULColor not an Integer, less than -1 or greater than 16777215.
 ;                  @Error: 1, @Extended: 4 = $bWordOnly not a Boolean.
-;                  @Error: 1, @Extended: 5 = $oTextCursor does not support Character properties.
+;                  @Error: 1, @Extended: 6 = $oTextCursor does not support Character properties.
 ;                  --Initialization Errors--
 ;                  @Error: 2, @Extended: 1 = Failed to create Text Cursor for Paragraph Object.
 ;                  --Property Setting Errors--

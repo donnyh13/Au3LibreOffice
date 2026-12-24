@@ -889,7 +889,7 @@ EndFunc   ;==>_LOWriter_ParStyleCurrent
 ;                  @Error: 3, @Extended: 5 = $oParStyle still exists after deletion attempt.
 ; Author ........: donnyh13
 ; Modified ......:
-; Remarks .......:
+; Remarks .......: On success, the ByRef $oParStyle variable is set to Null.
 ; Related .......: _LOWriter_ParStyleCreate, _LOWriter_ParStyleGetObjByName, _LOWriter_ParStylesGetNames
 ; Link ..........:
 ; Example .......: Yes
@@ -2176,7 +2176,7 @@ EndFunc   ;==>_LOWriter_ParStyleTxtFlowOpt
 ;                  @Error: 1, @Extended: 2 = $iUnderLineStyle not an Integer, less than 0 or greater than 18. See constants, $LOW_CHAR_UNDERLINE_* as defined in LibreOfficeWriter_Constants.au3.
 ;                  @Error: 1, @Extended: 3 = $iULColor not an Integer, less than -1 or greater than 16777215.
 ;                  @Error: 1, @Extended: 4 = $bWordOnly not a Boolean.
-;                  @Error: 1, @Extended: 5 = $oParStyle not a Paragraph Object.
+;                  @Error: 1, @Extended: 6 = $oParStyle not a Paragraph Object.
 ;                  --Property Setting Errors--
 ;                  @Error: 4, @Extended: ? = Some settings were not successfully set. Use BitAND to test @Extended for the following values:
 ;                  |                               1 = Error setting $iUnderLineStyle

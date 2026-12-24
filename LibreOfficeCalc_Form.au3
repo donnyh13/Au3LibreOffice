@@ -6328,7 +6328,8 @@ EndFunc   ;==>_LOCalc_FormConListBoxGetCount
 ;                  $bReturnValue        - [optional] Default is False. If True, when retrieving the the current selection(s), the current selected VALUE, instead of the position is returned.
 ; Return values .: Success: 1 or Array.
 ;                  @Error: 0, @Extended: 0, Return: 1 = Success. Settings were successfully set.
-;                  @Error: 0, @Extended: 1, Return: Array = Success. All optional parameters were called with Null, returning current selection(s) of the List Box. See remarks.
+;                  @Error: 0, @Extended: 1, Return: Array = Success. All optional parameters were called with Null and $bReturnValue was True, returning the selected List Box values.
+;                  @Error: 0, @Extended: 2, Return: Array = Success. All optional parameters were called with Null and $bReturnValue was False, returning the selected List Box positions.
 ;                  Failure: 0 or Integer and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
 ;                  @Error: 1, @Extended: 1 = $oListBox not an Object.
