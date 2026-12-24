@@ -28,6 +28,10 @@ Go to [legend](#legend---types-of-changes) for further information about the typ
 
 - Modified CHM maker to produce clearer error description formatting.
 
+#### Documented
+
+- Corrected poor comments or inaccurate comments using copilot.
+
 #### Styled
 
 - Fixed a few headers with bad error description formatting.
