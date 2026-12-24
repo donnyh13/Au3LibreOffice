@@ -12,7 +12,7 @@
 ; AutoIt Version : v3.3.16.1
 ; Description ...: Internal functions for interacting with LibreOffice.
 ; Author(s) .....: donnyh13, mLipok
-; Dll ...........:
+; Dll ...........: kernel32.dll, ole32.dll
 ;
 ; ===============================================================================================================================
 
@@ -21,6 +21,7 @@
 ; __LO_ArrayFill
 ; __LO_CreateStruct
 ; __LO_DeleteTempReg
+; __LO_EventReplaceScript
 ; __LO_InternalComErrorHandler
 ; __LO_IntIsBetween
 ; __LO_IsObjInvalid
@@ -29,6 +30,7 @@
 ; __LO_SetPortableServiceManager
 ; __LO_SetPropertyValue
 ; __LO_StylesGetNames
+; __LO_PortableBootstrap
 ; __LO_TestObjCOM
 ; __LO_VarsAreNull
 ; __LO_VersionCheck
@@ -208,6 +210,123 @@ Func __LO_DeleteTempReg($asRegKeys = Null)
 
 	Return ($iError > 0) ? (SetError($__LO_STATUS_PROCESSING_ERROR, $iError, 0)) : (SetError($__LO_STATUS_SUCCESS, 0, 2))
 EndFunc   ;==>__LO_DeleteTempReg
+
+; #INTERNAL_USE_ONLY# ===========================================================================================================
+; Name ..........: __LO_EventReplaceScript
+; Description ...: Internal function for modifying Event settings.
+; Syntax ........: __LO_EventReplaceScript(ByRef $oEvents, $sName, $atEvent[, $oDoc = null])
+; Parameters ....: $oEvents             - A Document or Application events Object.
+;                  $sName               - The Event type name.
+;                  $atEvent             - An array of event properties.
+;                  $oDoc                - [optional] Default is null. If the event is stored in a Document, the Document Object can be passed here.
+; Return values .: Success: 1
+;                  @Error: 0, @Extended: 0, Return: 1 = Success. Successfully set the requested settings.
+;                  Failure: 0 and sets @Error and @Extended to non-zero.
+;                  --Input Errors--
+;                  @Error: 1, @Extended: 1 = $oEvents not an Object.
+;                  @Error: 1, @Extended: 2 = $sName not a String.
+;                  @Error: 1, @Extended: 3 = $atEvent not an array.
+;                  --Initialization Errors--
+;                  @Error: 2, @Extended: 1 = Error creating "com.sun.star.ServiceManager" Object.
+;                  @Error: 2, @Extended: 2 = Error creating "com.sun.star.frame.Desktop" Object.
+;                  @Error: 2, @Extended: 3 = Error Creating document.
+;                  --Processing Errors--
+;                  @Error: 3, @Extended: 1 = Error retrieving Standard Macro Library.
+;                  @Error: 3, @Extended: 2 = Error creating Macro in Document.
+;                  @Error: 3, @Extended: 3 = Error retrieving Script Object.
+;                  @Error: 3, @Extended: 4 = Error deleting ReplaceByName Macro from Document.
+; Author ........: donnyh13
+; Modified ......:
+; Remarks .......: This works, but only with the work-around method of inserting a macro into the Document.
+; Related .......:
+; Link ..........:
+; Example .......: No
+; ===============================================================================================================================
+Func __LO_EventReplaceScript(ByRef $oEvents, $sName, $atEvent, $oDoc = Null)
+	Local $oCOM_ErrorHandler = ObjEvent("AutoIt.Error", __LO_InternalComErrorHandler)
+	#forceref $oCOM_ErrorHandler
+
+	Local $sNumStyleScript = "Function ReplaceByName(oEvents As Object, sName As String, vSettings As Variant)" & @CRLF & _
+			"oEvents.replaceByName(sName,vSettings)" & @CRLF & _
+			"ReplaceByName = oEvents" & @CRLF & _
+			"End Function"
+	Local $oServiceManager, $oDesktop, $oStandardLibrary, $oScript, $oNumStyleDoc
+	Local $aDummyArray[0], $avParamArray[3]
+	Local $atProperties[3]
+	Local $bNumDocOpen = False
+	Local Const $iMacroExecMode_ALWAYS_EXECUTE_NO_WARN = 4, $iURLFrameCreate = 8 ; Frame will be created if not found
+	Local $vProperty
+
+	If Not IsObj($oEvents) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
+	If Not IsString($sName) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
+	If Not IsArray($atEvent) Then Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0)
+
+	If IsObj($oDoc) Then
+		; Retrieving the BasicLibrary.Standard Object fails when using a newly opened document, I found a workaround by updating the following setting.
+		$oDoc.BasicLibraries.VBACompatibilityMode = $oDoc.BasicLibraries.VBACompatibilityMode()
+
+		$oStandardLibrary = $oDoc.BasicLibraries.Standard()
+		If Not IsObj($oStandardLibrary) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 1, 0)
+
+		If $oStandardLibrary.hasByName("AU3LibreOffice_UDF_Macros") Then $oStandardLibrary.removeByName("AU3LibreOffice_UDF_Macros")
+
+		$oStandardLibrary.insertByName("AU3LibreOffice_UDF_Macros", $sNumStyleScript)
+	EndIf
+
+	If Not IsObj($oDoc) Or Not $oStandardLibrary.hasByName("AU3LibreOffice_UDF_Macros") Then ; If creating my Mod. Script fails, open a new document and create a script in there.
+		$oServiceManager = __LO_ServiceManager()
+		If Not IsObj($oServiceManager) Then Return SetError($__LO_STATUS_INIT_ERROR, 1, 0)
+
+		$oDesktop = $oServiceManager.createInstance("com.sun.star.frame.Desktop")
+		If Not IsObj($oDesktop) Then Return SetError($__LO_STATUS_INIT_ERROR, 2, 0)
+
+		$vProperty = __LO_SetPropertyValue("Hidden", True)
+		If Not @error Then $atProperties[0] = $vProperty
+
+		$vProperty = __LO_SetPropertyValue("MacroExecutionMode", $iMacroExecMode_ALWAYS_EXECUTE_NO_WARN)
+		If Not @error Then $atProperties[1] = $vProperty
+
+		$vProperty = __LO_SetPropertyValue("ReadOnly", True)
+		If Not @error Then $atProperties[2] = $vProperty
+
+		$oNumStyleDoc = $oDesktop.loadComponentFromURL("private:factory/swriter", "_blank", $iURLFrameCreate, $atProperties)
+		If Not IsObj($oNumStyleDoc) Then Return SetError($__LO_STATUS_INIT_ERROR, 3, 0)
+
+		; Retrieving the BasicLibrary.Standard Object fails when using a newly opened document, I found a workaround by updating the following setting.
+		$oNumStyleDoc.BasicLibraries.VBACompatibilityMode = $oNumStyleDoc.BasicLibraries.VBACompatibilityMode()
+
+		$oStandardLibrary = $oNumStyleDoc.BasicLibraries.Standard()
+		If Not IsObj($oStandardLibrary) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 1, 0)
+
+		$oStandardLibrary.insertByName("AU3LibreOffice_UDF_Macros", $sNumStyleScript)
+		If Not $oStandardLibrary.hasByName("AU3LibreOffice_UDF_Macros") Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
+
+		$oScript = $oNumStyleDoc.getScriptProvider().getScript("vnd.sun.star.script:Standard.AU3LibreOffice_UDF_Macros.ReplaceByName?language=Basic&location=document")
+		If Not IsObj($oScript) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
+
+		$bNumDocOpen = True
+
+	Else
+		$oScript = $oDoc.getScriptProvider().getScript("vnd.sun.star.script:Standard.AU3LibreOffice_UDF_Macros.ReplaceByName?language=Basic&location=document")
+		If Not IsObj($oScript) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
+	EndIf
+
+	$avParamArray[0] = $oEvents
+	$avParamArray[1] = $sName
+	$avParamArray[2] = $atEvent
+
+	$oEvents = $oScript.Invoke($avParamArray, $aDummyArray, $aDummyArray)
+
+	If ($bNumDocOpen = True) Then
+		$oNumStyleDoc.Close(True)
+
+	Else
+		If $oStandardLibrary.hasByName("AU3LibreOffice_UDF_Macros") Then $oStandardLibrary.removeByName("AU3LibreOffice_UDF_Macros")
+		If $oStandardLibrary.hasByName("AU3LibreOffice_UDF_Macros") Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 4, 0)
+	EndIf
+
+	Return SetError($__LO_STATUS_SUCCESS, 0, 1)
+EndFunc   ;==>__LO_EventReplaceScript
 
 ; #INTERNAL_USE_ONLY# ===========================================================================================================
 ; Name ..........: __LO_InternalComErrorHandler
@@ -416,6 +535,55 @@ Func __LO_NumIsBetween($nTest, $nMin, $nMax = 0, $vNot = "", $vIncl = "")
 EndFunc   ;==>__LO_NumIsBetween
 
 ; #INTERNAL_USE_ONLY# ===========================================================================================================
+; Name ..........: __LO_PortableBootstrap
+; Description ...: Creates a COM bootstrap matching the Portable executable architecture.
+; Syntax ........: __LO_PortableBootstrap($sExecutable)
+; Parameters ....: $sExecutable         - Full path to the Portable soffice.exe file.
+; Return values .: Success: Object
+;                  @Error: 0, @Extended: 0, Return: Object = Success.
+;                  Failure: 0 and sets @Error and @Extended to non-zero.
+;                  --Initialization Errors--
+;                  @Error: 2, @Extended: 1 = Failed to create an instance of Executable.
+;                  --Processing Errors--
+;                  @Error: 3, @Extended: 1 = Failed to perform DLL call with kernel32.
+;                  @Error: 3, @Extended: 2 = Unexpected data returned from DLL call.
+;                  @Error: 3, @Extended: 3 = Failed to perform DLL call with ole32.
+;                  @Error: 3, @Extended: 4 = Unexpected data returned from DLL call.
+; Author ........: mLipok
+; Modified ......:
+; Remarks .......: The Portable server must be started first. Architecture selection prevents a running 64-bit LibreOffice from supplying the bridge for 32-bit OpenOffice.
+; Related .......: __LO_SetPortableServiceManager
+; Link ..........:
+; Example .......: No
+; ===============================================================================================================================
+Func __LO_PortableBootstrap($sExecutable)
+	Local Const $sIID_IDispatch = "{00020400-0000-0000-C000-000000000046}"
+	Local $aBinary = DllCall("kernel32.dll", "bool", "GetBinaryTypeW", "wstr", $sExecutable, "dword*", 0)
+	If @error Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 1, 0)
+	If Not $aBinary[0] Or (($aBinary[2] <> 0) And ($aBinary[2] <> 6)) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
+
+	Local $iContext = ($aBinary[2] = 6) ? (0x80004) : (0x40004) ; LOCAL_SERVER plus ACTIVATE_64_BIT_SERVER or ACTIVATE_32_BIT_SERVER.
+	Local $tClass = DllStructCreate("byte[16]"), $tInterface = DllStructCreate("byte[16]")
+	DllCall("ole32.dll", "long", "CLSIDFromString", "wstr", "{82154420-0FBF-11D4-8313-005004526AB4}", "struct*", $tClass)
+	DllCall("ole32.dll", "long", "CLSIDFromString", "wstr", $sIID_IDispatch, "struct*", $tInterface)
+	Local $aCreate = DllCall("ole32.dll", "long", "CoCreateInstance", "struct*", $tClass, "ptr", 0, "dword", $iContext, "struct*", $tInterface, "ptr*", 0)
+	If @error Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
+	If $aCreate[0] <> 0 Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 4, 0)
+
+	Local $oBootstrap = ObjCreateInterface($aCreate[5], $sIID_IDispatch, Default)
+	If Not IsObj($oBootstrap) Then
+		Local $tObject = DllStructCreate("ptr", $aCreate[5])
+		Local $tVTable = DllStructCreate("ptr QueryInterface;ptr AddRef;ptr Release", DllStructGetData($tObject, 1))
+		DllCallAddress("ulong", DllStructGetData($tVTable, "Release"), "ptr", $aCreate[5])
+
+		Return SetError($__LO_STATUS_INIT_ERROR, 1, 0)
+	EndIf
+	; The AutoIt wrapper owns the IDispatch reference returned by CoCreateInstance.
+
+	Return SetError($__LO_STATUS_SUCCESS, 0, $oBootstrap)
+EndFunc   ;==>__LO_PortableBootstrap
+
+; #INTERNAL_USE_ONLY# ===========================================================================================================
 ; Name ..........: __LO_ServiceManager
 ; Description ...: Set or Retrieve a stored Service Manager Object for use in the UDF.
 ; Syntax ........: __LO_ServiceManager([$oServiceManager = Null[, $bPortable = Null]])
@@ -428,7 +596,7 @@ EndFunc   ;==>__LO_NumIsBetween
 ;                  --Input Errors--
 ;                  @Error: 1, @Extended: 1 = $bPortable not a Boolean.
 ;                  @Error: 1, @Extended: 2 = $oServiceManager not an Object.
-;                  @Error: 1, @Extended: 3 =Object called in $oServiceManager not a ServiceManager Object.
+;                  @Error: 1, @Extended: 3 = Object called in $oServiceManager not a ServiceManager Object.
 ;                  --Initialization Errors--
 ;                  @Error: 2, @Extended: 1 = Failed to create a ServiceManager.
 ; Author ........: donnyh13
@@ -457,7 +625,9 @@ Func __LO_ServiceManager($oServiceManager = Null, $bPortable = Null)
 
 		Else
 			If Not IsObj($oServiceManager) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
-			If Not $oServiceManager.supportsService("com.sun.star.lang.ServiceManager") Then Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0)
+
+			; OpenOffice exposes RegistryServiceManager instead of ServiceManager.
+			If Not $oServiceManager.supportsService("com.sun.star.lang.ServiceManager") And Not $oServiceManager.supportsService("com.sun.star.lang.RegistryServiceManager") Then Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0)
 
 			$oStaticServiceManager = $oServiceManager
 		EndIf
@@ -465,7 +635,7 @@ Func __LO_ServiceManager($oServiceManager = Null, $bPortable = Null)
 		Return SetError($__LO_STATUS_SUCCESS, 0, 1)
 	EndIf
 
-	If IsObj($oStaticServiceManager) Then ; Test if the Object is still valid.
+	If IsObj($oStaticServiceManager) Then ; Test COM liveness; OpenOffice returns False for this service name.
 		If Not IsBool($oStaticServiceManager.supportsService("com.sun.star.lang.ServiceManager")) Then $oStaticServiceManager = Null
 	EndIf
 
@@ -487,193 +657,263 @@ EndFunc   ;==>__LO_ServiceManager
 ; #INTERNAL_USE_ONLY# ===========================================================================================================
 ; Name ..........: __LO_SetPortableServiceManager
 ; Description ...: Create and store a Portable LibreOffice ServiceManager Object.
-; Syntax ........: __LO_SetPortableServiceManager([$sPortableLO_Path = Null])
-; Parameters ....: $sPortableLO_Path    - [optional] Default is Null. A path to the Portable LibreOffice soffice.exe file.
+; Syntax ........: __LO_SetPortableServiceManager([$sPortableLO_Path = Null[, $sProgramDir = Null[, $bRegistryFree = False[, $iTimeoutMs = 15000]]]])
+; Parameters ....: $sPortableLO_Path    - [optional] Default is Null. Portable root containing the App folder. Pass an empty string to clear the stored connection.
+;                  $sProgramDir         - [optional] Default is Null. A path to the Portable LibreOffice directory containing the soffice.exe file.
+;                  $bRegistryFree       - [optional] Default is False. If True, the Registry-Free method is used. Else the Registry method.
+;                  $iTimeoutMs          - [optional] Default is 15000. Startup polling timeout in milliseconds. Reconnection reuses the last successful timeout.
 ; Return values .: Success: 1, 2
 ;                  @Error: 0, @Extended: 0, Return: 1 = Success. Created and stored Portable LibreOffice ServiceManager.
 ;                  @Error: 0, @Extended: 0, Return: 2 = Success. Cleared stored Portable LibreOffice path.
 ;                  Failure: 0 and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
 ;                  @Error: 1, @Extended: 1 = $sPortableLO_Path not a String.
-;                  @Error: 1, @Extended: 2 = Path called in $sPortableLO_Path doesn't exist.
+;                  @Error: 1, @Extended: 2 = $sProgramDir not a String.
+;                  @Error: 1, @Extended: 3 = Path called in $sPortableLO_Path doesn't exist.
 ;                  --Initialization Errors--
-;                  @Error: 2, @Extended: 1 = Failed to create "com.sun.star.ServiceManager" Object.
-;                  @Error: 2, @Extended: 2 = Failed to create "com.sun.star.bridge.UnoUrlResolver" Object.
+;                  @Error: 2, @Extended: 1 = Failed to generate the UNO pipe name.
+;                  @Error: 2, @Extended: 2 = Timed out creating a COM ServiceManager / UNO URL resolver in registry-free mode.
+;                  @Error: 2, @Extended: 3 = Failed to Bootstrap sOffice.exe executable Object.
+;                  @Error: 2, @Extended: 4 = Failed to create "com.sun.star.bridge.UnoUrlResolver" Object.
 ;                  --Processing Errors--
-;                  @Error: 3, @Extended: 1 = No stored Portable LibreOffice path.
+;                  @Error: 3, @Extended: 1 = No stored Portable LibreOffice or Program Directory path.
 ;                  @Error: 3, @Extended: 2 = Stored Portable LibreOffice path no longer exists.
-;                  @Error: 3, @Extended: 3 = Failed to add temporary Registry keys.
-;                  @Error: 3, @Extended: 4 = Failed to start Portable LibreOffice in listening mode.
-;                  @Error: 3, @Extended: 5 = Portable LibreOffice failed to start in listening mode
-;                  @Error: 3, @Extended: 6 = Failed to connect to Portable LibreOffice.
-;                  @Error: 3, @Extended: 7 = Failed to retrieve ServiceManager from Portable LibreOffice.
-; Author ........: donnyh13
+;                  @Error: 3, @Extended: 3 = Failed to launch LibreOffice Portable in registry-free mode.
+;                  @Error: 3, @Extended: 4 = Timed out connecting to the requested instance in registry-free mode.
+;                  @Error: 3, @Extended: 5 = Failed to add temporary Registry keys.
+;                  @Error: 3, @Extended: 6 = Failed to start Portable LibreOffice in listening mode.
+;                  @Error: 3, @Extended: 7 = Portable LibreOffice failed to start in listening mode
+;                  @Error: 3, @Extended: 8 = Failed to connect to Portable LibreOffice.
+;                  @Error: 3, @Extended: 9 = Failed to retrieve ServiceManager from Portable LibreOffice.
+;                  @Error: 3, @Extended: 10 = Failed to store the Portable ServiceManager.
+; Author ........: mLipok, donnyh13
 ; Modified ......:
 ; Remarks .......: If the COM Error "Binary URP bridge already disposed" is encountered, any running soffice.exe/soffice.bin processes need to be closed via TaskManager.
 ; Related .......: __LO_ServiceManager
 ; Link ..........:
 ; Example .......: No
 ; ===============================================================================================================================
-Func __LO_SetPortableServiceManager($sPortableLO_Path = Null)
+Func __LO_SetPortableServiceManager($sPortableLO_Path = Null, $sProgramDir = Null, $bRegistryFree = False, $iTimeoutMs = 15000)
 	Local $oCOM_ErrorHandler = ObjEvent("AutoIt.Error", __LO_InternalComErrorHandler)
 	#forceref $oCOM_ErrorHandler
 
-	Local Static $sStaticPortablePath = ""
-	Local Static $bTempReg = False
+	Local Static $sStaticPortablePath = "", $sStaticProgramDir
+	Local Static $iStaticTimeoutMs = 15000
+	Local Static $bTempReg = False, $bStaticIsRegFree = False
 	Local $iError = 0, $iPort = 2002, $iSocket, $iErrorRet
 	Local $hTimer
-	Local $oReg_ServiceManager, $oURLResolver, $oCompContext, $oPortable_ServiceManager
+	Local $oReg_ServiceManager, $oURLResolver, $oCompContext, $oPortable_ServiceManager, $oBootstrap, $oResolver, $oContext
+	Local $sExecutable, $sProfile, $sStartOptions, $sListenOptions
 	Local Const $__eReg_LocalServer32 = 2 ; Make sure to sync this.
 	Local Enum $__eReg_KeyName, $__eReg_ValueName, $__eReg_Type, $__eReg_Value
+	Local Const $sServiceManagerCLSID = "{82154420-0FBF-11D4-8313-005004526AB4}"
 	Local Const $sHKCU = (@OSArch = "X86") ? ("HKCU") : ("HKCU64")
-	Local Const $sHKLM = (@OSArch = "X86") ? ("HKLM") : ("HLM64")
-	Local $asRegKeysMain[2] = ["\Software\Classes\CLSID\{82154420-0FBF-11d4-8313-005004526AB4}", _
+	Local Const $sHKLM = (@OSArch = "X86") ? ("HKLM") : ("HKLM64")
+	Local $asRegKeysMain[2] = ["\Software\Classes\CLSID\" & $sServiceManagerCLSID, _
 			"\Software\Classes\com.sun.star.ServiceManager"]
-	Local $asRegKeys[11][4] = [["\Software\Classes\CLSID\{82154420-0FBF-11d4-8313-005004526AB4}", "", "REG_SZ", "LibreOffice Service Manager (Ver 1.0)"], _
-			["\Software\Classes\CLSID\{82154420-0FBF-11d4-8313-005004526AB4}", "AppID", "REG_SZ", "{82154420-0FBF-11d4-8313-005004526AB4}"], _
-			["\Software\Classes\CLSID\{82154420-0FBF-11d4-8313-005004526AB4}\LocalServer32", "", "REG_SZ", ""], _
-			["\Software\Classes\CLSID\{82154420-0FBF-11d4-8313-005004526AB4}\NotInsertable", "", "REG_SZ", ""], _
-			["\Software\Classes\CLSID\{82154420-0FBF-11d4-8313-005004526AB4}\ProgID", "", "REG_SZ", "com.sun.star.ServiceManager.1"], _
-			["\Software\Classes\CLSID\{82154420-0FBF-11d4-8313-005004526AB4}\Programmable", "", "REG_SZ", ""], _
-			["\Software\Classes\CLSID\{82154420-0FBF-11d4-8313-005004526AB4}\VersionIndependentProgID", "", "REG_SZ", "com.sun.star.ServiceManager"], _
+	Local $asRegKeys[11][4] = [["\Software\Classes\CLSID\" & $sServiceManagerCLSID, "", "REG_SZ", "LibreOffice Service Manager (Ver 1.0)"], _
+			["\Software\Classes\CLSID\" & $sServiceManagerCLSID, "AppID", "REG_SZ", $sServiceManagerCLSID], _
+			["\Software\Classes\CLSID\" & $sServiceManagerCLSID & "\LocalServer32", "", "REG_SZ", ""], _
+			["\Software\Classes\CLSID\" & $sServiceManagerCLSID & "\NotInsertable", "", "REG_SZ", ""], _
+			["\Software\Classes\CLSID\" & $sServiceManagerCLSID & "\ProgID", "", "REG_SZ", "com.sun.star.ServiceManager.1"], _
+			["\Software\Classes\CLSID\" & $sServiceManagerCLSID & "\Programmable", "", "REG_SZ", ""], _
+			["\Software\Classes\CLSID\" & $sServiceManagerCLSID & "\VersionIndependentProgID", "", "REG_SZ", "com.sun.star.ServiceManager"], _
 			["\Software\Classes\com.sun.star.ServiceManager", "", "REG_SZ", "LibreOffice Service Manager"], _
-			["\Software\Classes\com.sun.star.ServiceManager\CLSID", "", "REG_SZ", "{82154420-0FBF-11d4-8313-005004526AB4}"], _
+			["\Software\Classes\com.sun.star.ServiceManager\CLSID", "", "REG_SZ", $sServiceManagerCLSID], _
 			["\Software\Classes\com.sun.star.ServiceManager\CurVer", "", "REG_SZ", "com.sun.star.ServiceManager.1"], _
 			["\Software\Classes\com.sun.star.ServiceManager\NotInsertable", "", "REG_SZ", ""]]
 
 	If ($sPortableLO_Path <> Null) Then
 		If Not IsString($sPortableLO_Path) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
 
-		If ($sPortableLO_Path <> "") Then
-			If Not FileExists($sPortableLO_Path) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
-
-			$sStaticPortablePath = $sPortableLO_Path
-
-		Else
-			$sStaticPortablePath = $sPortableLO_Path
+		If ($sPortableLO_Path = "") Then
+			$sStaticPortablePath = ""
+			$sStaticProgramDir = ""
+			$bStaticIsRegFree = False
+			$iStaticTimeoutMs = 15000
 			__LO_ServiceManager(Default, False) ; Clear any stored ServiceManager, and set Boolean for Portable to False.
 
 			Return SetError($__LO_STATUS_SUCCESS, 0, 2)
 		EndIf
+		If Not IsString($sProgramDir) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
+
+		$sExecutable = $sProgramDir & "\soffice.exe"
+		$sProfile = _LO_PathConvert($sPortableLO_Path & "\Data\settings", $LO_PATHCONV_OFFICE_RETURN)
+		If Not FileExists($sExecutable) Then Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0)
+
+	Else
+		If ($sStaticPortablePath = "") Or ($sStaticProgramDir = "") Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 1, 0)
+
+		$sPortableLO_Path = $sStaticPortablePath
+		$sProgramDir = $sStaticProgramDir
+		$sExecutable = $sProgramDir & "\soffice.exe"
+		$sProfile = _LO_PathConvert($sStaticPortablePath & "\Data\settings", $LO_PATHCONV_OFFICE_RETURN)
+		If Not FileExists($sExecutable) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
+
+		$iTimeoutMs = $iStaticTimeoutMs
+		$bRegistryFree = $bStaticIsRegFree
 	EndIf
 
-	If ($sStaticPortablePath = "") Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 1, 0)
-	If Not FileExists($sStaticPortablePath) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0) ; Check to make sure the stored path to the LO File is still good.
-
-	$asRegKeys[$__eReg_LocalServer32][$__eReg_Value] = $sStaticPortablePath & " --nodefault --nologo"
-
-	RegRead($sHKLM & $asRegKeysMain[1], "") ; Classes are shared, so I only need to check one place.
-	If @error Then ; Seems like no LibreOffice is installed, add temp Registry.
-		For $i = 0 To UBound($asRegKeys) - 1
-			RegWrite($sHKCU & $asRegKeys[$i][$__eReg_KeyName], $asRegKeys[$i][$__eReg_ValueName], $asRegKeys[$i][$__eReg_Type], $asRegKeys[$i][$__eReg_Value])
-			$iError = (@error > 0) ? ($iError + 1) : ($iError)
-		Next
-
-		__LO_DeleteTempReg($asRegKeysMain) ; Set array of main Temp keys to delete.
-		If ($iError > 0) Then ; If there was an error writing the Reg Keys, delete any that were written and return.
-			__LO_DeleteTempReg()
-
-			Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
-		EndIf
-
-		OnAutoItExitRegister("__LO_DeleteTempReg")
-		$bTempReg = True
+	$sStartOptions = "--nodefault --nologo"
+	$sListenOptions = "--headless --norestore --nologo --accept="
+	If ($sProgramDir = $sPortableLO_Path & "\App\openoffice\program") Then
+		; OpenOffice requires single-dash options. Avoid blocking COM activation on the welcome wizard.
+		$sStartOptions = "-nodefault -nologo -nofirststartwizard"
+		$sListenOptions = "-headless -norestore -nologo -nofirststartwizard -accept="
 	EndIf
 
-	$oReg_ServiceManager = ObjCreate("com.sun.star.ServiceManager") ; Create a ServiceManager from the one registered in Registry.
-	If Not IsObj($oReg_ServiceManager) Then
-		If $bTempReg Then
-			__LO_DeleteTempReg()
-			If (@error = 0) Then OnAutoItExitUnRegister("__LO_DeleteTempReg")
-			$bTempReg = False
+	If $bRegistryFree Then
+		Local $sGuid = _WinAPI_CreateGUID()
+		If @error Then Return SetError($__LO_STATUS_INIT_ERROR, 1, 0)
+
+		Local $sPipe = "pipe,name=Au3LibreOffice-" & StringTrimRight(StringTrimLeft($sGuid, 1), 1) & ";urp;"
+		Run('"' & $sExecutable & '" "-env:UserInstallation=' & $sProfile & '" ' & $sListenOptions & '"' & $sPipe & '"', $sProgramDir, @SW_HIDE)
+		If @error Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
+
+		$hTimer = TimerInit()
+
+		Do
+			If Not IsObj($oResolver) Then
+				$oBootstrap = __LO_PortableBootstrap($sExecutable)
+				If IsObj($oBootstrap) Then $oResolver = $oBootstrap.createInstance("com.sun.star.bridge.UnoUrlResolver")
+			EndIf
+
+			If IsObj($oResolver) Then
+				$oContext = $oResolver.resolve("uno:" & $sPipe & "StarOffice.ComponentContext")
+				If IsObj($oContext) Then
+					$oPortable_ServiceManager = $oContext.getServiceManager()
+					If IsObj($oPortable_ServiceManager) Then ExitLoop
+				EndIf
+			EndIf
+			Sleep(100)
+		Until TimerDiff($hTimer) >= $iTimeoutMs
+
+		If Not IsObj($oPortable_ServiceManager) Then Return (IsObj($oResolver)) ? (SetError($__LO_STATUS_PROCESSING_ERROR, 4, 0)) : (SetError($__LO_STATUS_INIT_ERROR, 2, 0))
+
+	Else     ; Registry method.
+		$asRegKeys[$__eReg_LocalServer32][$__eReg_Value] = '"' & $sExecutable & '" ' & $sStartOptions
+
+		RegRead($sHKLM & $asRegKeysMain[1], "") ; Classes are shared, so I only need to check one place.
+		If @error Then ; Seems like no LibreOffice is installed, add temp Registry.
+			For $i = 0 To UBound($asRegKeys) - 1
+				RegWrite($sHKCU & $asRegKeys[$i][$__eReg_KeyName], $asRegKeys[$i][$__eReg_ValueName], $asRegKeys[$i][$__eReg_Type], $asRegKeys[$i][$__eReg_Value])
+				$iError = (@error > 0) ? ($iError + 1) : ($iError)
+			Next
+
+			__LO_DeleteTempReg($asRegKeysMain) ; Set array of main Temp keys to delete.
+			If ($iError > 0) Then ; If there was an error writing the Reg Keys, delete any that were written and return.
+				__LO_DeleteTempReg()
+
+				Return SetError($__LO_STATUS_PROCESSING_ERROR, 5, 0)
+			EndIf
+
+			OnAutoItExitRegister("__LO_DeleteTempReg")
+			$bTempReg = True
 		EndIf
 
-		Return SetError($__LO_STATUS_INIT_ERROR, 1, 0)
-	EndIf
+		TCPStartup()
 
-	TCPStartup()
+		; Find an unused port.
+		While (TCPConnect("127.0.0.1", $iPort) > 0)
+			Sleep(10)
+			$iPort += 1
+		WEnd
 
-	; Find an unused port.
-	While (TCPConnect("127.0.0.1", $iPort) > 0)
-		Sleep(10)
-		$iPort += 1
-	WEnd
+		; Start LibreOffice Portable in listening mode
+		Run('"' & $sExecutable & '" ' & $sListenOptions & '"socket,host=127.0.0.1,port=' & $iPort & ',tcpNoDelay=1;urp;"', "", @SW_HIDE)
+		If (@error <> 0) Then
+			If $bTempReg Then
+				__LO_DeleteTempReg()
+				If (@error = 0) Then OnAutoItExitUnRegister("__LO_DeleteTempReg")
+				$bTempReg = False
+			EndIf
+			TCPShutdown()
 
-	; Start LibreOffice Portable in listening mode
-	Run('"' & $sStaticPortablePath & '" --headless --norestore --nologo --accept="socket,host=127.0.0.1,port=' & $iPort & ',tcpNoDelay=1;urp;"', "", @SW_HIDE)
-	If (@error <> 0) Then
-		If $bTempReg Then
-			__LO_DeleteTempReg()
-			If (@error = 0) Then OnAutoItExitUnRegister("__LO_DeleteTempReg")
-			$bTempReg = False
+			Return SetError($__LO_STATUS_PROCESSING_ERROR, 6, 0)
 		EndIf
+
+		$hTimer = TimerInit()
+
+		; Wait until LO is initialized and listening.
+		Do
+			Sleep(10)
+			$iSocket = TCPConnect("127.0.0.1", $iPort)
+			$iErrorRet = @error
+		Until (($iErrorRet = 0) And ($iSocket > 0)) Or (TimerDiff($hTimer) >= $iTimeoutMs)
+		If ($iSocket > 0) Then TCPCloseSocket($iSocket)
 		TCPShutdown()
 
-		Return SetError($__LO_STATUS_PROCESSING_ERROR, 4, 0)
-	EndIf
+		If ($iErrorRet <> 0) Or ($iSocket <= 0) Then ; Error initializing LO.
+			If $bTempReg Then
+				__LO_DeleteTempReg()
+				If (@error = 0) Then OnAutoItExitUnRegister("__LO_DeleteTempReg")
+				$bTempReg = False
+			EndIf
 
-	$hTimer = TimerInit()
+			Return SetError($__LO_STATUS_PROCESSING_ERROR, 7, 0)
+		EndIf
 
-	; Wait until LO is initialized and listening.
-	Do
-		Sleep(10)
-		$iSocket = TCPConnect("127.0.0.1", $iPort)
-		$iErrorRet = @error
-	Until (($iErrorRet = 0) And ($iSocket > 0)) Or (TimerDiff($hTimer) > 15000) ; Timeout in 15 seconds.
-	TCPShutdown()
+		; Activate the target architecture after the Portable server is ready.
+		$oReg_ServiceManager = __LO_PortableBootstrap($sExecutable)
+		If Not IsObj($oReg_ServiceManager) Then
+			If $bTempReg Then
+				__LO_DeleteTempReg()
+				If (@error = 0) Then OnAutoItExitUnRegister("__LO_DeleteTempReg")
+				$bTempReg = False
+			EndIf
 
-	If ($iErrorRet > 0) Then ; Error initializing LO.
-		If $bTempReg Then
+			Return SetError($__LO_STATUS_INIT_ERROR, 3, 0)
+		EndIf
+
+		; Create the URL Resolver.
+		$oURLResolver = $oReg_ServiceManager.createInstance("com.sun.star.bridge.UnoUrlResolver")
+		If Not IsObj($oURLResolver) Then
+			If $bTempReg Then
+				__LO_DeleteTempReg()
+				If (@error = 0) Then OnAutoItExitUnRegister("__LO_DeleteTempReg")
+				$bTempReg = False
+			EndIf
+
+			Return SetError($__LO_STATUS_INIT_ERROR, 4, 0)
+		EndIf
+
+		$oCompContext = $oURLResolver.resolve("uno:socket,host=localhost,port=" & $iPort & ",tcpNoDelay=1;urp;StarOffice.ComponentContext")
+
+		If Not IsObj($oCompContext) Then
+			If $bTempReg Then
+				__LO_DeleteTempReg()
+				If (@error = 0) Then OnAutoItExitUnRegister("__LO_DeleteTempReg")
+				$bTempReg = False
+			EndIf
+
+			Return SetError($__LO_STATUS_PROCESSING_ERROR, 8, 0)
+		EndIf
+
+		$oPortable_ServiceManager = $oCompContext.getServiceManager() ; Get ServiceManager of Portable LO.
+		If Not IsObj($oPortable_ServiceManager) Then
+			If $bTempReg Then
+				__LO_DeleteTempReg()
+				If (@error = 0) Then OnAutoItExitUnRegister("__LO_DeleteTempReg")
+				$bTempReg = False
+			EndIf
+
+			Return SetError($__LO_STATUS_PROCESSING_ERROR, 9, 0)
+		EndIf
+
+		If $bTempReg Then ; Clean up Temp Registry.
 			__LO_DeleteTempReg()
 			If (@error = 0) Then OnAutoItExitUnRegister("__LO_DeleteTempReg")
 			$bTempReg = False
 		EndIf
-
-		Return SetError($__LO_STATUS_PROCESSING_ERROR, 5, 0)
-	EndIf
-
-	; Create the URL Resolver.
-	$oURLResolver = $oReg_ServiceManager.createInstance("com.sun.star.bridge.UnoUrlResolver")
-	If Not IsObj($oURLResolver) Then
-		If $bTempReg Then
-			__LO_DeleteTempReg()
-			If (@error = 0) Then OnAutoItExitUnRegister("__LO_DeleteTempReg")
-			$bTempReg = False
-		EndIf
-
-		Return SetError($__LO_STATUS_INIT_ERROR, 2, 0)
-	EndIf
-
-	$oCompContext = $oURLResolver.resolve("uno:socket,host=localhost,port=" & $iPort & ",tcpNoDelay=1;urp;StarOffice.ComponentContext")
-
-	If Not IsObj($oCompContext) Then
-		If $bTempReg Then
-			__LO_DeleteTempReg()
-			If (@error = 0) Then OnAutoItExitUnRegister("__LO_DeleteTempReg")
-			$bTempReg = False
-		EndIf
-
-		Return SetError($__LO_STATUS_PROCESSING_ERROR, 6, 0)
-	EndIf
-
-	$oPortable_ServiceManager = $oCompContext.getServiceManager() ; Get ServiceManager of Portable LO.
-	If Not IsObj($oPortable_ServiceManager) Then
-		If $bTempReg Then
-			__LO_DeleteTempReg()
-			If (@error = 0) Then OnAutoItExitUnRegister("__LO_DeleteTempReg")
-			$bTempReg = False
-		EndIf
-
-		Return SetError($__LO_STATUS_PROCESSING_ERROR, 7, 0)
 	EndIf
 
 	__LO_ServiceManager($oPortable_ServiceManager, True) ; Set the stored ServiceManager.
+	If @error Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 10, 0)
 
-	If $bTempReg Then ; Clean up Temp Registry.
-		__LO_DeleteTempReg()
-		If (@error = 0) Then OnAutoItExitUnRegister("__LO_DeleteTempReg")
-		$bTempReg = False
-	EndIf
+	$sStaticPortablePath = $sPortableLO_Path
+	$sStaticProgramDir = $sProgramDir
+	$bStaticIsRegFree = $bRegistryFree
+	$iStaticTimeoutMs = $iTimeoutMs
 
 	Return SetError($__LO_STATUS_SUCCESS, 0, 1)
 EndFunc   ;==>__LO_SetPortableServiceManager

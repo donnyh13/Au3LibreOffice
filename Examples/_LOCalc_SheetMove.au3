@@ -21,7 +21,7 @@ Func Example()
 	If @error Then _ERROR($oDoc, "Failed to create a new Sheet. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	; Move the sheet named "First Sheet" to the first position.
-	_LOCalc_SheetMove($oDoc, $oSheet, 0)
+	_LOCalc_SheetMove($oSheet, 0)
 	If @error Then _ERROR($oDoc, "Failed to move the Sheet. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	; Retrieve the Sheet Object for "Sheet1"
@@ -29,17 +29,17 @@ Func Example()
 	If @error Then _ERROR($oDoc, "Failed to Retrieve the Sheet's Object. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	; Retrieve the current position for Sheet 1.
-	$iPosition = _LOCalc_SheetMove($oDoc, $oSheet)
+	$iPosition = _LOCalc_SheetMove($oSheet)
 	If @error Then _ERROR($oDoc, "Failed to retrieve the Sheet's current position. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "Sheet1 is currently in the position of: " & $iPosition)
 
 	; Move the sheet named "Sheet1" to the last position.
-	_LOCalc_SheetMove($oDoc, $oSheet, 3)
+	_LOCalc_SheetMove($oSheet, 3)
 	If @error Then _ERROR($oDoc, "Failed to move the Sheet. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	; Retrieve the new position for Sheet 1.
-	$iPosition = _LOCalc_SheetMove($oDoc, $oSheet)
+	$iPosition = _LOCalc_SheetMove($oSheet)
 	If @error Then _ERROR($oDoc, "Failed to retrieve the Sheet's current position. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "Sheet1 is now in the position of: " & $iPosition)

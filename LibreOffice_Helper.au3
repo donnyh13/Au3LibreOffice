@@ -4,6 +4,9 @@
 
 #include-once
 
+#include <File.au3>
+#include <WinAPICom.au3>
+
 #include "LibreOffice_Constants.au3"
 #include "LibreOffice_Internal.au3"
 
@@ -22,6 +25,7 @@
 ; _LO_ConvertColorToLong
 ; _LO_DocConnect
 ; _LO_DocGetType
+; _LO_Events
 ; _LO_GradientMulticolorAdd
 ; _LO_GradientMulticolorDelete
 ; _LO_GradientMulticolorModify
@@ -39,7 +43,7 @@
 
 ; #FUNCTION# ====================================================================================================================
 ; Name ..........: _LO_ComError_UserFunction
-; Description ...: Set a UserFunction to receive the Fired COM Error Error outside of the UDF.
+; Description ...: Set a UserFunction to receive the Fired COM Error outside of the UDF.
 ; Syntax ........: _LO_ComError_UserFunction([$vUserFunction = Default[, $vParam1 = Null[, $vParam2 = Null[, $vParam3 = Null[, $vParam4 = Null[, $vParam5 = Null]]]]]])
 ; Parameters ....: $vUserFunction       - [optional] a Function or Keyword. Default is Default. Accepts a Function, or the Keyword Default and Null. If called with a User function, the function may have up to 5 required parameters.
 ;                  $vParam1             - [optional] Default is Null. Any optional parameter to be called with the user function.
@@ -127,9 +131,9 @@ EndFunc   ;==>_LO_ComError_UserFunction
 ;                  $iCMYK               - [optional] Default is Null. Convert a RGB Color Integer to C.M.Y.K.
 ; Return values .: Success: String or Array.
 ;                  @Error: 0, @Extended: 1, Return: String = RGB Integer converted To Hexadecimal (as a String). (Without the "0x" prefix)
-;                  @Error: 0, @Extended: 2, Return: Array = Array containing RGB Integer converted To Red, Green, Blue,(RGB). $Array[0] = R, $Array[1] = G, etc.
-;                  @Error: 0, @Extended: 3, Return: Array = Array containing RGB Integer converted To Hue, Saturation, Brightness, (HSB). $Array[0] = H, $Array[1] = S, etc.
-;                  @Error: 0, @Extended: 4, Return: Array = Array containing RGB Integer converted To Cyan, Magenta, Yellow, Black, (CMYK). $Array[0] = C, $Array[1] = M, etc.
+;                  @Error: 0, @Extended: 2, Return: Array = Array containing RGB Integer converted To Red, Green, Blue,(RGB). $aArray[0] = R, $aArray[1] = G, etc.
+;                  @Error: 0, @Extended: 3, Return: Array = Array containing RGB Integer converted To Hue, Saturation, Brightness, (HSB). $aArray[0] = H, $aArray[1] = S, etc.
+;                  @Error: 0, @Extended: 4, Return: Array = Array containing RGB Integer converted To Cyan, Magenta, Yellow, Black, (CMYK). $aArray[0] = C, $aArray[1] = M, etc.
 ;                  Failure: 0 and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
 ;                  @Error: 1, @Extended: 1 = No parameters set.
@@ -762,6 +766,153 @@ Func _LO_DocGetType(ByRef $oDoc)
 EndFunc   ;==>_LO_DocGetType
 
 ; #FUNCTION# ====================================================================================================================
+; Name ..........: _LO_Events
+; Description ...: Set or Retrieve Events for the LibreOffice application.
+; Syntax ........: _LO_Events([, $asEvents = Null])
+; Parameters ....: $asEvents            - [optional] Default is Null. A two columned array of event settings. See remarks.
+; Return values .: Success: 1 or Array.
+;                  @Error: 0, @Extended: 0, Return: 1 = Success. Settings were successfully set.
+;                  @Error: 0, @Extended: ?, Return: Array = Success. All optional parameters were called with Null, returning current events as a two columned Array. @Extended set to number of events.
+;                  Failure: 0 and sets @Error and @Extended to non-zero.
+;                  --Input Errors--
+;                  @Error: 1, @Extended: 1 = $asEvents not an array.
+;                  @Error: 1, @Extended: 2 = $asEvents does not contain 2 columns.
+;                  @Error: 1, @Extended: 3 = Event type value in $asEvents not a String. Returning problem element's index.
+;                  @Error: 1, @Extended: 4 = Event type in $asEvents not supported. Returning problem element's index.
+;                  @Error: 1, @Extended: 5 = Macro execution link in $asEvents not a String. Returning problem element's index.
+;                  --Initialization Errors--
+;                  @Error: 2, @Extended: 1 = Error creating "com.sun.star.ServiceManager" Object.
+;                  @Error: 2, @Extended: 2 = Error creating "com.sun.star.frame.GlobalEventBroadcaster" Object.
+;                  --Processing Errors--
+;                  @Error: 3, @Extended: 1 = Failed to retrieve Events Object.
+;                  @Error: 3, @Extended: 2 = Failed to retrieve array of event names.
+;                  @Error: 3, @Extended: 3 = Failed to retrieve event array.
+;                  --Property Setting Errors--
+;                  @Error: 4, @Extended: ? = Some settings were not successfully set. Use BitAND to test @Extended for following values:
+;                  |                               1 = Error setting $asEvents
+; Author ........: donnyh13
+; Modified ......:
+; Remarks .......: This function temporarily creates a Document and executes a macro in order to modify Event values.
+;                  The expected array must contain two columns, with values in the following order:
+;                  - $aArray[0][0] is the event type name as a string.
+;                  - $aArray[0][1] is the macro execution string returned by a previous _LOBasic_MacroExecuteLinkCreate function. Pass an empty string to disable an event.
+;                  To retrieve the current value(s): Omit all optional parameters, or pass Null for each parameter.
+; Related .......: _LO_Events
+; Link ..........:
+; Example .......: Yes
+; ===============================================================================================================================
+Func _LO_Events($asEvents = Null)
+	Local $oCOM_ErrorHandler = ObjEvent("AutoIt.Error", __LO_InternalComErrorHandler)
+	#forceref $oCOM_ErrorHandler
+
+	Local Const $__UBOUND_COLUMNS = 2
+	Local $iError = 0
+	Local $oEvents, $oServiceManager, $oGlobalEvents
+	Local $sCurrEvent
+	Local $asEventNames, $asCurrEvents[0][2]
+	Local $atEvent, $atProps[2]
+
+	$oServiceManager = __LO_ServiceManager()
+	If Not IsObj($oServiceManager) Then Return SetError($__LO_STATUS_INIT_ERROR, 1, 0)
+
+	$oGlobalEvents = $oServiceManager.createInstance("com.sun.star.frame.GlobalEventBroadcaster")
+	If Not IsObj($oGlobalEvents) Then Return SetError($__LO_STATUS_INIT_ERROR, 2, 0)
+
+	$oEvents = $oGlobalEvents.getEvents()
+	If Not IsObj($oEvents) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 1, 0)
+
+	If __LO_VarsAreNull($asEvents) Then
+		$asEventNames = $oEvents.getElementNames()
+		If Not IsArray($asEventNames) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
+
+		ReDim $asCurrEvents[UBound($asEventNames)][2]
+
+		For $i = 0 To UBound($asCurrEvents) - 1
+			Sleep((IsInt($i / $__LOCONST_SLEEP_DIV) ? (10) : (0)))
+
+			$asCurrEvents[$i][0] = $asEventNames[$i]
+
+			$atEvent = $oEvents.getByName($asEventNames[$i])
+			If Not IsArray($atEvent) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
+
+			For $j = 0 To UBound($atEvent) - 1
+				If ($atEvent[$j].Name() = "Script") Then
+					$asCurrEvents[$i][1] = $atEvent[$j].Value()
+					ContinueLoop 2
+				EndIf
+			Next
+
+			$asCurrEvents[$i][1] = "" ; Set macro value to an empty string if no macro was found.
+		Next
+
+		Return SetError($__LO_STATUS_SUCCESS, UBound($asCurrEvents), $asCurrEvents)
+	EndIf
+
+	If Not IsArray($asEvents) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
+	If (UBound($asEvents, $__UBOUND_COLUMNS) <> 2) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
+
+	$atProps[0] = __LO_SetPropertyValue("EventType", "Script")
+	$atProps[1] = __LO_SetPropertyValue("Script", "")
+
+	For $i = 0 To UBound($asEvents) - 1
+		Sleep((IsInt($i / $__LOCONST_SLEEP_DIV) ? (10) : (0)))
+
+		If Not IsString($asEvents[$i][0]) Then Return SetError($__LO_STATUS_INPUT_ERROR, 3, $i)
+		If Not $oEvents.hasByName($asEvents[$i][0]) Then Return SetError($__LO_STATUS_INPUT_ERROR, 4, $i)
+		If Not IsString($asEvents[$i][1]) Then Return SetError($__LO_STATUS_INPUT_ERROR, 5, $i)
+
+		$atEvent = $oEvents.getByName($asEvents[$i][0])
+		If Not IsArray($atEvent) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
+
+		$sCurrEvent = ""
+
+		For $j = 0 To UBound($atEvent) - 1
+			If ($atEvent[$j].Name() = "Script") Then
+				$sCurrEvent = $atEvent[$j].Value()
+				ExitLoop
+			EndIf
+		Next
+
+		If ($asEvents[$i][1] = "") And (UBound($atEvent) = 0) Then ; No macro is to be assigned, and none are currently assigned. Skip.
+			ContinueLoop
+
+		Else ; Have to remove a macro, replace it, or a macro is to be assigned.
+			If ($asEvents[$i][1] = $sCurrEvent) Then ; Macro to assign and the current macro are the same, skip it.
+				ContinueLoop
+
+			Else
+				$atProps[1].Value = $asEvents[$i][1]
+				If ($asEvents[$i][1] = "") Then
+					$atProps[0].Value = ""
+
+				Else
+					$atProps[0].Value = "Script"
+				EndIf
+			EndIf
+			; This should work, but throws a COM illegal argument error. It seems properties contained in an array don't work with ReplaceByName/ReplaceByIndex.
+;~ 				$oEvents.replaceByName($asEvents[$i][0], $atProps)
+
+			__LO_EventReplaceScript($oEvents, $asEvents[$i][0], $atProps)
+
+			$atEvent = $oEvents.getByName($asEvents[$i][0])
+			If Not IsArray($atEvent) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
+
+			$sCurrEvent = ""
+
+			For $j = 0 To UBound($atEvent) - 1
+				If ($atEvent[$j].Name() = "Script") Then
+					$sCurrEvent = $atEvent[$j].Value()
+					ExitLoop
+				EndIf
+			Next
+			$iError = ($asEvents[$i][1] = $sCurrEvent) ? ($iError) : (BitOR($iError, 1))
+		EndIf
+	Next
+
+	Return ($iError > 0) ? (SetError($__LO_STATUS_PROP_SETTING_ERROR, $iError, 0)) : (SetError($__LO_STATUS_SUCCESS, 0, 1))
+EndFunc   ;==>_LO_Events
+
+; #FUNCTION# ====================================================================================================================
 ; Name ..........: _LO_GradientMulticolorAdd
 ; Description ...: Add a ColorStop to a Gradient ColorStop Array.
 ; Syntax ........: _LO_GradientMulticolorAdd(ByRef $avColorStops, $iIndex, $nStopOffset, $iColor)
@@ -912,62 +1063,90 @@ EndFunc   ;==>_LO_GradientMulticolorModify
 
 ; #FUNCTION# ====================================================================================================================
 ; Name ..........: _LO_InitializePortable
-; Description ...: Setup Portable LibreOffice (Or Open Office) for use in this UDF.
-; Syntax ........: _LO_InitializePortable($sOfficePortablePath)
-; Parameters ....: $sOfficePortablePath - The Path to the Portable LibreOffice/OpenOffice folder. See remarks.
-; Return values .: Success: 1
-;                  @Error: 0, @Extended: 0, Return: 1 = Success. Portable LibreOffice/OpenOffice ServiceManager successfully created and stored.
+; Description ...: Connects the UDF to LibreOffice Portable or OpenOffice Portable.
+; Syntax ........: _LO_InitializePortable($sOfficePortablePath[, $bRegistryFree = Default[, $iTimeoutMs = 15000]])
+; Parameters ....: $sOfficePortablePath - Portable root containing the App folder. Pass an empty string to clear the stored connection.
+;                  $bRegistryFree       - [optional] Default selects registry-free for LibreOffice and OpenOffice.
+;                                        True requires registry-free initialization. False selects the registry-based method.
+;                  $iTimeoutMs          - [optional] Default is 15000. Positive integer in milliseconds for startup polling.
+; Return values .: Success: 1.
+;                  @Error: 0, @Extended: 0, Return: 1 = Success. Initialized Portable LibreOffice or OpenOffice, or cleared the stored connection.
 ;                  Failure: 0 and sets @Error and @Extended to non-zero.
-;                  --Input Errors--
-;                  @Error: 1, @Extended: 1 = $sOfficePortablePath not a String.
-;                  @Error: 1, @Extended: 2 = Folder called in $sOfficePortablePath does not contain the App folder. Perhaps wrong directory?
-;                  @Error: 1, @Extended: 3 = soffice.exe not found in $sOfficePortablePath\App\libreoffice\program\ or $sOfficePortablePath\App\openoffice\program\.
-;                  --Processing Errors--
-;                  @Error: 3, @Extended: 1 = Failed to clear stored Portable LO/OO ServiceManager.
-;                  @Error: 3, @Extended: 2 = Failed to initialize portable LibreOffice ServiceManager.
-;                  @Error: 3, @Extended: 3 = Failed to initialize portable OpenOffice ServiceManager.
-; Author ........: donnyh13
-; Modified ......:
-; Remarks .......: The path called in $sOfficePortablePath should be to the Portable LibreOffice folder containing the shortcuts to each element, and also the "App", "Data" and "Other" folders. e.g. C:\LibreOfficePortablePrevious
-;                  This UDF hasn't been thoroughly tested using portable LibreOffice, but rather the Installed version. Make sure to test all things yourself!
-;                  So far, the following method is the only way I've been able to successfully initialize the portable LibreOffice version from AutoIt. How it works is as follows:
-;                  1a. If LibreOffice/OpenOffice is already installed on the system, an instance of com.sun.star.ServiceManager is started. __OR__
-;                  1b. If LibreOffice/OpenOffice is NOT already installed on the system, a handful of temporary registry entries are created in HKEY_CURRENT_USER, to allow an instance of com.sun.star.ServiceManager to be started.
-;                  2. The Portable LibreOffice/OpenOffice (LO/OO) is started in --headless mode as a listening server, using the flag --accept.
-;                  3. The ServiceManager created in step 1 is used to create a UNO URL resolver, which is used to obtain a ServiceManager Object from the listening Portable LO/OO.
-;                  4. The retrieved Portable LO/OO ServiceManager is stored as a static variable for future use. The Portable LO/OO path is also stored as a static variable in case I need to re-create the ServiceManager.
-;                  5a. The ServiceManager created from the registry is no longer used.
-;                  5b. The ServiceManager created from the registry is no longer used, and the temporary Registry entries created in HKEY_CURRENT_USER are (hopefully) deleted.
+;                  @Error: 1, @Extended: 1 = $sOfficePortablePath is not a string.
+;                  @Error: 1, @Extended: 2 = $bRegistryFree is neither a Boolean nor Default.
+;                  @Error: 1, @Extended: 3 = $iTimeoutMs is not a positive integer.
+;                  @Error: 1, @Extended: 4 = The Portable root does not contain the App folder.
+;                  @Error: 1, @Extended: 5 = Portable soffice.exe not found.
+;                  @Error: 2, @Extended: 1 = Failed to generate the UNO pipe name.
+;                  @Error: 2, @Extended: 2 = Timed out creating a COM ServiceManager / UNO URL resolver in registry-free mode.
+;                  @Error: 2, @Extended: 3 = Failed to Bootstrap sOffice.exe executable Object.
+;                  @Error: 2, @Extended: 4 = Failed to create "com.sun.star.bridge.UnoUrlResolver" Object.
+;                  @Error: 3, @Extended: 1 = No stored Portable LibreOffice or Program Directory path.
+;                  @Error: 3, @Extended: 2 = Stored Portable LibreOffice path no longer exists.
+;                  @Error: 3, @Extended: 3 = Failed to launch LibreOffice Portable in registry-free mode.
+;                  @Error: 3, @Extended: 4 = Timed out connecting to the requested instance in registry-free mode.
+;                  @Error: 3, @Extended: 5 = Failed to add temporary Registry keys.
+;                  @Error: 3, @Extended: 6 = Failed to start Portable LibreOffice in listening mode.
+;                  @Error: 3, @Extended: 7 = Portable LibreOffice failed to start in listening mode
+;                  @Error: 3, @Extended: 8 = Failed to connect to Portable LibreOffice.
+;                  @Error: 3, @Extended: 9 = Failed to retrieve ServiceManager from Portable LibreOffice.
+;                  @Error: 3, @Extended: 10 = Failed to store the Portable ServiceManager.
+;                  @Error: 3, @Extended: 11 = Failed to clear the stored Portable ServiceManager.
+;                  @Error: 3, @Extended: 12 = Failed to initialize OpenOffice Portable.
+;                  @Error: 3, @Extended: 13 = Failed to initialize LibreOffice Portable using the registry-based method.
+; Author ........: mLipok, donnyh13
+; Modified ......: mLipok
+; Remarks .......: LibreOffice Portable defaults to a local UNO pipe and uses the Data\settings profile in the Portable root.
+;                  The existing registry-based method may create temporary COM registration in HKCU.
+;                  OpenOffice starts with single-dash options and skips the first-start wizard for unattended initialization.
+;                  The timeout controls polling and cannot interrupt a COM call already in progress.
+;                  If a Portable connection is lost, the UDF attempts to reconnect using the last successful settings.
+;                  Passing an empty path does not close the Portable process.
 ;                  If the COM error "Binary URP bridge already disposed" is encountered, all instances of soffice.exe or soffice.bin must be closed with TaskManager.
 ;                  If running this with an installed version of LibreOffice present the flag SingleAppInstance may need to be set to False in the "LibreOfficePortablePrevious.ini" [or similar name], found at: C:\LibreOfficePortablePrevious\App\AppInfo\Launcher\LibreOfficePortablePrevious.ini.
-; Related .......:
+; Related .......: _LO_Terminate
 ; Link ..........:
 ; Example .......: Yes
 ; ===============================================================================================================================
-Func _LO_InitializePortable($sOfficePortablePath)
-	Local $oCOM_ErrorHandler = ObjEvent("AutoIt.Error", __LO_InternalComErrorHandler)
-	#forceref $oCOM_ErrorHandler
-
+Func _LO_InitializePortable($sOfficePortablePath, $bRegistryFree = Default, $iTimeoutMs = 15000)
+	Local $sProgramDir, $sExecutable
+	Local $bAutomaticMode = (IsKeyword($bRegistryFree) = 1)
 	If Not IsString($sOfficePortablePath) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
+	If Not $bAutomaticMode And Not IsBool($bRegistryFree) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
 
-	$sOfficePortablePath = StringRegExpReplace($sOfficePortablePath, "^\s+|\s+$", "") ; Strip beginning and ending spaces.
-	If ($sOfficePortablePath <> "") And Not FileExists($sOfficePortablePath & "\App") Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0) ; Make sure we're starting from the right folder.
+	If $bAutomaticMode Then $bRegistryFree = True
+	If Not __LO_IntIsBetween($iTimeoutMs, 1) Then Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0)
 
+	$sOfficePortablePath = StringRegExpReplace($sOfficePortablePath, "^\s+|\s+$", "")
 	If ($sOfficePortablePath = "") Then
-		__LO_SetPortableServiceManager($sOfficePortablePath)
-		If @error Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 1, 0)
+		__LO_SetPortableServiceManager("")
+		If @error Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 11, 0)
 
-	ElseIf FileExists($sOfficePortablePath & "\App\libreoffice\program\soffice.exe") Then ; Check LibreOffice path.
-		__LO_SetPortableServiceManager($sOfficePortablePath & "\App\libreoffice\program\soffice.exe")
-		If @error Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
+		Return SetError($__LO_STATUS_SUCCESS, 0, 1)
+	EndIf
 
-	ElseIf FileExists($sOfficePortablePath & "\App\openoffice\program\soffice.exe") Then ; Check OpenOffice path.
-		__LO_SetPortableServiceManager($sOfficePortablePath & "\App\openoffice\program\soffice.exe")
-		If @error Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
+	$sOfficePortablePath = _PathFull($sOfficePortablePath)
+	If Not FileExists($sOfficePortablePath & "\App") Then Return SetError($__LO_STATUS_INPUT_ERROR, 4, 0)
 
-	Else
+	$sProgramDir = $sOfficePortablePath & "\App\libreoffice\program"
+	$sExecutable = $sProgramDir & "\soffice.exe"
+	If Not FileExists($sExecutable) Then
+		$sProgramDir = $sOfficePortablePath & "\App\openoffice\program"
+		$sExecutable = $sProgramDir & "\soffice.exe"
+		If Not FileExists($sExecutable) Then Return SetError($__LO_STATUS_INPUT_ERROR, 5, 0)
 
-		Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0)
+		__LO_SetPortableServiceManager($sOfficePortablePath, $sProgramDir, $bRegistryFree, $iTimeoutMs)
+		If @error Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 12, 0)
+
+		Return SetError($__LO_STATUS_SUCCESS, 0, 1)
+	EndIf
+
+	__LO_SetPortableServiceManager($sOfficePortablePath, $sProgramDir, $bRegistryFree, $iTimeoutMs)
+	Local $iError = @error, $iExtended = @extended
+	If $iError Then
+		If Not $bRegistryFree Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 13, 0)
+
+		Return SetError($iError, $iExtended, 0)
 	EndIf
 
 	Return SetError($__LO_STATUS_SUCCESS, 0, 1)
@@ -1186,6 +1365,7 @@ EndFunc   ;==>_LO_PrintersGetNamesAlt
 ;                  $iSleep              - [optional] Default is 250. The amount of time to sleep before perofrming the terminate command, in milliseconds. See remarks.
 ; Return values .: Success: Boolean
 ;                  @Error: 0, @Extended: 0, Return: Boolean = Success. Terminate command was successfuly processed. Returning True if all Documents agree to be terminated.
+;                  Returns False if documents remain open with $bForceClose = False, or termination is vetoed.
 ;                  Failure: 0 and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
 ;                  @Error: 1, @Extended: 1 = $bForceClose not a Boolean.
@@ -1193,9 +1373,13 @@ EndFunc   ;==>_LO_PrintersGetNamesAlt
 ;                  --Initialization Errors--
 ;                  @Error: 2, @Extended: 1 = Failed to create a ServiceManager Object.
 ;                  @Error: 2, @Extended: 2 = Failed to create a com.sun.star.frame.Desktop Object.
+;                  @Error: 2, @Extended: 3 = Failed to create an enumeration of open documents.
+;                  --Processing Errors--
+;                  @Error: 3, @Extended: 1 = Failed to retrieve component Object.
 ; Author ........: donnyh13
 ; Modified ......:
 ; Remarks .......: If $bForceClose is called with False, and there are no open Documents, the background instance of soffice.bin will be terminated.
+;                  The Start Center alone does not count as an open document.
 ;                  If $bForceClose is called with True, all opened documents are closed, any documents with unsaved changes will have a save dialog initiated for the user to interact with.
 ;                  If this function was not used, a left-over instance of soffice.bin would remain running after automating LibreOffice.
 ;                  Some Online sources recommend to allow a minimum of 500ms sleep before terminating the LibreOffice instance to allow it finish closing any documents etc., otherwise the "Document Recovery" mode will be triggered upon next startup.
@@ -1207,8 +1391,8 @@ Func _LO_Terminate($bForceClose = False, $iSleep = 250)
 	Local $oCOM_ErrorHandler = ObjEvent("AutoIt.Error", __LO_InternalComErrorHandler)
 	#forceref $oCOM_ErrorHandler
 
-	Local $oServiceManager, $oDesktop
-	Local $bTerminated
+	Local $oServiceManager, $oDesktop, $oEnumeration, $oComponent
+	Local $bTerminated = False
 
 	If Not IsBool($bForceClose) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
 	If Not __LO_IntIsBetween($iSleep, 0) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
@@ -1219,10 +1403,21 @@ Func _LO_Terminate($bForceClose = False, $iSleep = 250)
 	$oDesktop = $oServiceManager.createInstance("com.sun.star.frame.Desktop")
 	If Not IsObj($oDesktop) Then Return SetError($__LO_STATUS_INIT_ERROR, 2, 0)
 
-	If Not $oDesktop.getComponents.hasElements() Or $bForceClose Then ; no L.O open, or force it to close.
-		Sleep($iSleep) ; Sleep to make sure LO has time to finish any processes it may be doing, otherwise document recovery mode may be triggered at the next startup.
-		$bTerminated = $oDesktop.Terminate()
+	If Not $bForceClose Then
+		$oEnumeration = $oDesktop.getComponents.createEnumeration()
+		If Not IsObj($oEnumeration) Then Return SetError($__LO_STATUS_INIT_ERROR, 3, 0)
+
+		While $oEnumeration.hasMoreElements()
+			$oComponent = $oEnumeration.nextElement()
+			If Not IsObj($oComponent) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 1, 0)
+
+			If Not $oComponent.supportsService("com.sun.star.frame.StartModule") Then Return SetError($__LO_STATUS_SUCCESS, 0, False)
+			$oComponent = Null
+		WEnd
+		$oEnumeration = Null
 	EndIf
+	Sleep($iSleep) ; Allow pending document-close operations to finish before terminating.
+	$bTerminated = $oDesktop.Terminate()
 
 	Return SetError($__LO_STATUS_SUCCESS, 0, $bTerminated)
 EndFunc   ;==>_LO_Terminate

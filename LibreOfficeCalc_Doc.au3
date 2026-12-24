@@ -28,6 +28,8 @@
 ; _LOCalc_DocColumnsRowsFreeze
 ; _LOCalc_DocConnect
 ; _LOCalc_DocCreate
+; _LOCalc_DocEvents
+; _LOCalc_DocExecuteDispatch
 ; _LOCalc_DocExport
 ; _LOCalc_DocFormulaBarHeight
 ; _LOCalc_DocGetName
@@ -76,97 +78,49 @@
 ; #FUNCTION# ====================================================================================================================
 ; Name ..........: _LOCalc_DocClose
 ; Description ...: Close an existing Calc Document, returning its save path if applicable.
-; Syntax ........: _LOCalc_DocClose(ByRef $oDoc[, $bSaveChanges = True[, $sSaveName = ""[, $bDeliverOwnership = True]]])
+; Syntax ........: _LOCalc_DocClose(ByRef $oDoc[, $bSaveChanges = True[, $bDeliverOwnership = True]])
 ; Parameters ....: $oDoc                - A Document object returned by a previous _LOCalc_DocOpen, _LOCalc_DocConnect, or _LOCalc_DocCreate function.
 ;                  $bSaveChanges        - [optional] Default is True. If True, saves changes if any were made before closing. See remarks.
-;                  $sSaveName           - [optional] Default is "". The file name to save the file as, if the file hasn't been saved before. See Remarks.
 ;                  $bDeliverOwnership   - [optional] Default is True. If True, deliver ownership of the document Object from the script to LibreOffice, recommended is True.
 ; Return values .: Success: String
-;                  @Error: 0, @Extended: 1, Return: String = Success, Document was successfully closed, and was saved to the returned file Path.
-;                  @Error: 0, @Extended: 2, Return: String = Success, Document was successfully closed, document's changes were saved to its existing location.
-;                  @Error: 0, @Extended: 3, Return: String = Success, Document was successfully closed, document either had no changes to save, or $bSaveChanges was called with False. If document had a save location, or if document was saved to a location, it is returned, else an empty string is returned.
+;                  @Error: 0, @Extended: 0, Return: String = Success, Document was successfully closed. If document had a save location, it is returned, else an empty string is returned.
 ;                  Failure: 0 and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
 ;                  @Error: 1, @Extended: 1 = $oDoc not an Object.
 ;                  @Error: 1, @Extended: 2 = $bSaveChanges not a Boolean.
-;                  @Error: 1, @Extended: 3 = $sSaveName not a String.
+;                  @Error: 1, @Extended: 3 = $bSaveChanges called with True, and Document hasn't been saved to a location.
 ;                  @Error: 1, @Extended: 4 = $bDeliverOwnership not a Boolean.
-;                  --Initialization Errors--
-;                  @Error: 2, @Extended: 1 = Error while creating Filter Name properties.
 ;                  --Processing Errors--
-;                  @Error: 3, @Extended: 1 = Path Conversion to L.O. URL Failed.
-;                  @Error: 3, @Extended: 2 = Error while retrieving FilterName.
-;                  @Error: 3, @Extended: 3 = Failed to close Document.
+;                  @Error: 3, @Extended: 1 = Failed to close Document.
 ; Author ........: donnyh13
 ; Modified ......:
-; Remarks .......: If $bSaveChanges is True and the document hasn't been saved yet, the document is saved to the desktop.
-;                  If $sSaveName is undefined, it is saved as an .ods document to the desktop, named Year-Month-Day_Hour-Minute-Second.ods. $sSaveName may be a name only without an extension, in which case the file will be saved in .ods format. Or you may define your own format by including an extension, such as "Test.xlsx"
+; Remarks .......:
 ; Related .......: _LOCalc_DocOpen, _LOCalc_DocConnect, _LOCalc_DocCreate, _LOCalc_DocSaveAs, _LOCalc_DocSave
 ; Link ..........:
 ; Example .......: Yes
 ; ===============================================================================================================================
-Func _LOCalc_DocClose(ByRef $oDoc, $bSaveChanges = True, $sSaveName = "", $bDeliverOwnership = True)
+Func _LOCalc_DocClose(ByRef $oDoc, $bSaveChanges = True, $bDeliverOwnership = True)
 	Local $oCOM_ErrorHandler = ObjEvent("AutoIt.Error", __LOCalc_InternalComErrorHandler)
 	#forceref $oCOM_ErrorHandler
 
-	Local $sDocPath = "", $sSavePath, $sFilterName
-	Local $aArgs[1]
+	Local $sDocPath = ""
 
 	If Not IsObj($oDoc) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
 	If Not IsBool($bSaveChanges) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
-	If Not IsString($sSaveName) Then Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0)
+	If $bSaveChanges And Not $oDoc.hasLocation() Then Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0)
 	If Not IsBool($bDeliverOwnership) Then Return SetError($__LO_STATUS_INPUT_ERROR, 4, 0)
 
-	If Not $oDoc.hasLocation() And ($bSaveChanges = True) Then
-		$sSavePath = @DesktopDir & "\"
-		If ($sSaveName = "") Or ($sSaveName = " ") Then
-			$sSaveName = @YEAR & "-" & @MON & "-" & @MDAY & "_" & @HOUR & "-" & @MIN & "-" & @SEC & ".ods"
-			$sFilterName = "calc8"
-		EndIf
-
-		$sSavePath = _LO_PathConvert($sSavePath & $sSaveName, 1)
-		If @error Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 1, 0)
-
-		If $sFilterName = "" Then $sFilterName = __LOCalc_FilterNameGet($sSavePath)
-		If @error Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
-
-		$aArgs[0] = __LO_SetPropertyValue("FilterName", $sFilterName)
-		If @error Then Return SetError($__LO_STATUS_INIT_ERROR, 1, 0)
-	EndIf
-
-	If ($bSaveChanges = True) Then
-		If $oDoc.hasLocation() Then
-			$oDoc.store()
-			$sDocPath = _LO_PathConvert($oDoc.getURL(), $LO_PATHCONV_PCPATH_RETURN)
-			$oDoc.Close($bDeliverOwnership)
-
-			If Not __LO_IsObjInvalid($oDoc) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
-
-			$oDoc = Null
-
-			Return SetError($__LO_STATUS_SUCCESS, 2, $sDocPath)
-
-		Else
-			$oDoc.storeAsURL($sSavePath, $aArgs)
-			$oDoc.Close($bDeliverOwnership)
-
-			If Not __LO_IsObjInvalid($oDoc) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
-
-			$oDoc = Null
-
-			Return SetError($__LO_STATUS_SUCCESS, 1, _LO_PathConvert($sSavePath, $LO_PATHCONV_PCPATH_RETURN))
-		EndIf
-	EndIf
+	If $bSaveChanges Then $oDoc.store()
 
 	If $oDoc.hasLocation() Then $sDocPath = _LO_PathConvert($oDoc.getURL(), $LO_PATHCONV_PCPATH_RETURN)
 
 	$oDoc.Close($bDeliverOwnership)
 
-	If Not __LO_IsObjInvalid($oDoc) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
+	If Not __LO_IsObjInvalid($oDoc) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 1, 0)
 
 	$oDoc = Null
 
-	Return SetError($__LO_STATUS_SUCCESS, 3, $sDocPath)
+	Return SetError($__LO_STATUS_SUCCESS, 0, $sDocPath)
 EndFunc   ;==>_LOCalc_DocClose
 
 ; #FUNCTION# ====================================================================================================================
@@ -458,6 +412,237 @@ Func _LOCalc_DocCreate($bForceNew = True, $bHidden = False)
 
 	Return ($iError > 0) ? (SetError($__LO_STATUS_PROP_SETTING_ERROR, $iError, $oDoc)) : (SetError($__LO_STATUS_SUCCESS, 2, $oDoc))
 EndFunc   ;==>_LOCalc_DocCreate
+
+; #FUNCTION# ====================================================================================================================
+; Name ..........: _LOCalc_DocEvents
+; Description ...: Set or Retrieve Events for a Document.
+; Syntax ........: _LOCalc_DocEvents(ByRef $oDoc[, $asEvents = Null])
+; Parameters ....: $oDoc                - A Document object returned by a previous _LOCalc_DocOpen, _LOCalc_DocConnect, or _LOCalc_DocCreate function.
+;                  $asEvents            - [optional] Default is Null. A two columned array of event settings. See remarks.
+; Return values .: Success: 1 or Array.
+;                  @Error: 0, @Extended: 0, Return: 1 = Success. Settings were successfully set.
+;                  @Error: 0, @Extended: ?, Return: Array = Success. All optional parameters were called with Null, returning current events as a two columned Array. @Extended set to number of events.
+;                  Failure: 0 and sets @Error and @Extended to non-zero.
+;                  --Input Errors--
+;                  @Error: 1, @Extended: 1 = $oDoc not an Object.
+;                  @Error: 1, @Extended: 2 = $asEvents not an array.
+;                  @Error: 1, @Extended: 3 = $asEvents does not contain 2 columns.
+;                  @Error: 1, @Extended: 4 = Event type value in $asEvents not a String. Returning problem element's index.
+;                  @Error: 1, @Extended: 5 = Event type in $asEvents not supported. Returning problem element's index.
+;                  @Error: 1, @Extended: 6 = Macro execution link in $asEvents not a String. Returning problem element's index.
+;                  --Processing Errors--
+;                  @Error: 3, @Extended: 1 = Failed to retrieve Events Object.
+;                  @Error: 3, @Extended: 2 = Failed to retrieve array of event names.
+;                  @Error: 3, @Extended: 3 = Failed to retrieve event array.
+;                  --Property Setting Errors--
+;                  @Error: 4, @Extended: ? = Some settings were not successfully set. Use BitAND to test @Extended for following values:
+;                  |                               1 = Error setting $asEvents
+; Author ........: donnyh13
+; Modified ......:
+; Remarks .......: This function temporarily inserts a macro into the document in order to modify Event values.
+;                  The expected array must contain two columns, with values in the following order:
+;                  - $aArray[0][0] is the event type name as a string.
+;                  - $aArray[0][1] is the macro execution string returned by a previous _LOBasic_MacroExecuteLinkCreate function. Pass an empty string to disable an event.
+;                  To retrieve the current value(s): Omit all optional parameters, or pass Null for each parameter.
+; Related .......: _LOCalc_SheetEvents, _LO_Events
+; Link ..........:
+; Example .......: Yes
+; ===============================================================================================================================
+Func _LOCalc_DocEvents(ByRef $oDoc, $asEvents = Null)
+	Local $oCOM_ErrorHandler = ObjEvent("AutoIt.Error", __LOCalc_InternalComErrorHandler)
+	#forceref $oCOM_ErrorHandler
+
+	Local Const $__UBOUND_COLUMNS = 2
+	Local $iError = 0
+	Local $oEvents
+	Local $sCurrEvent
+	Local $asEventNames, $asCurrEvents[0][2]
+	Local $atEvent, $atProps[2]
+
+	If Not IsObj($oDoc) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
+
+	$oEvents = $oDoc.getEvents()
+	If Not IsObj($oEvents) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 1, 0)
+
+	If __LO_VarsAreNull($asEvents) Then
+		$asEventNames = $oEvents.getElementNames()
+		If Not IsArray($asEventNames) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
+
+		ReDim $asCurrEvents[UBound($asEventNames)][2]
+
+		For $i = 0 To UBound($asCurrEvents) - 1
+			Sleep((IsInt($i / $__LOCCONST_SLEEP_DIV) ? (10) : (0)))
+
+			$asCurrEvents[$i][0] = $asEventNames[$i]
+
+			$atEvent = $oEvents.getByName($asEventNames[$i])
+			If Not IsArray($atEvent) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
+
+			For $j = 0 To UBound($atEvent) - 1
+				If ($atEvent[$j].Name() = "Script") Then
+					$asCurrEvents[$i][1] = $atEvent[$j].Value()
+					ContinueLoop 2
+				EndIf
+			Next
+
+			$asCurrEvents[$i][1] = "" ; Set macro value to an empty string if no macro was found.
+		Next
+
+		Return SetError($__LO_STATUS_SUCCESS, UBound($asCurrEvents), $asCurrEvents)
+	EndIf
+
+	If Not IsArray($asEvents) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
+	If (UBound($asEvents, $__UBOUND_COLUMNS) <> 2) Then Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0)
+
+	$atProps[0] = __LO_SetPropertyValue("EventType", "Script")
+	$atProps[1] = __LO_SetPropertyValue("Script", "")
+
+	For $i = 0 To UBound($asEvents) - 1
+		Sleep((IsInt($i / $__LOCCONST_SLEEP_DIV) ? (10) : (0)))
+
+		If Not IsString($asEvents[$i][0]) Then Return SetError($__LO_STATUS_INPUT_ERROR, 4, $i)
+		If Not $oEvents.hasByName($asEvents[$i][0]) Then Return SetError($__LO_STATUS_INPUT_ERROR, 5, $i)
+		If Not IsString($asEvents[$i][1]) Then Return SetError($__LO_STATUS_INPUT_ERROR, 6, $i)
+
+		$atEvent = $oEvents.getByName($asEvents[$i][0])
+		If Not IsArray($atEvent) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
+
+		$sCurrEvent = ""
+
+		For $j = 0 To UBound($atEvent) - 1
+			If ($atEvent[$j].Name() = "Script") Then
+				$sCurrEvent = $atEvent[$j].Value()
+				ExitLoop
+			EndIf
+		Next
+
+		If ($asEvents[$i][1] = "") And (UBound($atEvent) = 0) Then ; No macro is to be assigned, and none are currently assigned. Skip.
+			ContinueLoop
+
+		Else ; Have to remove a macro, replace it, or a macro is to be assigned.
+			If ($asEvents[$i][1] = $sCurrEvent) Then ; Macro to assign and the current macro are the same, skip it.
+				ContinueLoop
+
+			Else
+				$atProps[1].Value = $asEvents[$i][1]
+				If ($asEvents[$i][1] = "") Then
+					$atProps[0].Value = ""
+
+				Else
+					$atProps[0].Value = "Script"
+				EndIf
+			EndIf
+			; This should work, but throws a COM illegal argument error. It seems properties contained in an array don't work with ReplaceByName/ReplaceByIndex.
+;~ 				$oEvents.replaceByName($asEvents[$i][0], $atProps)
+
+			__LO_EventReplaceScript($oEvents, $asEvents[$i][0], $atProps, $oDoc)
+
+			$atEvent = $oEvents.getByName($asEvents[$i][0])
+			If Not IsArray($atEvent) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
+
+			$sCurrEvent = ""
+
+			For $j = 0 To UBound($atEvent) - 1
+				If ($atEvent[$j].Name() = "Script") Then
+					$sCurrEvent = $atEvent[$j].Value()
+					ExitLoop
+				EndIf
+			Next
+			$iError = ($asEvents[$i][1] = $sCurrEvent) ? ($iError) : (BitOR($iError, 1))
+		EndIf
+	Next
+
+	Return ($iError > 0) ? (SetError($__LO_STATUS_PROP_SETTING_ERROR, $iError, 0)) : (SetError($__LO_STATUS_SUCCESS, 0, 1))
+EndFunc   ;==>_LOCalc_DocEvents
+
+; #FUNCTION# ====================================================================================================================
+; Name ..........: _LOCalc_DocExecuteDispatch
+; Description ...: Executes a command for a document.
+; Syntax ........: _LOCalc_DocExecuteDispatch(ByRef $oDoc, $sDispatch)
+; Parameters ....: $oDoc                - A Document object returned by a previous _LOCalc_DocOpen, _LOCalc_DocConnect, or _LOCalc_DocCreate function.
+;                  $sDispatch           - The Dispatch command to execute. See List of commands below.
+; Return values .: Success: 1
+;                  @Error: 0, @Extended: 0, Return: 1 = Success. Successfully executed dispatch command.
+;                  Failure: 0 and sets @Error and @Extended to non-zero.
+;                  --Input Errors--
+;                  @Error: 1, @Extended: 1 = $oDoc not an Object.
+;                  @Error: 1, @Extended: 2 = $sDispatch not a String.
+;                  --Initialization Errors--
+;                  @Error: 2, @Extended: 1 = Error creating "com.sun.star.ServiceManager" Object.
+;                  @Error: 2, @Extended: 2 = Error creating "com.sun.star.frame.DispatchHelper" Object.
+; Author ........: donnyh13
+; Modified ......:
+; Remarks .......: A Dispatch is essentially a simulation of the user performing an action, such as pressing Ctrl+A to select all, etc.
+;                  Dispatch Commands:
+;                  - uno:AutomaticCalculation -- Toggle Automatic calculation.
+;                  - uno:Calculate -- Recalculate
+;                  - uno:CalculateHard -- Hard Recalculate
+;                  - uno:FullScreen -- Toggles full screen mode.
+;                  - uno:FreezePanes -- Toggle Freeze Rows and Columns near the current selection.
+;                  - uno:FreezePanesColumn -- Freeze First Column
+;                  - uno:FreezePanesRow -- Freeze First Row
+;                  - uno:HideAllNotes -- Hide all comments
+;                  - uno:ShowAllNotes 	Show All Comments
+;                  - uno:ViewHiddenColRow -- Toggle the indicator for hidden rows and columns
+;                  - uno:ViewRowColumnHeaders -- Toggle Viewing Headers
+;                  - uno:ViewValueHighlighting -- Toggle Value Highlighting
+;                  - uno:Zoom50Percent -- Set the zoom level to 50%.
+;                  - uno:Zoom75Percent -- Set the zoom level to 75%.
+;                  - uno:Zoom100Percent -- Set the zoom level to 100%.
+;                  - uno:Zoom150Percent -- Set the zoom level to 150%.
+;                  - uno:Zoom200Percent -- Set the zoom level to 200%.
+;                  - uno:ZoomMinus -- Decreases the zoom value to the next increment down.
+;                  - uno:ZoomPlus -- Increases the zoom value to the next increment up.
+;                  - uno:ZoomPageWidth -- Set zoom to fit page width.
+;                  - uno:ZoomPage -- Set zoom to fit page.
+;                  - uno:CursorEndOfScreen -- Move cursor to bottom of screen in the current row
+;                  - uno:CursorTopOfScreen -- Move cursor to top of screen in the current row
+;                  - uno:GoToCurrentCell -- Go To Currently selected Cell
+;                  - uno:JumpToNextUnprotected -- Jump To Next Unprotected Cell to the right
+;                  - uno:JumpToPreviousUnprotected -- Jump To Previous Unprotected Cell to the left
+;                  - uno:JumpToNextCell -- Jump to next cell below
+;                  - uno:JumpToPreviousCell -- Jump to previous cell above
+;                  - uno:InsertCellsDown -- Insert a row below the current selection
+;                  - uno:InsertCellsRight -- Insert Cells Right -- Doesn't seem to do anything?
+;                  - uno:InsertCurrentDate -- Insert a Date Field
+;                  - uno:InsertCurrentTime -- Insert a Time Field
+;                  - uno:Copy -- Simulates Ctrl+C, copies selected data to the clipboard. Data must be selected.
+;                  - uno:Cut -- Simulates Ctrl+X, cuts selected data, placing it into the clipboard. Data must be selected.
+;                  - uno:Paste -- Pastes the data out of the clipboard. Simulating Ctrl+V.
+;                  - uno:PasteUnformatted -- Pastes the data out of the clipboard unformatted.
+;                  - uno:PasteAsLink -- Paste as a link to a Sheet/Cell
+;                  - uno:PasteOnlyFormula -- Paste only formulas
+;                  - uno:PasteOnlyText -- Paste only text
+;                  - uno:PasteOnlyValue -- Paste only numerical values
+;                  - uno:PasteTextImportDialog -- Paste and open a paste as dialog
+;                  - uno:PasteTransposed -- Paste transposed.
+;                  - uno:SelectAll -- Simulates Ctrl+A being pressed at the Cursor location.
+; Related .......: _LOCalc_DocSelectionSet, _LOCalc_DocSelectionSetMulti
+; Link ..........:
+; Example .......: Yes
+; ===============================================================================================================================
+Func _LOCalc_DocExecuteDispatch(ByRef $oDoc, $sDispatch)
+	Local $oCOM_ErrorHandler = ObjEvent("AutoIt.Error", __LOCalc_InternalComErrorHandler)
+	#forceref $oCOM_ErrorHandler
+
+	Local $aArray[0]
+	Local $oServiceManager, $oDispatcher
+
+	If Not IsObj($oDoc) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
+	If Not IsString($sDispatch) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
+
+	$oServiceManager = __LO_ServiceManager()
+	If Not IsObj($oServiceManager) Then Return SetError($__LO_STATUS_INIT_ERROR, 1, 0)
+
+	$oDispatcher = $oServiceManager.createInstance("com.sun.star.frame.DispatchHelper")
+	If Not IsObj($oDispatcher) Then Return SetError($__LO_STATUS_INIT_ERROR, 2, 0)
+
+	$sDispatch = StringRegExpReplace($sDispatch, "^\s*\.", "") ; Remove any leading dots to prevent errors.
+
+	$oDispatcher.executeDispatch($oDoc.CurrentController(), "." & $sDispatch, "", 0, $aArray)
+
+	Return SetError($__LO_STATUS_SUCCESS, 0, 1)
+EndFunc   ;==>_LOCalc_DocExecuteDispatch
 
 ; #FUNCTION# ====================================================================================================================
 ; Name ..........: _LOCalc_DocExport
@@ -1624,7 +1809,7 @@ EndFunc   ;==>_LOCalc_DocSelectionGet
 
 ; #FUNCTION# ====================================================================================================================
 ; Name ..........: _LOCalc_DocSelectionPaste
-; Description ...: Inserts a ParObjCopy Object at the current ViewCursor location.
+; Description ...: Inserts a ParObjCopy Object at the current Cursor location.
 ; Syntax ........: _LOCalc_DocSelectionPaste(ByRef $oDoc, ByRef $oData)
 ; Parameters ....: $oDoc                - A Document object returned by a previous _LOCalc_DocOpen, _LOCalc_DocConnect, or _LOCalc_DocCreate function.
 ;                  $oData               - A Object returned from _LOCalc_DocSelectionCopy to insert.

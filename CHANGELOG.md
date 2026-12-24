@@ -11,7 +11,8 @@ Go to [legend](#legend---types-of-changes) for further information about the typ
 
 |  Version         |  Changes                           |  Download                   |   Released     |  Compare on GitHub         |
 |:-----------------|:----------------------------------:|:---------------------------:|:--------------:|:---------------------------|
-|    **v0.11.0**   | [Change Log](#0110---2027)         | [v0.11.0][v0.11.0]          | _Unreleased_   | [Compare][v0.11.0-Compare] |
+|    **v2.0.0**    | [Change Log](#200---2027)          | [v2.0.0][v2.0.0]            | _unreleased_   | [Compare][v2.0.0-Compare]  |
+|    **v1.0.0**    | [Change Log](#100---2026-11-18)    | [v1.0.0][v1.0.0]            | 2026-11-18     | [Compare][v1.0.0-Compare]  |
 |    **v0.10.0**   | [Change Log](#0100---2026-08-23)   | [v0.10.0][v0.10.0]          | 2026-08-23     | [Compare][v0.10.0-Compare] |
 |    **v0.9.1**    | [Change Log](#091---2023-10-28)    | [v0.9.1][v0.9.1]            | 2023-10-28     | [Compare][v0.9.1-Compare]  |
 |    **v0.9.0**    | [Change Log](#090---2023-10-28)    | [v0.9.0][v0.9.0]            | 2023-10-28     | [Compare][v0.9.0-Compare]  |
@@ -19,15 +20,338 @@ Go to [legend](#legend---types-of-changes) for further information about the typ
 |    **v0.0.0.2**  | [Change Log](#0002---2023-07-16)   | [v0.0.0.2][v0.0.0.2]        | 2023-07-16     | [Compare][v0.0.0.2-Compare]|
 |    **v0.0.0.1**  | [Change Log](#0001---2023-07-02)   | [v0.0.0.1][v0.0.0.1]        | 2023-07-02     |                            |
 
-## [0.11.0] - 2027
+## [2.0.0] - 2027
+
+### LibreOfficeUDF
+
+#### Changed
+
+- Modified CHM maker to produce clearer error description formatting.
+
+#### Styled
+
+- Fixed a few headers with bad error description formatting.
 
 ### LibreOfficeBase
+
+#### Changed
+
+- Removed $sSaveName and automatic saving to a location for previously unsaved Documents from `_LOBase_DocClose`.
+
+### LibreOfficeCalc
+
+#### Added
+
+- $LOC_ALIGN_HORI_*
+- $LOC_ALIGN_VERT_*
+- $LOC_FRAME_TARGET_*
+- Form Constants:
+  - $LOC_FORM_CONTENT_TYPE_*
+  - $LOC_FORM_CON_BORDER_*
+  - $LOC_FORM_CON_CHKBX_STATE_*
+  - $LOC_FORM_CON_DATE_FRMT_*
+  - $LOC_FORM_CON_EVENT_*
+  - $LOC_FORM_CON_IMG_ALIGN_*
+  - $LOC_FORM_CON_IMG_BTN_SCALE_*
+  - $LOC_FORM_CON_MOUSE_SCROLL_*
+  - $LOC_FORM_CON_PUSH_CMD_*
+  - $LOC_FORM_CON_SCROLL_*
+  - $LOC_FORM_CON_SOURCE_TYPE_*
+  - $LOC_FORM_CON_SPINSCROLL_ORIENT_*
+  - $LOC_FORM_CON_TIME_FRMT_*
+  - $LOC_FORM_CON_TXT_TYPE_*
+  - $LOC_FORM_CON_TYPE_*
+  - $LOC_FORM_CYCLE_MODE_*
+  - $LOC_FORM_EVENT_*
+  - $LOC_FORM_NAV_BAR_MODE_*
+  - $LOC_FORM_SUBMIT_ENCODING_*
+  - $LOC_FORM_SUBMIT_METHOD_*
+- _LOCalc_DateStructCreate
+- _LOCalc_DateStructModify
+- _LOCalc_DocExecuteDispatch
+- _LOCalc_FontDescCreate
+- _LOCalc_FontDescEdit
+- __LOCalc_DateStructCompare
+- __LOCalc_FormConGetObj
+- __LOCalc_FormConIdentify
+- __LOCalc_FormConSetGetFontDesc
+- Form Functions:
+  - _LOCalc_FormAdd
+  - _LOCalc_FormConCheckBoxData
+  - _LOCalc_FormConCheckBoxGeneral
+  - _LOCalc_FormConCheckBoxState
+  - _LOCalc_FormConComboBoxData
+  - _LOCalc_FormConComboBoxGeneral
+  - _LOCalc_FormConComboBoxValue
+  - _LOCalc_FormConCurrencyFieldData
+  - _LOCalc_FormConCurrencyFieldGeneral
+  - _LOCalc_FormConCurrencyFieldValue
+  - _LOCalc_FormConDateFieldData
+  - _LOCalc_FormConDateFieldGeneral
+  - _LOCalc_FormConDateFieldValue
+  - _LOCalc_FormConDelete
+  - _LOCalc_FormConEvents
+  - _LOCalc_FormConFileSelFieldGeneral
+  - _LOCalc_FormConFileSelFieldValue
+  - _LOCalc_FormConFormattedFieldData
+  - _LOCalc_FormConFormattedFieldGeneral
+  - _LOCalc_FormConFormattedFieldValue
+  - _LOCalc_FormConGetParent
+  - _LOCalc_FormConGroupBoxGeneral
+  - _LOCalc_FormConHiddenGeneral
+  - _LOCalc_FormConImageButtonGeneral
+  - _LOCalc_FormConImageControlData
+  - _LOCalc_FormConImageControlGeneral
+  - _LOCalc_FormConInsert
+  - _LOCalc_FormConLabelGeneral
+  - _LOCalc_FormConListBoxData
+  - _LOCalc_FormConListBoxGeneral
+  - _LOCalc_FormConListBoxGetCount
+  - _LOCalc_FormConListBoxSelection
+  - _LOCalc_FormConNavBarGeneral
+  - _LOCalc_FormConNumericFieldData
+  - _LOCalc_FormConNumericFieldGeneral
+  - _LOCalc_FormConNumericFieldValue
+  - _LOCalc_FormConOptionButtonData
+  - _LOCalc_FormConOptionButtonGeneral
+  - _LOCalc_FormConOptionButtonState
+  - _LOCalc_FormConPatternFieldData
+  - _LOCalc_FormConPatternFieldGeneral
+  - _LOCalc_FormConPatternFieldValue
+  - _LOCalc_FormConPosition
+  - _LOCalc_FormConPushButtonGeneral
+  - _LOCalc_FormConPushButtonState
+  - _LOCalc_FormConScrollbarData
+  - _LOCalc_FormConScrollbarGeneral
+  - _LOCalc_FormConScrollbarValue
+  - _LOCalc_FormConsGetList
+  - _LOCalc_FormConSize
+  - _LOCalc_FormConSpinBtnData
+  - _LOCalc_FormConSpinBtnGeneral
+  - _LOCalc_FormConSpinBtnValue
+  - _LOCalc_FormConTableConCheckBoxData
+  - _LOCalc_FormConTableConCheckBoxGeneral
+  - _LOCalc_FormConTableConColumnAdd
+  - _LOCalc_FormConTableConColumnDelete
+  - _LOCalc_FormConTableConColumnsGetList
+  - _LOCalc_FormConTableConComboBoxData
+  - _LOCalc_FormConTableConComboBoxGeneral
+  - _LOCalc_FormConTableConCurrencyFieldData
+  - _LOCalc_FormConTableConCurrencyFieldGeneral
+  - _LOCalc_FormConTableConDateFieldData
+  - _LOCalc_FormConTableConDateFieldGeneral
+  - _LOCalc_FormConTableConFormattedFieldData
+  - _LOCalc_FormConTableConFormattedFieldGeneral
+  - _LOCalc_FormConTableConGeneral
+  - _LOCalc_FormConTableConListBoxData
+  - _LOCalc_FormConTableConListBoxGeneral
+  - _LOCalc_FormConTableConNumericFieldData
+  - _LOCalc_FormConTableConNumericFieldGeneral
+  - _LOCalc_FormConTableConPatternFieldData
+  - _LOCalc_FormConTableConPatternFieldGeneral
+  - _LOCalc_FormConTableConTextBoxData
+  - _LOCalc_FormConTableConTextBoxGeneral
+  - _LOCalc_FormConTableConTimeFieldData
+  - _LOCalc_FormConTableConTimeFieldGeneral
+  - _LOCalc_FormConTextBoxCreateTextCursor
+  - _LOCalc_FormConTextBoxData
+  - _LOCalc_FormConTextBoxGeneral
+  - _LOCalc_FormConTimeFieldData
+  - _LOCalc_FormConTimeFieldGeneral
+  - _LOCalc_FormConTimeFieldValue
+  - _LOCalc_FormDelete
+  - _LOCalc_FormDocSettings
+  - _LOCalc_FormEvents
+  - _LOCalc_FormGetObjByIndex
+  - _LOCalc_FormParent
+  - _LOCalc_FormPropertiesData
+  - _LOCalc_FormPropertiesGeneral
+  - _LOCalc_FormsGetCount
+  - _LOCalc_FormsGetList
+- Shape functions:
+  - $LOC_SHAPE_LINE_ARROW_TYPE_*
+  - $LOC_SHAPE_LINE_CAP_*
+  - $LOC_SHAPE_LINE_JOINT_*
+  - $LOC_SHAPE_LINE_STYLE_*
+  - $LOC_SHAPE_POINT_TYPE_*
+  - $LOC_SHAPE_TYPE_*
+  - __LOCalc_ColorRemoveAlpha
+  - __LOCalc_CreatePoint
+  - __LOCalc_GetShapeName
+  - __LOCalc_Shape_CreateArrow
+  - __LOCalc_Shape_CreateBasic
+  - __LOCalc_Shape_CreateCallout
+  - __LOCalc_Shape_CreateFlowchart
+  - __LOCalc_Shape_CreateLine
+  - __LOCalc_Shape_CreateStars
+  - __LOCalc_Shape_CreateSymbol
+  - __LOCalc_Shape_GetCustomType
+  - __LOCalc_ShapeArrowStyleName
+  - __LOCalc_ShapeLineStyleName
+  - __LOCalc_ShapePointGetSettings
+  - __LOCalc_ShapePointModify
+  - _LOCalc_ShapeAreaColor
+  - _LOCalc_ShapeAreaFillStyle
+  - _LOCalc_ShapeAreaGradient
+  - _LOCalc_ShapeAreaGradientMulticolor
+  - _LOCalc_ShapeAreaTransparency
+  - _LOCalc_ShapeAreaTransparencyGradient
+  - _LOCalc_ShapeAreaTransparencyGradientMulti
+  - _LOCalc_ShapeDelete
+  - _LOCalc_ShapeExists
+  - _LOCalc_ShapeGetObjByName
+  - _LOCalc_ShapeGetType
+  - _LOCalc_ShapeInsert
+  - _LOCalc_ShapeLineArrowStyles
+  - _LOCalc_ShapeLineProperties
+  - _LOCalc_ShapeName
+  - _LOCalc_ShapePointsAdd
+  - _LOCalc_ShapePointsGetCount
+  - _LOCalc_ShapePointsModify
+  - _LOCalc_ShapePointsRemove
+  - _LOCalc_ShapePosition
+  - _LOCalc_ShapeRotateSlant
+  - _LOCalc_ShapesGetNames
+  - _LOCalc_ShapeSize
+  - _LOCalc_ShapeTextBox
+  - _LOCalc_ShapeTextColumns
+  - _LOCalc_ShapeTextSettings
+
+#### Changed
+
+- Removed $oDoc parameter:
+  - _LOCalc_PageStyleCurrent
+  - _LOCalc_SheetCopy
+  - _LOCalc_SheetMove
+  - _LOCalc_SheetName
+- Add leading dot removal to `_LOCalc_DocExecuteDispatch`.
+- Removed $sSaveName and automatic saving to a location for previously unsaved Documents from `_LOCalc_DocClose`.
+
+### LibreOfficeDraw
+
+#### Changed
+
+- Add leading dot removal to `_LODraw_DocExecuteDispatch`.
+- Removed $sSaveName and automatic saving to a location for previously unsaved Documents from `_LODraw_DocClose`.
+
+### LibreOfficeImpress
+
+#### Changed
+
+- Add leading dot removal to `_LOImpress_DocExecuteDispatch`.
+- Removed $sSaveName and automatic saving to a location for previously unsaved Documents from `_LOImpress_DocClose`.
+
+### LibreOfficeMath
+
+#### Changed
+
+- Add leading dot removal to `_LOMath_DocExecuteDispatch`.
+- Removed $sSaveName and automatic saving to a location for previously unsaved Documents from `_LOMath_DocClose`.
+
+#### Fixed
+
+- Wrong extension in `_LOMath_DocSave` example.
+
+### LibreOfficeWriter
+
+#### Added
+
+- _LOWriter_ShapeTextColumns
+- _LOWriter_ShapeTextSettings
+
+#### Changed
+
+- Add leading dot removal to `_LOWriter_DocExecuteDispatch`.
+- Removed $oDoc parameter:
+  - _LOWriter_ShapeAreaGradient
+  - _LOWriter_ShapeAreaTransparencyGradient
+  - _LOWriter_ShapeDelete
+  - _LOWriter_ShapeName
+- Removed $sSaveName and automatic saving to a location for previously unsaved Documents from `_LOWriter_DocClose`.
+
+#### Fixed
+
+- `_LOWriter_FormParent` and `_LOWriter_FormDelete` were assuming a top-level form's parent was a Document Object, rather than the actual Forms collection Object.
+- Fixed missing Object error check to `_LOWriter_FormAdd`.
+- Missing ByRef in `_LOWriter_ShapeDelete`.
+
+## [1.0.0] - 2026-11-18
+
+### LibreOfficeUDF
+
+#### Added
+
+- _LO_Events
+- __LO_EventReplaceScript
+- __LO_PortableBootstrap (@mLipok)
+
+#### Changed
+
+- Added registry-free initialization for LibreOffice Portable and OpenOffice Portable. (@mLipok, @donnyh13).
+- Added a configurable startup timeout and automatic reconnection using the last successful Portable connection settings. (@mLipok).
+
+#### Fixed
+
+- Typos in Registry keys. (@mLipok).
+- Fixed Portable initialization when the executable path contains spaces. (@mLipok).
+- Initializing OpenOffice portable would fail due to incompatible flags. (@mLipok).
+- Fixed COM initialization errors when using 32-bit OpenOffice Portable alongside installed 64-bit LibreOffice. (@mLipok).
+- Fixed _LO_Terminate() failing to close an instance with only its Start Center open, while preserving protection for open documents. (@mLipok).
+- Fixed explicit registry-free initialization being replaced with the registry-based method and restored rejection of invalid initialization-mode arguments. (@mLipok).
+
+### LibreOfficeBase
+
+#### Added
+
+- _LOBase_DocEvents
 
 #### Documented
 
 - Fixed wrong variables used in error return descriptions.
 
+### LibreOfficeBasic
+
+- Main Basic File
+  - LibreOfficeBasic.au3
+-Individual Basic Module Files
+  - LibreOfficeBasic_Helper.au3
+  - LibreOfficeBasic_Internal.au3
+  - LibreOfficeBasic_Macro.au3
+- Helper  Functions
+  - _LOBasic_ComError_UserFunction
+- Internal Functions
+  - __LOBasic_InternalComErrorHandler
+- Macro Functions
+  - _LOBasic_MacroExecute
+  - _LOBasic_MacroExecuteLinkCreate
+  - _LOBasic_MacroExecuteLinkModify
+  - _LOBasic_MacroLibContainerGetObj
+  - _LOBasic_MacroLibrariesAreModified
+  - _LOBasic_MacroLibrariesGetNames
+  - _LOBasic_MacroLibrariesSave
+  - _LOBasic_MacroLibraryCreate
+  - _LOBasic_MacroLibraryExists
+  - _LOBasic_MacroLibraryHasPassword
+  - _LOBasic_MacroLibraryIsLoaded
+  - _LOBasic_MacroLibraryLoad
+  - _LOBasic_MacroLibraryPasswordChange
+  - _LOBasic_MacroLibraryPasswordIsVerified
+  - _LOBasic_MacroLibraryPasswordVerify
+  - _LOBasic_MacroLibraryRemove
+  - _LOBasic_MacroLibraryRename
+  - _LOBasic_MacroModuleCreate
+  - _LOBasic_MacroModuleExists
+  - _LOBasic_MacroModuleMacros
+  - _LOBasic_MacroModuleRemove
+  - _LOBasic_MacroModuleRename
+  - _LOBasic_MacroModulesGetNames
+
 ### LibreOfficeCalc
+
+#### Added
+
+- _LOCalc_DocEvents
+- _LOCalc_SheetEvents
 
 #### Changed
 
@@ -134,6 +458,7 @@ Go to [legend](#legend---types-of-changes) for further information about the typ
   - _LODraw_DocClose
   - _LODraw_DocConnect
   - _LODraw_DocCreate
+  - _LODraw_DocEvents
   - _LODraw_DocExecuteDispatch
   - _LODraw_DocExport
   - _LODraw_DocGetName
@@ -564,6 +889,7 @@ Go to [legend](#legend---types-of-changes) for further information about the typ
   - _LOImpress_DocClose
   - _LOImpress_DocConnect
   - _LOImpress_DocCreate
+  - _LOImpress_DocEvents
   - _LOImpress_DocExecuteDispatch
   - _LOImpress_DocExport
   - _LOImpress_DocGetName
@@ -859,6 +1185,7 @@ Go to [legend](#legend---types-of-changes) for further information about the typ
   - _LOImpress_SlideMasterFormat
   - _LOImpress_SlideMasterGetObjByIndex
   - _LOImpress_SlideMasterGetObjByName
+  - _LOImpress_SlideMasterIsInUse
   - _LOImpress_SlideMasterMargins
   - _LOImpress_SlideMasterName
   - _LOImpress_SlideMasterNotesGetObj
@@ -985,7 +1312,95 @@ Go to [legend](#legend---types-of-changes) for further information about the typ
   - $LOI_PATHCONV_*
   - $LOI_COLOR_*
 
+### LibreOfficeMath
+
+#### Added
+
+- Main Math File
+  - LibreOfficeMath.au3
+-Individual Math Module Files
+  - LibreOfficeMath_Constants.au3
+  - LibreOfficeMath_Doc.au3
+  - LibreOfficeMath_Helper.au3
+  - LibreOfficeMath_Internal.au3
+  - LibreOfficeMath_Math.au3
+- Constants
+  - $LOM_CHAR_POSTURE_*
+  - $LOM_CHAR_WEIGHT_*
+  - $LOM_FMT_FONT_KIND_*
+  - $LOM_FORMULA_ALIGN_HORI_*
+- Document Functions
+  - _LOMath_DocClose
+  - _LOMath_DocConnect
+  - _LOMath_DocCreate
+  - _LOMath_DocEvents
+  - _LOMath_DocExecuteDispatch
+  - _LOMath_DocExport
+  - _LOMath_DocGetName
+  - _LOMath_DocGetPath
+  - _LOMath_DocHasPath
+  - _LOMath_DocIsActive
+  - _LOMath_DocIsModified
+  - _LOMath_DocIsReadOnly
+  - _LOMath_DocMaximize
+  - _LOMath_DocMinimize
+  - _LOMath_DocOpen
+  - _LOMath_DocPosAndSize
+  - _LOMath_DocRedo
+  - _LOMath_DocRedoClear
+  - _LOMath_DocRedoCurActionTitle
+  - _LOMath_DocRedoGetAllActionTitles
+  - _LOMath_DocRedoIsPossible
+  - _LOMath_DocSave
+  - _LOMath_DocSaveAs
+  - _LOMath_DocToFront
+  - _LOMath_DocUndo
+  - _LOMath_DocUndoClear
+  - _LOMath_DocUndoCurActionTitle
+  - _LOMath_DocUndoGetAllActionTitles
+  - _LOMath_DocUndoIsPossible
+  - _LOMath_DocVisible
+- Helper Functions
+  - _LOMath_ComError_UserFunction
+  - _LOMath_FontExists
+  - _LOMath_FontsGetNames
+- Internal Functions
+  - __LOMath_FilterNameGet
+  - __LOMath_InternalComErrorHandler
+- Math Functions
+  - _LOMath_MathFormatAlignment
+  - _LOMath_MathFormatFonts
+  - _LOMath_MathFormatFontSizes
+  - _LOMath_MathFormatSpacing
+  - _LOMath_MathFormatSpacingBorders
+  - _LOMath_MathFormatSpacingBrackets
+  - _LOMath_MathFormatSpacingFractionBars
+  - _LOMath_MathFormatSpacingFractions
+  - _LOMath_MathFormatSpacingIndexes
+  - _LOMath_MathFormatSpacingLimits
+  - _LOMath_MathFormatSpacingMatrices
+  - _LOMath_MathFormatSpacingOperators
+  - _LOMath_MathFormatSpacingSymbols
+  - _LOMath_MathFormula
+  - _LOMath_MathTextMode
+
 ### LibreOfficeWriter
+
+#### Added
+
+- _LOWriter_DocEvents
+- _LOWriter_FormEvents
+- _LOWriter_FormConEvents
+- Form Event constants:
+  - $LOW_FORM_CON_EVENT_*
+  - $LOW_FORM_EVENT_*
+
+#### Changed
+
+- Added support to `_LOWriter_CursorGoToRange` to go to Paragraph or paragraph section Objects.
+- Added ability to `_LOWriter_CursorParObjCreateList` to retrieve Paragraph Objects for only those within a cursor selection.
+- Added Form Hidden Control support.
+- New Form Control type Variable, `$LOW_FORM_CON_TYPE_HIDDEN_CONTROL`.
 
 #### Documented
 
@@ -995,6 +1410,7 @@ Go to [legend](#legend---types-of-changes) for further information about the typ
 
 - Forgot to update name after renaming internal line name from "Line Style 9" to "Sparse Dash".
 - Fixed missing variable in Null check, would cause unexpected behaviour. `_LOWriter_ImageOptionsName`.
+- `_LOWriter_FormAdd` Wrong temporary name was being applied to new forms, possibly returning and renaming the wrong form.
 
 ## [0.10.0] - 2026-08-23
 
@@ -3945,14 +4361,16 @@ Thanks @danp2 and @Sven-Seyfert. All above mentioned MD documents were based on 
 
 ---
 
-[v0.11.0-Compare]: https://github.com/donnyh13/Au3LibreOffice/compare/v0.10.0...main
+[v2.0.0-Compare]: https://github.com/donnyh13/Au3LibreOffice/compare/v1.0.0...main
+[v1.0.0-Compare]: https://github.com/donnyh13/Au3LibreOffice/compare/v0.10.0...v1.0.0
 [v0.10.0-Compare]: https://github.com/donnyh13/Au3LibreOffice/compare/v0.9.1...v0.10.0
 [v0.9.1-Compare]: https://github.com/donnyh13/Au3LibreOffice/compare/v0.9.0...v0.9.1
 [v0.9.0-Compare]: https://github.com/donnyh13/Au3LibreOffice/compare/v0.0.0.3...v0.9.0
 [v0.0.0.3-Compare]: https://github.com/donnyh13/Au3LibreOffice/compare/v0.0.0.2...v0.0.0.3
 [v0.0.0.2-Compare]: https://github.com/donnyh13/Au3LibreOffice/compare/v0.0.0.1...v0.0.0.2
 
-[v0.11.0]: https://github.com/donnyh13/Au3LibreOffice
+[v2.0.0]: https://github.com/donnyh13/Au3LibreOffice
+[v1.0.0]: https://github.com/donnyh13/Au3LibreOffice/releases/tag/v1.0.0
 [v0.10.0]: https://github.com/donnyh13/Au3LibreOffice/releases/tag/v0.10.0
 [v0.9.1]: https://github.com/donnyh13/Au3LibreOffice/releases/tag/v0.9.1
 [v0.9.0]: https://github.com/donnyh13/Au3LibreOffice/releases/tag/v0.9.0

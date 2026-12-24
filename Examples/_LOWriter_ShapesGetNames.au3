@@ -33,7 +33,6 @@ Func Example()
 		$sShapes &= "Shape Name: " & $asShapes[$i][0] & @TAB & "Shape type: " & $asShapes[$i][1] & @CRLF
 	Next
 
-	; Display the available Undo action titles.
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "The Document contains the following Shapes:" & @CRLF & $sShapes)
 
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "Press ok to close the document.")

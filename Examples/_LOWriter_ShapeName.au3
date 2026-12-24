@@ -21,17 +21,17 @@ Func Example()
 	If @error Then _ERROR($oDoc, "Failed to create a Shape. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	; Retrieve the current Shape name
-	$sName = _LOWriter_ShapeName($oDoc, $oShape)
+	$sName = _LOWriter_ShapeName($oShape)
 	If @error Then _ERROR($oDoc, "Failed to retrieve Shape name. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "The Shape's current name is: " & $sName)
 
 	; Change the Shape's name to "AutoIt Test"
-	$sName = _LOWriter_ShapeName($oDoc, $oShape, "AutoIt Test")
+	$sName = _LOWriter_ShapeName($oShape, "AutoIt Test")
 	If @error Then _ERROR($oDoc, "Failed to modify Shape name. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	; Retrieve the current Shape name
-	$sName = _LOWriter_ShapeName($oDoc, $oShape)
+	$sName = _LOWriter_ShapeName($oShape)
 	If @error Then _ERROR($oDoc, "Failed to retrieve Shape name. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "The Shape's new name is: " & $sName)

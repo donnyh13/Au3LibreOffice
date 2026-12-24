@@ -27,6 +27,7 @@
 ; _LODraw_DocClose
 ; _LODraw_DocConnect
 ; _LODraw_DocCreate
+; _LODraw_DocEvents
 ; _LODraw_DocExecuteDispatch
 ; _LODraw_DocExport
 ; _LODraw_DocGetName
@@ -74,96 +75,49 @@
 ; #FUNCTION# ====================================================================================================================
 ; Name ..........: _LODraw_DocClose
 ; Description ...: Close an existing Draw Document, returning its save path if applicable.
-; Syntax ........: _LODraw_DocClose(ByRef $oDoc[, $bSaveChanges = True[, $sSaveName = ""[, $bDeliverOwnership = True]]])
+; Syntax ........: _LODraw_DocClose(ByRef $oDoc[, $bSaveChanges = True[, $bDeliverOwnership = True]])
 ; Parameters ....: $oDoc                - A Document object returned by a previous _LODraw_DocOpen, _LODraw_DocConnect, or _LODraw_DocCreate function.
-;                  $bSaveChanges        - [optional] Default is True. If True, saves changes if any were made before closing. See remarks.
-;                  $sSaveName           - [optional] Default is "". The file name to save the file as, if the file hasn't been saved before. See Remarks.
+;                  $bSaveChanges        - [optional] Default is True. If True, saves changes if any were made before closing.
 ;                  $bDeliverOwnership   - [optional] Default is True. If True, deliver ownership of the document Object from the script to LibreOffice, recommended is True.
 ; Return values .: Success: String
-;                  @Error: 0, @Extended: 1, Return: String = Success, Document was successfully closed, and was saved to the returned file Path.
-;                  @Error: 0, @Extended: 2, Return: String = Success, Document was successfully closed, document's changes were saved to its existing location.
-;                  @Error: 0, @Extended: 3, Return: String = Success, Document was successfully closed, document either had no changes to save, or $bSaveChanges was called with False. If document had a save location, or if document was saved to a location, it is returned, else an empty string is returned.
+;                  @Error: 0, @Extended: 0, Return: String = Success, Document was successfully closed. If document had a save location, it is returned, else an empty string is returned.
 ;                  Failure: 0 and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
 ;                  @Error: 1, @Extended: 1 = $oDoc not an Object.
 ;                  @Error: 1, @Extended: 2 = $bSaveChanges not a Boolean.
-;                  @Error: 1, @Extended: 3 = $sSaveName not a String.
+;                  @Error: 1, @Extended: 3 = $bSaveChanges called with True, and Document hasn't been saved to a location.
 ;                  @Error: 1, @Extended: 4 = $bDeliverOwnership not a Boolean.
-;                  --Initialization Errors--
-;                  @Error: 2, @Extended: 1 = Error while creating Filter Name properties.
 ;                  --Processing Errors--
-;                  @Error: 3, @Extended: 1 = Path Conversion to L.O. URL Failed.
-;                  @Error: 3, @Extended: 2 = Error while retrieving Filter Name.
-;                  @Error: 3, @Extended: 3 = Failed to close Document.
+;                  @Error: 3, @Extended: 1 = Failed to close Document.
 ; Author ........: donnyh13
 ; Modified ......:
-; Remarks .......: If $bSaveChanges is True and the document hasn't been saved yet, the document is saved to the desktop.
-;                  If $sSaveName is undefined, it is saved as an .odg document to the desktop, named Year-Month-Day_Hour-Minute-Second.odg. $sSaveName may be a name only without an extension, in which case the file will be saved in .odg format. Or you may define your own format by including an extension, such as "Test.ppt"
+; Remarks .......:
 ; Related .......: _LODraw_DocOpen, _LODraw_DocConnect, _LODraw_DocCreate, _LODraw_DocSaveAs, _LODraw_DocSave
 ; Link ..........:
 ; Example .......: Yes
 ; ===============================================================================================================================
-Func _LODraw_DocClose(ByRef $oDoc, $bSaveChanges = True, $sSaveName = "", $bDeliverOwnership = True)
+Func _LODraw_DocClose(ByRef $oDoc, $bSaveChanges = True, $bDeliverOwnership = True)
 	Local $oCOM_ErrorHandler = ObjEvent("AutoIt.Error", __LODraw_InternalComErrorHandler)
 	#forceref $oCOM_ErrorHandler
 
-	Local $sDocPath = "", $sSavePath, $sFilterName
-	Local $aArgs[1]
+	Local $sDocPath = ""
 
 	If Not IsObj($oDoc) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
 	If Not IsBool($bSaveChanges) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
-	If Not IsString($sSaveName) Then Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0)
+	If $bSaveChanges And Not $oDoc.hasLocation() Then Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0)
 	If Not IsBool($bDeliverOwnership) Then Return SetError($__LO_STATUS_INPUT_ERROR, 4, 0)
 
-	If Not $oDoc.hasLocation() And ($bSaveChanges = True) Then
-		$sSavePath = @DesktopDir & "\"
-		If ($sSaveName = "") Or ($sSaveName = " ") Then
-			$sSaveName = @YEAR & "-" & @MON & "-" & @MDAY & "_" & @HOUR & "-" & @MIN & "-" & @SEC & ".odg"
-			$sFilterName = "draw8"
-		EndIf
-
-		$sSavePath = _LO_PathConvert($sSavePath & $sSaveName, 1)
-		If @error Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 1, 0)
-
-		If $sFilterName = "" Then $sFilterName = __LODraw_FilterNameGet($sSavePath)
-		If @error Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
-
-		$aArgs[0] = __LO_SetPropertyValue("FilterName", $sFilterName)
-		If @error Then Return SetError($__LO_STATUS_INIT_ERROR, 1, 0)
-	EndIf
-
-	If ($bSaveChanges = True) Then
-		If $oDoc.hasLocation() Then
-			$oDoc.store()
-			$sDocPath = _LO_PathConvert($oDoc.getURL(), $LO_PATHCONV_PCPATH_RETURN)
-			$oDoc.Close($bDeliverOwnership)
-
-			If Not __LO_IsObjInvalid($oDoc) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
-
-			$oDoc = Null
-
-			Return SetError($__LO_STATUS_SUCCESS, 2, $sDocPath)
-
-		Else
-			$oDoc.storeAsURL($sSavePath, $aArgs)
-			$oDoc.Close($bDeliverOwnership)
-
-			If Not __LO_IsObjInvalid($oDoc) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
-
-			$oDoc = Null
-
-			Return SetError($__LO_STATUS_SUCCESS, 1, _LO_PathConvert($sSavePath, $LO_PATHCONV_PCPATH_RETURN))
-		EndIf
-	EndIf
+	If $bSaveChanges Then $oDoc.store()
 
 	If $oDoc.hasLocation() Then $sDocPath = _LO_PathConvert($oDoc.getURL(), $LO_PATHCONV_PCPATH_RETURN)
+
 	$oDoc.Close($bDeliverOwnership)
 
-	If Not __LO_IsObjInvalid($oDoc) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
+	If Not __LO_IsObjInvalid($oDoc) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 1, 0)
 
 	$oDoc = Null
 
-	Return SetError($__LO_STATUS_SUCCESS, 3, $sDocPath)
+	Return SetError($__LO_STATUS_SUCCESS, 0, $sDocPath)
 EndFunc   ;==>_LODraw_DocClose
 
 ; #FUNCTION# ====================================================================================================================
@@ -389,6 +343,148 @@ Func _LODraw_DocCreate($bForceNew = True, $bHidden = False)
 EndFunc   ;==>_LODraw_DocCreate
 
 ; #FUNCTION# ====================================================================================================================
+; Name ..........: _LODraw_DocEvents
+; Description ...: Set or Retrieve Events for a Document.
+; Syntax ........: _LODraw_DocEvents(ByRef $oDoc[, $asEvents = Null])
+; Parameters ....: $oDoc                - A Document object returned by a previous _LODraw_DocOpen, _LODraw_DocConnect, or _LODraw_DocCreate function.
+;                  $asEvents            - [optional] Default is Null. A two columned array of event settings. See remarks.
+; Return values .: Success: 1 or Array.
+;                  @Error: 0, @Extended: 0, Return: 1 = Success. Settings were successfully set.
+;                  @Error: 0, @Extended: ?, Return: Array = Success. All optional parameters were called with Null, returning current events as a two columned Array. @Extended set to number of events.
+;                  Failure: 0 and sets @Error and @Extended to non-zero.
+;                  --Input Errors--
+;                  @Error: 1, @Extended: 1 = $oDoc not an Object.
+;                  @Error: 1, @Extended: 2 = $asEvents not an array.
+;                  @Error: 1, @Extended: 3 = $asEvents does not contain 2 columns.
+;                  @Error: 1, @Extended: 4 = Event type value in $asEvents not a String. Returning problem element's index.
+;                  @Error: 1, @Extended: 5 = Event type in $asEvents not supported. Returning problem element's index.
+;                  @Error: 1, @Extended: 6 = Macro execution link in $asEvents not a String. Returning problem element's index.
+;                  --Processing Errors--
+;                  @Error: 3, @Extended: 1 = Failed to retrieve Events Object.
+;                  @Error: 3, @Extended: 2 = Failed to retrieve array of event names.
+;                  @Error: 3, @Extended: 3 = Failed to retrieve event array.
+;                  --Property Setting Errors--
+;                  @Error: 4, @Extended: ? = Some settings were not successfully set. Use BitAND to test @Extended for following values:
+;                  |                               1 = Error setting $asEvents
+; Author ........: donnyh13
+; Modified ......:
+; Remarks .......: This function temporarily inserts a macro into the document in order to modify Event values.
+;                  The expected array must contain two columns, with values in the following order:
+;                  - $aArray[0][0] is the event type name as a string.
+;                  - $aArray[0][1] is the macro execution string returned by a previous _LOBasic_MacroExecuteLinkCreate function. Pass an empty string to disable an event.
+;                  To retrieve the current value(s): Omit all optional parameters, or pass Null for each parameter.
+; Related .......: _LO_Events
+; Link ..........:
+; Example .......: Yes
+; ===============================================================================================================================
+Func _LODraw_DocEvents(ByRef $oDoc, $asEvents = Null)
+	Local $oCOM_ErrorHandler = ObjEvent("AutoIt.Error", __LODraw_InternalComErrorHandler)
+	#forceref $oCOM_ErrorHandler
+
+	Local Const $__UBOUND_COLUMNS = 2
+	Local $iError = 0
+	Local $oEvents
+	Local $sCurrEvent
+	Local $asEventNames, $asCurrEvents[0][2]
+	Local $atEvent, $atProps[2]
+
+	If Not IsObj($oDoc) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
+
+	$oEvents = $oDoc.getEvents()
+	If Not IsObj($oEvents) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 1, 0)
+
+	If __LO_VarsAreNull($asEvents) Then
+		$asEventNames = $oEvents.getElementNames()
+		If Not IsArray($asEventNames) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
+
+		ReDim $asCurrEvents[UBound($asEventNames)][2]
+
+		For $i = 0 To UBound($asCurrEvents) - 1
+			Sleep((IsInt($i / $__LODCONST_SLEEP_DIV) ? (10) : (0)))
+
+			$asCurrEvents[$i][0] = $asEventNames[$i]
+
+			$atEvent = $oEvents.getByName($asEventNames[$i])
+			If Not IsArray($atEvent) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
+
+			For $j = 0 To UBound($atEvent) - 1
+				If ($atEvent[$j].Name() = "Script") Then
+					$asCurrEvents[$i][1] = $atEvent[$j].Value()
+					ContinueLoop 2
+				EndIf
+			Next
+
+			$asCurrEvents[$i][1] = "" ; Set macro value to an empty string if no macro was found.
+		Next
+
+		Return SetError($__LO_STATUS_SUCCESS, UBound($asCurrEvents), $asCurrEvents)
+	EndIf
+
+	If Not IsArray($asEvents) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
+	If (UBound($asEvents, $__UBOUND_COLUMNS) <> 2) Then Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0)
+
+	$atProps[0] = __LO_SetPropertyValue("EventType", "Script")
+	$atProps[1] = __LO_SetPropertyValue("Script", "")
+
+	For $i = 0 To UBound($asEvents) - 1
+		Sleep((IsInt($i / $__LODCONST_SLEEP_DIV) ? (10) : (0)))
+
+		If Not IsString($asEvents[$i][0]) Then Return SetError($__LO_STATUS_INPUT_ERROR, 4, $i)
+		If Not $oEvents.hasByName($asEvents[$i][0]) Then Return SetError($__LO_STATUS_INPUT_ERROR, 5, $i)
+		If Not IsString($asEvents[$i][1]) Then Return SetError($__LO_STATUS_INPUT_ERROR, 6, $i)
+
+		$atEvent = $oEvents.getByName($asEvents[$i][0])
+		If Not IsArray($atEvent) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
+
+		$sCurrEvent = ""
+
+		For $j = 0 To UBound($atEvent) - 1
+			If ($atEvent[$j].Name() = "Script") Then
+				$sCurrEvent = $atEvent[$j].Value()
+				ExitLoop
+			EndIf
+		Next
+
+		If ($asEvents[$i][1] = "") And (UBound($atEvent) = 0) Then ; No macro is to be assigned, and none are currently assigned. Skip.
+			ContinueLoop
+
+		Else ; Have to remove a macro, replace it, or a macro is to be assigned.
+			If ($asEvents[$i][1] = $sCurrEvent) Then ; Macro to assign and the current macro are the same, skip it.
+				ContinueLoop
+
+			Else
+				$atProps[1].Value = $asEvents[$i][1]
+				If ($asEvents[$i][1] = "") Then
+					$atProps[0].Value = ""
+
+				Else
+					$atProps[0].Value = "Script"
+				EndIf
+			EndIf
+			; This should work, but throws a COM illegal argument error. It seems properties contained in an array don't work with ReplaceByName/ReplaceByIndex.
+;~ 				$oEvents.replaceByName($asEvents[$i][0], $atProps)
+
+			__LO_EventReplaceScript($oEvents, $asEvents[$i][0], $atProps, $oDoc)
+
+			$atEvent = $oEvents.getByName($asEvents[$i][0])
+			If Not IsArray($atEvent) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
+
+			$sCurrEvent = ""
+
+			For $j = 0 To UBound($atEvent) - 1
+				If ($atEvent[$j].Name() = "Script") Then
+					$sCurrEvent = $atEvent[$j].Value()
+					ExitLoop
+				EndIf
+			Next
+			$iError = ($asEvents[$i][1] = $sCurrEvent) ? ($iError) : (BitOR($iError, 1))
+		EndIf
+	Next
+
+	Return ($iError > 0) ? (SetError($__LO_STATUS_PROP_SETTING_ERROR, $iError, 0)) : (SetError($__LO_STATUS_SUCCESS, 0, 1))
+EndFunc   ;==>_LODraw_DocEvents
+
+; #FUNCTION# ====================================================================================================================
 ; Name ..........: _LODraw_DocExecuteDispatch
 ; Description ...: Executes a command for a document.
 ; Syntax ........: _LODraw_DocExecuteDispatch(ByRef $oDoc, $sDispatch)
@@ -461,6 +557,8 @@ Func _LODraw_DocExecuteDispatch(ByRef $oDoc, $sDispatch)
 
 	$oDispatcher = $oServiceManager.createInstance("com.sun.star.frame.DispatchHelper")
 	If Not IsObj($oDispatcher) Then Return SetError($__LO_STATUS_INIT_ERROR, 2, 0)
+
+	$sDispatch = StringRegExpReplace($sDispatch, "^\s*\.", "") ; Remove any leading dots to prevent errors.
 
 	$oDispatcher.executeDispatch($oDoc.CurrentController(), "." & $sDispatch, "", 0, $aArray)
 

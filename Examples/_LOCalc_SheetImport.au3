@@ -50,14 +50,14 @@ Func Example()
 	If @error Then _ERROR($oDoc, $oDoc2, "Failed to Create a new Calc Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	; Import the Sheet "New Sheet" from Document 1 into this Document, I'll use a function to retrieve the Sheet's name, but I could also just call the Sheet name as "New Sheet"
-	$oSheet2 = _LOCalc_SheetImport($oDoc, $oDoc2, _LOCalc_SheetName($oDoc, $oSheet))
+	$oSheet2 = _LOCalc_SheetImport($oDoc, $oDoc2, _LOCalc_SheetName($oSheet))
 	If @error Then _ERROR($oDoc, $oDoc2, "Failed to import Calc Sheet. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	; Activate the new Sheet
 	_LOCalc_SheetActive($oDoc2, $oSheet2)
 	If @error Then _ERROR($oDoc, $oDoc2, "Failed to activate Sheet. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	MsgBox($MB_OK + $MB_TOPMOST, Default, "I have imported the Sheet from Document 1 into Document 2, the new sheet is called: " & _LOCalc_SheetName($oDoc2, $oSheet2))
+	MsgBox($MB_OK + $MB_TOPMOST, Default, "I have imported the Sheet from Document 1 into Document 2, the new sheet is called: " & _LOCalc_SheetName($oSheet2))
 
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "Press ok to close the document.")
 

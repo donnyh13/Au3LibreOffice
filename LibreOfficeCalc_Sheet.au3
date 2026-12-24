@@ -33,6 +33,7 @@
 ; _LOCalc_SheetDetectiveInvalidData
 ; _LOCalc_SheetDetectivePrecedent
 ; _LOCalc_SheetDetectiveTraceError
+; _LOCalc_SheetEvents
 ; _LOCalc_SheetExists
 ; _LOCalc_SheetGetObjByName
 ; _LOCalc_SheetGetObjByPosition
@@ -172,24 +173,23 @@ EndFunc   ;==>_LOCalc_SheetAdd
 ; #FUNCTION# ====================================================================================================================
 ; Name ..........: _LOCalc_SheetCopy
 ; Description ...: Create a copy of a particular Sheet.
-; Syntax ........: _LOCalc_SheetCopy(ByRef $oDoc, ByRef $oSheet[, $sNewName = Null[, $iPosition = Null]])
-; Parameters ....: $oDoc                - A Document object returned by a previous _LOCalc_DocOpen, _LOCalc_DocConnect, or _LOCalc_DocCreate function.
-;                  $oSheet              - A Sheet object returned by a previous _LOCalc_SheetAdd, _LOCalc_SheetActive, _LOCalc_SheetCopy, or _LOCalc_SheetGetObjByName function.
+; Syntax ........: _LOCalc_SheetCopy(ByRef $oSheet[, $sNewName = Null[, $iPosition = Null]])
+; Parameters ....: $oSheet              - A Sheet object returned by a previous _LOCalc_SheetAdd, _LOCalc_SheetActive, _LOCalc_SheetCopy, or _LOCalc_SheetGetObjByName function.
 ;                  $sNewName            - [optional] Default is Null. The name to assign to the newly copied Sheet.
 ;                  $iPosition           - [optional] Default is Null. The position to place the copied sheet at. 0 = the beginning.
 ; Return values .: Success: Object
 ;                  @Error: 0, @Extended: 0, Return: Object = Success. Successfully copied the Sheet. Returning the new Sheet's Object.
 ;                  Failure: 0 and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
-;                  @Error: 1, @Extended: 1 = $oDoc not an Object.
-;                  @Error: 1, @Extended: 2 = $oSheet not an Object.
-;                  @Error: 1, @Extended: 3 = $sNewName not a String.
-;                  @Error: 1, @Extended: 4 = Document already contains a Sheet with the same name as called in $sNewName.
-;                  @Error: 1, @Extended: 5 = $iPosition not an Integer, less than 0 or greater than number of Sheets contained in the document.
+;                  @Error: 1, @Extended: 1 = $oSheet not an Object.
+;                  @Error: 1, @Extended: 2 = $sNewName not a String.
+;                  @Error: 1, @Extended: 3 = Document already contains a Sheet with the same name as called in $sNewName.
+;                  @Error: 1, @Extended: 4 = $iPosition not an Integer, less than 0 or greater than number of Sheets contained in the document.
 ;                  --Processing Errors--
-;                  @Error: 3, @Extended: 1 = Failed to retrieve Sheets Object.
-;                  @Error: 3, @Extended: 2 = Failed to retrieve original Sheet's name.
-;                  @Error: 3, @Extended: 3 = Failed to retrieve Object for new Sheet.
+;                  @Error: 3, @Extended: 1 = Failed to retrieve Parent Document Object.
+;                  @Error: 3, @Extended: 2 = Failed to retrieve Sheets Object.
+;                  @Error: 3, @Extended: 3 = Failed to retrieve original Sheet's name.
+;                  @Error: 3, @Extended: 4 = Failed to retrieve Object for new Sheet.
 ; Author ........: donnyh13
 ; Modified ......:
 ; Remarks .......: If $sNewName is left as Null, the original Sheet's name is used, with "_" and a digit appended.
@@ -199,22 +199,24 @@ EndFunc   ;==>_LOCalc_SheetAdd
 ; Link ..........:
 ; Example .......: Yes
 ; ===============================================================================================================================
-Func _LOCalc_SheetCopy(ByRef $oDoc, ByRef $oSheet, $sNewName = Null, $iPosition = Null)
+Func _LOCalc_SheetCopy(ByRef $oSheet, $sNewName = Null, $iPosition = Null)
 	Local $oCOM_ErrorHandler = ObjEvent("AutoIt.Error", __LOCalc_InternalComErrorHandler)
 	#forceref $oCOM_ErrorHandler
 
-	Local $oSheets, $oNewSheet
+	Local $oDoc, $oSheets, $oNewSheet
 	Local $sName
 	Local $iCount
 
-	If Not IsObj($oDoc) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
-	If Not IsObj($oSheet) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
+	If Not IsObj($oSheet) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
+
+	$oDoc = $oSheet.DrawPage.Forms.getParent()
+	If Not IsObj($oDoc) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 1, 0)
 
 	$oSheets = $oDoc.Sheets()
-	If Not IsObj($oSheets) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 1, 0)
+	If Not IsObj($oSheets) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
 
 	$sName = $oSheet.Name()
-	If Not IsString($sName) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
+	If Not IsString($sName) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
 
 	If ($sNewName = Null) Then
 		$sNewName = $sName & "_" & 2
@@ -227,17 +229,17 @@ Func _LOCalc_SheetCopy(ByRef $oDoc, ByRef $oSheet, $sNewName = Null, $iPosition 
 		EndIf
 	EndIf
 
-	If Not IsString($sNewName) Then Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0)
-	If $oSheets.hasByName($sNewName) Then Return SetError($__LO_STATUS_INPUT_ERROR, 4, 0)
+	If Not IsString($sNewName) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
+	If $oSheets.hasByName($sNewName) Then Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0)
 
 	If ($iPosition = Null) Then $iPosition = $oSheets.Count()
 
-	If Not __LO_IntIsBetween($iPosition, 0, $oSheets.Count()) Then Return SetError($__LO_STATUS_INPUT_ERROR, 5, 0)
+	If Not __LO_IntIsBetween($iPosition, 0, $oSheets.Count()) Then Return SetError($__LO_STATUS_INPUT_ERROR, 4, 0)
 
 	$oSheets.copyByName($sName, $sNewName, $iPosition)
 
 	$oNewSheet = $oSheets.getByName($sNewName)
-	If Not IsObj($oNewSheet) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
+	If Not IsObj($oNewSheet) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 4, 0)
 
 	Return SetError($__LO_STATUS_SUCCESS, 0, $oNewSheet)
 EndFunc   ;==>_LOCalc_SheetCopy
@@ -473,6 +475,152 @@ Func _LOCalc_SheetDetectiveTraceError(ByRef $oCell)
 
 	Return SetError($__LO_STATUS_SUCCESS, 0, $bReturn)
 EndFunc   ;==>_LOCalc_SheetDetectiveTraceError
+
+; #FUNCTION# ====================================================================================================================
+; Name ..........: _LOCalc_SheetEvents
+; Description ...: Set or Retrieve Events for a Document.
+; Syntax ........: _LOCalc_SheetEvents(ByRef $oSheet[, $asEvents = Null])
+; Parameters ....: $oSheet              - A Sheet object returned by a previous _LOCalc_SheetAdd, _LOCalc_SheetActive, _LOCalc_SheetCopy, or _LOCalc_SheetGetObjByName function.
+;                  $asEvents            - [optional] Default is Null. A two columned array of event settings. See remarks.
+; Return values .: Success: 1 or Array.
+;                  @Error: 0, @Extended: 0, Return: 1 = Success. Settings were successfully set.
+;                  @Error: 0, @Extended: ?, Return: Array = Success. All optional parameters were called with Null, returning current events as a two columned Array. @Extended set to number of events.
+;                  Failure: 0 and sets @Error and @Extended to non-zero.
+;                  --Input Errors--
+;                  @Error: 1, @Extended: 1 = $oSheet not an Object.
+;                  @Error: 1, @Extended: 2 = $asEvents not an array.
+;                  @Error: 1, @Extended: 3 = $asEvents does not contain 2 columns.
+;                  @Error: 1, @Extended: 4 = Event type value in $asEvents not a String. Returning problem element's index.
+;                  @Error: 1, @Extended: 5 = Event type in $asEvents not supported. Returning problem element's index.
+;                  @Error: 1, @Extended: 6 = Macro execution link in $asEvents not a String. Returning problem element's index.
+;                  --Processing Errors--
+;                  @Error: 3, @Extended: 1 = Failed to retrieve Events Object.
+;                  @Error: 3, @Extended: 2 = Failed to retrieve array of event names.
+;                  --Property Setting Errors--
+;                  @Error: 4, @Extended: ? = Some settings were not successfully set. Use BitAND to test @Extended for following values:
+;                  |                               1 = Error setting $asEvents
+; Author ........: donnyh13
+; Modified ......:
+; Remarks .......: This function temporarily creates a document and executes a macro in the document in order to modify Event values.
+;                  The expected array must contain two columns, with values in the following order:
+;                  - $aArray[0][0] is the event type name as a string.
+;                  - $aArray[0][1] is the macro execution string returned by a previous _LOBasic_MacroExecuteLinkCreate function. Pass an empty string to disable an event.
+;                  To retrieve the current value(s): Omit all optional parameters, or pass Null for each parameter.
+; Related .......: _LOCalc_DocEvents, _LO_Events
+; Link ..........:
+; Example .......: Yes
+; ===============================================================================================================================
+Func _LOCalc_SheetEvents(ByRef $oSheet, $asEvents = Null)
+	Local $oCOM_ErrorHandler = ObjEvent("AutoIt.Error", __LOCalc_InternalComErrorHandler)
+	#forceref $oCOM_ErrorHandler
+
+	Local Const $__UBOUND_COLUMNS = 2
+	Local $iError = 0
+	Local $oEvents
+	Local $sCurrEvent
+	Local $asEventNames, $asCurrEvents[0][2]
+	Local $atEvent, $atProps[2]
+
+	If Not IsObj($oSheet) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
+
+	$oEvents = $oSheet.getEvents()
+	If Not IsObj($oEvents) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 1, 0)
+
+	If __LO_VarsAreNull($asEvents) Then
+		$asEventNames = $oEvents.getElementNames()
+		If Not IsArray($asEventNames) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
+
+		ReDim $asCurrEvents[UBound($asEventNames)][2]
+
+		For $i = 0 To UBound($asCurrEvents) - 1
+			Sleep((IsInt($i / $__LOCCONST_SLEEP_DIV) ? (10) : (0)))
+
+			$asCurrEvents[$i][0] = $asEventNames[$i]
+
+			$atEvent = $oEvents.getByName($asEventNames[$i])
+			; Unlike Document components, if no macro is assigned to an event, the return is not an array, but an empty string.
+
+			If IsArray($atEvent) Then
+				For $j = 0 To UBound($atEvent) - 1
+					If ($atEvent[$j].Name() = "Script") Then
+						$asCurrEvents[$i][1] = $atEvent[$j].Value()
+						ContinueLoop 2
+					EndIf
+				Next
+			EndIf
+
+			$asCurrEvents[$i][1] = "" ; Set macro value to an empty string if no macro was found.
+		Next
+
+		Return SetError($__LO_STATUS_SUCCESS, UBound($asCurrEvents), $asCurrEvents)
+	EndIf
+
+	If Not IsArray($asEvents) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
+	If (UBound($asEvents, $__UBOUND_COLUMNS) <> 2) Then Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0)
+
+	$atProps[0] = __LO_SetPropertyValue("EventType", "Script")
+	$atProps[1] = __LO_SetPropertyValue("Script", "")
+
+	For $i = 0 To UBound($asEvents) - 1
+		Sleep((IsInt($i / $__LOCCONST_SLEEP_DIV) ? (10) : (0)))
+
+		If Not IsString($asEvents[$i][0]) Then Return SetError($__LO_STATUS_INPUT_ERROR, 4, $i)
+		If Not $oEvents.hasByName($asEvents[$i][0]) Then Return SetError($__LO_STATUS_INPUT_ERROR, 5, $i)
+		If Not IsString($asEvents[$i][1]) Then Return SetError($__LO_STATUS_INPUT_ERROR, 6, $i)
+
+		$atEvent = $oEvents.getByName($asEvents[$i][0])
+
+		$sCurrEvent = ""
+
+		If IsArray($atEvent) Then
+			For $j = 0 To UBound($atEvent) - 1
+				If ($atEvent[$j].Name() = "Script") Then
+					$sCurrEvent = $atEvent[$j].Value()
+					ExitLoop
+				EndIf
+			Next
+		EndIf
+
+		If ($asEvents[$i][1] = "") And (UBound($atEvent) = 0) Then ; No macro is to be assigned, and none are currently assigned. Skip.
+			ContinueLoop
+
+		Else ; Have to remove a macro, replace it, or a macro is to be assigned.
+			If ($asEvents[$i][1] = $sCurrEvent) Then ; Macro to assign and the current macro are the same, skip it.
+				ContinueLoop
+
+			Else
+				$atProps[1].Value = $asEvents[$i][1]
+				If ($asEvents[$i][1] = "") Then
+					$atProps[0].Value = ""
+
+				Else
+					$atProps[0].Value = "Script"
+				EndIf
+			EndIf
+			; This should work, but throws a COM illegal argument error. It seems properties contained in an array don't work with ReplaceByName/ReplaceByIndex.
+;~ 				$oEvents.replaceByName($asEvents[$i][0], $atProps)
+
+			__LO_EventReplaceScript($oEvents, $asEvents[$i][0], $atProps)
+
+			$atEvent = $oEvents.getByName($asEvents[$i][0])
+
+			$sCurrEvent = ""
+
+			If IsArray($atEvent) Then
+				For $j = 0 To UBound($atEvent) - 1
+					If ($atEvent[$j].Name() = "Script") Then
+						$sCurrEvent = $atEvent[$j].Value()
+						ExitLoop
+					EndIf
+				Next
+			EndIf
+
+			$iError = ($asEvents[$i][1] = $sCurrEvent) ? ($iError) : (BitOR($iError, 1))
+		EndIf
+	Next
+
+	Return ($iError > 0) ? (SetError($__LO_STATUS_PROP_SETTING_ERROR, $iError, 0)) : (SetError($__LO_STATUS_SUCCESS, 0, 1))
+EndFunc   ;==>_LOCalc_SheetEvents
 
 ; #FUNCTION# ====================================================================================================================
 ; Name ..........: _LOCalc_SheetExists
@@ -916,22 +1064,21 @@ EndFunc   ;==>_LOCalc_SheetLinkModify
 ; #FUNCTION# ====================================================================================================================
 ; Name ..........: _LOCalc_SheetMove
 ; Description ...: Set or Retrieve a Sheet's position in the list of Sheets in a Calc Document.
-; Syntax ........: _LOCalc_SheetMove(ByRef $oDoc, ByRef $oSheet[, $iPosition = Null])
-; Parameters ....: $oDoc                - A Document object returned by a previous _LOCalc_DocOpen, _LOCalc_DocConnect, or _LOCalc_DocCreate function.
-;                  $oSheet              - A Sheet object returned by a previous _LOCalc_SheetAdd, _LOCalc_SheetActive, _LOCalc_SheetCopy, or _LOCalc_SheetGetObjByName function.
+; Syntax ........: _LOCalc_SheetMove(ByRef $oSheet[, $iPosition = Null])
+; Parameters ....: $oSheet              - A Sheet object returned by a previous _LOCalc_SheetAdd, _LOCalc_SheetActive, _LOCalc_SheetCopy, or _LOCalc_SheetGetObjByName function.
 ;                  $iPosition           - [optional] Default is Null. The Position the move the Sheet to, 0 being the beginning.
 ; Return values .: Success: 1 or Integer
 ;                  @Error: 0, @Extended: 0, Return: 1 = Success. Sheet was successfully moved.
 ;                  @Error: 0, @Extended: 0, Return: Integer = Success. $iPosition called with Null, returning Sheet's current position.
 ;                  Failure: 0 and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
-;                  @Error: 1, @Extended: 1 = $oDoc not an Object.
-;                  @Error: 1, @Extended: 2 = $oSheet not an Object.
-;                  @Error: 1, @Extended: 3 = $iPosition not an Integer, less than 0 or greater than number of sheets contained in the document.
+;                  @Error: 1, @Extended: 1 = $oSheet not an Object.
+;                  @Error: 1, @Extended: 2 = $iPosition not an Integer, less than 0 or greater than number of sheets contained in the document.
 ;                  --Processing Errors--
 ;                  @Error: 3, @Extended: 1 = Failed to retrieve Sheet's position.
 ;                  @Error: 3, @Extended: 2 = Failed to retrieve Sheet's name.
-;                  @Error: 3, @Extended: 3 = Failed to retrieve Sheets Object.
+;                  @Error: 3, @Extended: 3 = Failed to retrieve Parent Document Object.
+;                  @Error: 3, @Extended: 4 = Failed to retrieve Sheets Object.
 ; Author ........: donnyh13
 ; Modified ......:
 ; Remarks .......: Calling $iPosition with the number of Sheets in the Document will place the moved sheet at the end of the sheet list.
@@ -939,16 +1086,15 @@ EndFunc   ;==>_LOCalc_SheetLinkModify
 ; Link ..........:
 ; Example .......: Yes
 ; ===============================================================================================================================
-Func _LOCalc_SheetMove(ByRef $oDoc, ByRef $oSheet, $iPosition = Null)
+Func _LOCalc_SheetMove(ByRef $oSheet, $iPosition = Null)
 	Local $oCOM_ErrorHandler = ObjEvent("AutoIt.Error", __LOCalc_InternalComErrorHandler)
 	#forceref $oCOM_ErrorHandler
 
-	Local $oSheets
+	Local $oDoc, $oSheets
 	Local $iCurPos
 	Local $sName
 
-	If Not IsObj($oDoc) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
-	If Not IsObj($oSheet) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
+	If Not IsObj($oSheet) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
 
 	If __LO_VarsAreNull($iPosition) Then
 		$iCurPos = $oSheet.RangeAddress.Sheet()
@@ -960,9 +1106,12 @@ Func _LOCalc_SheetMove(ByRef $oDoc, ByRef $oSheet, $iPosition = Null)
 	$sName = $oSheet.Name()
 	If Not IsString($sName) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
 
+	$oDoc = $oSheet.DrawPage.Forms.getParent()
+	If Not IsObj($oDoc) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
+
 	$oSheets = $oDoc.Sheets()
-	If Not IsObj($oSheets) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
-	If Not __LO_IntIsBetween($iPosition, 0, $oSheets.Count()) Then Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0)
+	If Not IsObj($oSheets) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 4, 0)
+	If Not __LO_IntIsBetween($iPosition, 0, $oSheets.Count()) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
 
 	$oSheets.moveByName($sName, $iPosition)
 
@@ -972,22 +1121,21 @@ EndFunc   ;==>_LOCalc_SheetMove
 ; #FUNCTION# ====================================================================================================================
 ; Name ..........: _LOCalc_SheetName
 ; Description ...: Set or Retrieve a Sheet's name.
-; Syntax ........: _LOCalc_SheetName(ByRef $oDoc, ByRef $oSheet[, $sName = Null])
-; Parameters ....: $oDoc                - A Document object returned by a previous _LOCalc_DocOpen, _LOCalc_DocConnect, or _LOCalc_DocCreate function.
-;                  $oSheet              - A Sheet object returned by a previous _LOCalc_SheetAdd, _LOCalc_SheetActive, _LOCalc_SheetCopy, or _LOCalc_SheetGetObjByName function.
+; Syntax ........: _LOCalc_SheetName(ByRef $oSheet[, $sName = Null])
+; Parameters ....: $oSheet              - A Sheet object returned by a previous _LOCalc_SheetAdd, _LOCalc_SheetActive, _LOCalc_SheetCopy, or _LOCalc_SheetGetObjByName function.
 ;                  $sName               - [optional] Default is Null. The new name for the Sheet.
 ; Return values .: Success: 1 or String
 ;                  @Error: 0, @Extended: 0, Return: 1 = Success. Sheet's new name was successfully set.
 ;                  @Error: 0, @Extended: 1, Return: String = Success. All optional parameters were called with Null, returning the Sheet's current name.
 ;                  Failure: 0 and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
-;                  @Error: 1, @Extended: 1 = $oDoc not an Object.
-;                  @Error: 1, @Extended: 2 = $oSheet not an Object.
-;                  @Error: 1, @Extended: 3 = $sName not a String.
-;                  @Error: 1, @Extended: 4 = Document already has a Sheet named the same as called in $sName.
+;                  @Error: 1, @Extended: 1 = $oSheet not an Object.
+;                  @Error: 1, @Extended: 2 = $sName not a String.
+;                  @Error: 1, @Extended: 3 = Document already has a Sheet named the same as called in $sName.
 ;                  --Processing Errors--
 ;                  @Error: 3, @Extended: 1 = Failed to retrieve Sheet's name.
-;                  @Error: 3, @Extended: 2 = Failed to retrieve Sheets Object.
+;                  @Error: 3, @Extended: 2 = Failed to retrieve Parent Document Object.
+;                  @Error: 3, @Extended: 3 = Failed to retrieve Sheets Object.
 ;                  --Property Setting Errors--
 ;                  @Error: 4, @Extended: ? = Some settings were not successfully set. Use BitAND to test @Extended for following values:
 ;                  |                               1 = Error setting $sName
@@ -998,16 +1146,15 @@ EndFunc   ;==>_LOCalc_SheetMove
 ; Link ..........:
 ; Example .......: Yes
 ; ===============================================================================================================================
-Func _LOCalc_SheetName(ByRef $oDoc, ByRef $oSheet, $sName = Null)
+Func _LOCalc_SheetName(ByRef $oSheet, $sName = Null)
 	Local $oCOM_ErrorHandler = ObjEvent("AutoIt.Error", __LOCalc_InternalComErrorHandler)
 	#forceref $oCOM_ErrorHandler
 
-	Local $oSheets
+	Local $oDoc, $oSheets
 	Local $sCurName
 	Local $iError = 0
 
-	If Not IsObj($oDoc) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
-	If Not IsObj($oSheet) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
+	If Not IsObj($oSheet) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
 
 	If __LO_VarsAreNull($sName) Then
 		$sCurName = $oSheet.Name()
@@ -1016,11 +1163,14 @@ Func _LOCalc_SheetName(ByRef $oDoc, ByRef $oSheet, $sName = Null)
 		Return SetError($__LO_STATUS_SUCCESS, 1, $sCurName)
 	EndIf
 
-	If Not IsString($sName) Then Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0)
+	If Not IsString($sName) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
+
+	$oDoc = $oSheet.DrawPage.Forms.getParent()
+	If Not IsObj($oDoc) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
 
 	$oSheets = $oDoc.Sheets()
-	If Not IsObj($oSheets) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
-	If $oSheets.hasByName($sName) Then Return SetError($__LO_STATUS_INPUT_ERROR, 4, 0)
+	If Not IsObj($oSheets) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
+	If $oSheets.hasByName($sName) Then Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0)
 
 	$oSheet.Name = $sName
 
