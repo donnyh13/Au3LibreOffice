@@ -1169,6 +1169,8 @@ EndFunc   ;==>_LO_InitializePortable
 ; Modified ......:
 ; Remarks .......: This function converts only the characters in its substitution table; it is not a general URL-encoding or decoding function.
 ;                  When converting a computer path to a LibreOffice URL, it replaces spaces with %20, percent signs with %25, backslashes with forward slashes, and ;, #, ^, {, }, and ` with their percent-encoded forms.
+;                  LibreOffice URL notation is based on the Internet Standard RFC 1738, most characters need to be converted into ISO 8859-1 (ISO Latin).
+;                  See: StarOfficeTM 6.0 Office SuiteA SunTM ONE Software Offering, Basic Programmer's Guide; Page 74
 ;                  The user generally should not even need this function, as I have endeavored to convert any URLs to the appropriate computer path format and any input computer paths to a LibreOffice URL.
 ; Related .......: _LO_ConvertColorFromLong, _LO_ConvertColorToLong, _LO_UnitConvert
 ; Link ..........:
