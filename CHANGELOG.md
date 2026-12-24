@@ -240,6 +240,10 @@ Go to [legend](#legend---types-of-changes) for further information about the typ
 - Add leading dot removal to `_LODraw_DocExecuteDispatch`.
 - Removed $sSaveName and automatic saving to a location for previously unsaved Documents from `_LODraw_DocClose`.
 
+#### Fixed
+
+- Incorrect function calls in some examples
+
 ### LibreOfficeImpress
 
 #### Changed

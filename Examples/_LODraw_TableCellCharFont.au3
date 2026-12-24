@@ -41,15 +41,19 @@ Func Example()
 		Next
 	Next
 
-	; Set the Table's Font to "Arial", Font size to 18, Posture (Italic) to $LOD_CHAR_POSTURE_ITALIC, and weight (Bold) to $LOD_CHAR_WEIGHT_BOLD
-	_LODraw_TableCharFont($oTable, "Arial", 18, $LOD_CHAR_POSTURE_ITALIC, $LOD_CHAR_WEIGHT_BOLD)
-	If @error Then _ERROR($oDoc, "Failed to set the Table's settings. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
+	; Retrieve top left Table Cell Object
+	$oCell = _LODraw_TableCellGetObjByPosition($oTable, 0, 0)
+	If @error Then _ERROR($oDoc, "Failed to retrieve Table cell Object. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
+
+	; Set the Cell's Font to "Arial", Font size to 18, Posture (Italic) to $LOD_CHAR_POSTURE_ITALIC, and weight (Bold) to $LOD_CHAR_WEIGHT_BOLD
+	_LODraw_TableCellCharFont($oCell, "Arial", 18, $LOD_CHAR_POSTURE_ITALIC, $LOD_CHAR_WEIGHT_BOLD)
+	If @error Then _ERROR($oDoc, "Failed to set the Table Cell's settings. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	; Retrieve the current settings. Return will be an array with element values in order of function parameters.
-	$avSettings = _LODraw_TableCharFont($oTable)
-	If @error Then _ERROR($oDoc, "Failed to retrieve the Table's settings. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
+	$avSettings = _LODraw_TableCellCharFont($oCell)
+	If @error Then _ERROR($oDoc, "Failed to retrieve the Table Cell's settings. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	MsgBox($MB_OK + $MB_TOPMOST, Default, "The Table's current Font settings are as follows: " & @CRLF & _
+	MsgBox($MB_OK + $MB_TOPMOST, Default, "The Table Cell's current Font settings are as follows: " & @CRLF & _
 			"Font name: " & $avSettings[0] & @CRLF & _
 			"Font size: " & $avSettings[1] & @CRLF & _
 			"Italic/Posture setting (See UDF Constants): " & $avSettings[2] & @CRLF & _
