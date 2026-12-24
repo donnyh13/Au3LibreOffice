@@ -940,7 +940,7 @@ EndFunc   ;==>_LOCalc_ShapeExists
 ; Parameters ....: $oSheet              - A Sheet object returned by a previous _LOCalc_SheetAdd, _LOCalc_SheetActive, _LOCalc_SheetCopy, or _LOCalc_SheetGetObjByName function.
 ;                  $sShapeName          - The Shape name to retrieve the object for.
 ; Return values .: Success: Object.
-;                  @Error: 0, @Extended: 2, Return: Object = Success. Returning the requested Shape Object.
+;                  @Error: 0, @Extended: 0, Return: Object = Success. Returning the requested Shape Object.
 ;                  Failure: 0 and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
 ;                  @Error: 1, @Extended: 1 = $oSheet not an Object.
@@ -974,7 +974,7 @@ Func _LOCalc_ShapeGetObjByName(ByRef $oSheet, $sShapeName)
 				$oShape = $oShapes.getByIndex($i)
 				If Not IsObj($oShape) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
 
-				Return SetError($__LO_STATUS_SUCCESS, 2, $oShape)
+				Return SetError($__LO_STATUS_SUCCESS, 0, $oShape)
 			EndIf
 
 			Sleep((IsInt($i / $__LOCCONST_SLEEP_DIV) ? (10) : (0)))

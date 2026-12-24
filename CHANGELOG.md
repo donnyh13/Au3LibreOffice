@@ -228,6 +228,18 @@ Go to [legend](#legend---types-of-changes) for further information about the typ
 - Removed $sSaveName and automatic saving to a location for previously unsaved Documents from `_LOCalc_DocClose`.
 - Removed unnecessary Object retrieval for error checking.
 
+#### Documented
+
+- Fixed inconsistent @Extended values in:
+  - _LOCalc_TextCursorUnderline
+  - _LOCalc_DocPosAndSize
+  - _LOCalc_DocRedo
+  - _LOCalc_DocRedoIsPossible
+  - _LOCalc_DocUndoIsPossible
+  - _LOCalc_ShapeGetObjByName
+- Fixed wrong return values in:
+  - _LOCalc_DocRedo
+
 #### Removed
 
 - Unneeded examples
