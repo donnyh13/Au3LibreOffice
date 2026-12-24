@@ -275,6 +275,16 @@ Go to [legend](#legend---types-of-changes) for further information about the typ
 - Add leading dot removal to `_LOMath_DocExecuteDispatch`.
 - Removed $sSaveName and automatic saving to a location for previously unsaved Documents from `_LOMath_DocClose`.
 
+#### Documented
+
+- Fixed inconsistent @Extended values in:
+  - _LOMath_DocPosAndSize
+  - _LOMath_DocRedo
+  - _LOMath_DocRedoIsPossible
+  - _LOMath_DocUndoIsPossible
+- Fixed wrong return values in:
+  - _LOMath_DocRedo
+
 #### Fixed
 
 - Wrong extension in `_LOMath_DocSave` example.

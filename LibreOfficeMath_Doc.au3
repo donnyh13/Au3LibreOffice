@@ -1087,7 +1087,7 @@ EndFunc   ;==>_LOMath_DocOpen
 ;                  $iHeight             - [optional] Default is Null. The height of the window, in pixels(?).
 ; Return values .: Success: 1 or Array.
 ;                  @Error: 0, @Extended: 0, Return: 1 = Success. Settings were successfully set.
-;                  @Error: 0, @Extended: 2, Return: Array = Success. All optional parameters were called with Null, returning current settings in a 4 Element Array with values in order of function parameters.
+;                  @Error: 0, @Extended: 1, Return: Array = Success. All optional parameters were called with Null, returning current settings in a 4 Element Array with values in order of function parameters.
 ;                  Failure: 0 and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
 ;                  @Error: 1, @Extended: 1 = $oDoc not an Object.
@@ -1131,7 +1131,7 @@ Func _LOMath_DocPosAndSize(ByRef $oDoc, $iX = Null, $iY = Null, $iWidth = Null, 
 	If __LO_VarsAreNull($iX, $iY, $iWidth, $iHeight) Then
 		__LO_ArrayFill($aiWinPosSize, $tWindowSize.X(), $tWindowSize.Y(), $tWindowSize.Width(), $tWindowSize.Height())
 
-		Return SetError($__LO_STATUS_SUCCESS, 2, $aiWinPosSize)
+		Return SetError($__LO_STATUS_SUCCESS, 1, $aiWinPosSize)
 	EndIf
 
 	If ($iX <> Null) Then
@@ -1176,8 +1176,8 @@ EndFunc   ;==>_LOMath_DocPosAndSize
 ; Description ...: Perform one Redo action for a document.
 ; Syntax ........: _LOMath_DocRedo(ByRef $oDoc)
 ; Parameters ....: $oDoc                - A Document object returned by a previous _LOMath_DocOpen, _LOMath_DocConnect, or _LOMath_DocCreate function.
-; Return values .: Success: 0.
-;                  @Error: 0, @Extended: 1, Return: 0 = Successfully performed a redo action.
+; Return values .: Success: 1.
+;                  @Error: 0, @Extended: 0, Return: 1 = Successfully performed a redo action.
 ;                  Failure: 0 and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
 ;                  @Error: 1, @Extended: 1 = $oDoc not an Object.
@@ -1201,7 +1201,7 @@ Func _LOMath_DocRedo(ByRef $oDoc)
 
 		_LOMath_DocExecuteDispatch($oDoc, "uno:Draw") ; Cause the Formula to be updated so the Redo will appear. Otherwise it works, but is invisible.
 
-		Return SetError($__LO_STATUS_SUCCESS, 1, 0)
+		Return SetError($__LO_STATUS_SUCCESS, 0, 1)
 
 	Else
 
@@ -1310,7 +1310,7 @@ EndFunc   ;==>_LOMath_DocRedoGetAllActionTitles
 ; Syntax ........: _LOMath_DocRedoIsPossible(ByRef $oDoc)
 ; Parameters ....: $oDoc                - A Document object returned by a previous _LOMath_DocOpen, _LOMath_DocConnect, or _LOMath_DocCreate function.
 ; Return values .: Success: Boolean
-;                  @Error: 0, @Extended: 1, Return: Boolean = Returning True if the document has a redo action to perform, else False.
+;                  @Error: 0, @Extended: 0, Return: Boolean = Returning True if the document has a redo action to perform, else False.
 ;                  Failure: 0 and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
 ;                  @Error: 1, @Extended: 1 = $oDoc not an Object.
@@ -1334,7 +1334,7 @@ Func _LOMath_DocRedoIsPossible(ByRef $oDoc)
 	$bIsRedoPoss = $oDoc.UndoManager.isRedoPossible()
 	If Not IsBool($bIsRedoPoss) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 1, 0)
 
-	Return SetError($__LO_STATUS_SUCCESS, 1, $bIsRedoPoss)
+	Return SetError($__LO_STATUS_SUCCESS, 0, $bIsRedoPoss)
 EndFunc   ;==>_LOMath_DocRedoIsPossible
 
 ; #FUNCTION# ====================================================================================================================
@@ -1610,7 +1610,7 @@ EndFunc   ;==>_LOMath_DocUndoGetAllActionTitles
 ; Syntax ........: _LOMath_DocUndoIsPossible(ByRef $oDoc)
 ; Parameters ....: $oDoc                - A Document object returned by a previous _LOMath_DocOpen, _LOMath_DocConnect, or _LOMath_DocCreate function.
 ; Return values .: Success: Boolean
-;                  @Error: 0, @Extended: 1, Return: Boolean = Returning True if the document has an undo action to perform, else False.
+;                  @Error: 0, @Extended: 0, Return: Boolean = Returning True if the document has an undo action to perform, else False.
 ;                  Failure: 0 and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
 ;                  @Error: 1, @Extended: 1 = $oDoc not an Object.
@@ -1634,7 +1634,7 @@ Func _LOMath_DocUndoIsPossible(ByRef $oDoc)
 	$bIsUndoPoss = $oDoc.UndoManager.isUndoPossible()
 	If Not IsBool($bIsUndoPoss) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 1, 0)
 
-	Return SetError($__LO_STATUS_SUCCESS, 1, $bIsUndoPoss)
+	Return SetError($__LO_STATUS_SUCCESS, 0, $bIsUndoPoss)
 EndFunc   ;==>_LOMath_DocUndoIsPossible
 
 ; #FUNCTION# ====================================================================================================================
