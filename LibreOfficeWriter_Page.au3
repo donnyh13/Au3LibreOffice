@@ -389,7 +389,6 @@ Func _LOWriter_PageStyleAreaGradient(ByRef $oDoc, ByRef $oPageStyle, $sGradientN
 
 	$oPageStyle.FillGradient = $tStyleGradient
 
-	; Error checking
 	$iError = (__LO_VarsAreNull($iType)) ? ($iError) : (($oPageStyle.FillGradient.Style() = $iType) ? ($iError) : (BitOR($iError, 2)))
 	$iError = (__LO_VarsAreNull($iXCenter)) ? ($iError) : (($oPageStyle.FillGradient.XOffset() = $iXCenter) ? ($iError) : (BitOR($iError, 8)))
 	$iError = (__LO_VarsAreNull($iYCenter)) ? ($iError) : (($oPageStyle.FillGradient.YOffset() = $iYCenter) ? ($iError) : (BitOR($iError, 16)))
@@ -2118,7 +2117,6 @@ Func _LOWriter_PageStyleFooterAreaGradient(ByRef $oDoc, ByRef $oPageStyle, $sGra
 
 	$oPageStyle.FooterFillGradient = $tStyleGradient
 
-	; Error checking
 	$iError = (__LO_VarsAreNull($iType)) ? ($iError) : (($oPageStyle.FooterFillGradient.Style() = $iType) ? ($iError) : (BitOR($iError, 2)))
 	$iError = (__LO_VarsAreNull($iXCenter)) ? ($iError) : (($oPageStyle.FooterFillGradient.XOffset() = $iXCenter) ? ($iError) : (BitOR($iError, 8)))
 	$iError = (__LO_VarsAreNull($iYCenter)) ? ($iError) : (($oPageStyle.FooterFillGradient.YOffset() = $iYCenter) ? ($iError) : (BitOR($iError, 16)))
@@ -3684,7 +3682,6 @@ Func _LOWriter_PageStyleHeaderAreaGradient(ByRef $oDoc, ByRef $oPageStyle, $sGra
 
 	$oPageStyle.HeaderFillGradient = $tStyleGradient
 
-	; Error checking
 	$iError = (__LO_VarsAreNull($iType)) ? ($iError) : (($oPageStyle.HeaderFillGradient.Style() = $iType) ? ($iError) : (BitOR($iError, 2)))
 	$iError = (__LO_VarsAreNull($iXCenter)) ? ($iError) : (($oPageStyle.HeaderFillGradient.XOffset() = $iXCenter) ? ($iError) : (BitOR($iError, 8)))
 	$iError = (__LO_VarsAreNull($iYCenter)) ? ($iError) : (($oPageStyle.HeaderFillGradient.YOffset() = $iYCenter) ? ($iError) : (BitOR($iError, 16)))

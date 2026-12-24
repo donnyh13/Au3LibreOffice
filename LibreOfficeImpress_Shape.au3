@@ -487,7 +487,6 @@ Func _LOImpress_ShapeAreaGradient(ByRef $oShape, $sGradientName = Null, $iType =
 
 	$oShape.FillGradient = $tStyleGradient
 
-	; Error checking
 	$iError = (__LO_VarsAreNull($iType)) ? ($iError) : (($oShape.FillGradient.Style() = $iType) ? ($iError) : (BitOR($iError, 2)))
 	$iError = (__LO_VarsAreNull($iXCenter)) ? ($iError) : (($oShape.FillGradient.XOffset() = $iXCenter) ? ($iError) : (BitOR($iError, 8)))
 	$iError = (__LO_VarsAreNull($iYCenter)) ? ($iError) : (($oShape.FillGradient.YOffset() = $iYCenter) ? ($iError) : (BitOR($iError, 16)))
@@ -1992,7 +1991,6 @@ Func _LOImpress_ShapeImageCrop(ByRef $oImage, $iLeft = Null, $iRight = Null, $iT
 
 	If $bKeepScale Then $oImage.Size = $tSize
 
-	; Error checking
 	$iError = (__LO_VarsAreNull($iLeft)) ? ($iError) : ((__LO_IntIsBetween($oImage.GraphicCrop.Left(), $iLeft - 1, $iLeft + 1)) ? ($iError) : (BitOR($iError, 1)))
 	$iError = (__LO_VarsAreNull($iRight)) ? ($iError) : ((__LO_IntIsBetween($oImage.GraphicCrop.Right(), $iRight - 1, $iRight + 1)) ? ($iError) : (BitOR($iError, 2)))
 	$iError = (__LO_VarsAreNull($iTop)) ? ($iError) : ((__LO_IntIsBetween($oImage.GraphicCrop.Top(), $iTop - 1, $iTop + 1)) ? ($iError) : (BitOR($iError, 4)))
@@ -4114,7 +4112,6 @@ Func _LOImpress_ShapePresStyleNumCustomize(ByRef $oDoc, ByRef $oPresStyle, $iLev
 		$mNumLevel = __LOImpress_NumRuleCreateMap($atNumLevel)
 		If Not IsMap($mNumLevel) Then Return SetError($__LO_STATUS_INIT_ERROR, 1, 0)
 
-		; Error Checking
 		$iError = (__LO_VarsAreNull($iNumFormat)) ? ($iError) : (($atNumLevel[$mNumLevel["NumberingType"]].Value() = $iNumFormat) ? ($iError) : (BitOR($iError, 1)))
 		$iError = (__LO_VarsAreNull($iStartAt)) ? ($iError) : (($atNumLevel[$mNumLevel["StartWith"]].Value() = $iStartAt) ? ($iError) : (BitOR($iError, 2)))
 		$iError = (__LO_VarsAreNull($iColor)) ? ($iError) : (($atNumLevel[$mNumLevel["BulletColor"]].Value() = $iColor) ? ($iError) : (BitOR($iError, 4)))

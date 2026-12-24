@@ -352,7 +352,6 @@ Func _LOCalc_ShapeAreaGradient(ByRef $oShape, $sGradientName = Null, $iType = Nu
 
 	$oShape.FillGradient = $tStyleGradient
 
-	; Error checking
 	$iError = (__LO_VarsAreNull($iType)) ? ($iError) : (($oShape.FillGradient.Style() = $iType) ? ($iError) : (BitOR($iError, 2)))
 	$iError = (__LO_VarsAreNull($iXCenter)) ? ($iError) : (($oShape.FillGradient.XOffset() = $iXCenter) ? ($iError) : (BitOR($iError, 8)))
 	$iError = (__LO_VarsAreNull($iYCenter)) ? ($iError) : (($oShape.FillGradient.YOffset() = $iYCenter) ? ($iError) : (BitOR($iError, 16)))

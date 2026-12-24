@@ -365,7 +365,6 @@ Func _LOWriter_NumStyleCustomize(ByRef $oDoc, $oNumStyle, $iLevel, $iNumFormat =
 		$mNumLevel = __LOWriter_NumRuleCreateMap($atNumLevel)
 		If Not IsMap($mNumLevel) Then Return SetError($__LO_STATUS_INIT_ERROR, 1, 0)
 
-		; Error Checking
 		$iError = (__LO_VarsAreNull($iNumFormat)) ? ($iError) : (($atNumLevel[$mNumLevel["NumberingType"]].Value() = $iNumFormat) ? ($iError) : (BitOR($iError, 1)))
 		$iError = (__LO_VarsAreNull($iStartAt)) ? ($iError) : (($atNumLevel[$mNumLevel["StartWith"]].Value() = $iStartAt) ? ($iError) : (BitOR($iError, 2)))
 		$iError = (__LO_VarsAreNull($sCharStyle)) ? ($iError) : ((__LOWriter_CharacterStyleCompare($oDoc, $atNumLevel[$mNumLevel["CharStyleName"]].Value(), $sCharStyle)) ? ($iError) : (BitOR($iError, 4)))
@@ -712,8 +711,6 @@ Func _LOWriter_NumStylePosition(ByRef $oDoc, $oNumStyle, $iLevel, $iAlignedAt = 
 
 		$mNumLevel = __LOWriter_NumRuleCreateMap($atNumLevel)
 		If Not IsMap($mNumLevel) Then Return SetError($__LO_STATUS_INIT_ERROR, 1, 0)
-
-		; Error Checking:
 
 		$iError = (__LO_VarsAreNull($iAlignedAt)) ? ($iError) : ((__LO_IntIsBetween($atNumLevel[$mNumLevel["FirstLineIndent"]].Value(), $iAlignedAt - 1, $iAlignedAt + 1)) ? ($iError) : (BitOR($iError, 1)))
 		$iError = (__LO_VarsAreNull($iNumAlign)) ? ($iError) : (($atNumLevel[$mNumLevel["Adjust"]].Value() = $iNumAlign) ? ($iError) : (BitOR($iError, 2)))

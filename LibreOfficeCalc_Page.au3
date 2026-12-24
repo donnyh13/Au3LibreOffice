@@ -2790,7 +2790,7 @@ Func _LOCalc_PageStyleSheetScale(ByRef $oPageStyle, $iMode = Null, $iVariable1 =
 		Switch $iMode
 			Case $LOC_SCALE_REDUCE_ENLARGE
 				If ($oPageStyle.PageScale() = 0) Then ; Only change settings if the mode isn't already set to this mode.
-					$oPageStyle.ScaleToPages = 0 ; There is no Mode setting, Either one setting or another is set to higher than 0, so set all others to 0.
+					$oPageStyle.ScaleToPages = 0 ; There is no Mode setting, so either one setting or another is set to higher than 0, depending on the mode desired, so set on to a value and all others to 0.
 					$oPageStyle.ScaleToPagesX = 0
 					$oPageStyle.ScaleToPagesY = 0
 					$oPageStyle.PageScale = 10

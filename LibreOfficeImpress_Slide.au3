@@ -551,7 +551,6 @@ Func _LOImpress_SlideBackGradient(ByRef $oSlide, $sGradientName = Null, $iType =
 	$oBackground.FillGradient = $tStyleGradient
 	$oSlide.Background = $oBackground
 
-	; Error checking
 	$iError = (__LO_VarsAreNull($iType)) ? $iError : ($oSlide.Background.FillGradient.Style() = $iType) ? ($iError) : (BitOR($iError, 2))
 	$iError = (__LO_VarsAreNull($iXCenter)) ? $iError : ($oSlide.Background.FillGradient.XOffset() = $iXCenter) ? ($iError) : (BitOR($iError, 8))
 	$iError = (__LO_VarsAreNull($iYCenter)) ? $iError : ($oSlide.Background.FillGradient.YOffset() = $iYCenter) ? ($iError) : (BitOR($iError, 16))
@@ -2293,7 +2292,6 @@ Func _LOImpress_SlideMasterBackGradient(ByRef $oMaster, $sGradientName = Null, $
 
 	$oBackground.FillGradient = $tStyleGradient
 
-	; Error checking
 	$iError = (__LO_VarsAreNull($iType)) ? $iError : ($oMaster.Background.FillGradient.Style() = $iType) ? ($iError) : (BitOR($iError, 2))
 	$iError = (__LO_VarsAreNull($iXCenter)) ? $iError : ($oMaster.Background.FillGradient.XOffset() = $iXCenter) ? ($iError) : (BitOR($iError, 8))
 	$iError = (__LO_VarsAreNull($iYCenter)) ? $iError : ($oMaster.Background.FillGradient.YOffset() = $iYCenter) ? ($iError) : (BitOR($iError, 16))
