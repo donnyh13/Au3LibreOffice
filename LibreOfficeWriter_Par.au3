@@ -2176,7 +2176,7 @@ EndFunc   ;==>_LOWriter_ParStyleTxtFlowOpt
 ;                  @Error: 1, @Extended: 2 = $iUnderLineStyle not an Integer, less than 0 or greater than 18. See constants, $LOW_CHAR_UNDERLINE_* as defined in LibreOfficeWriter_Constants.au3.
 ;                  @Error: 1, @Extended: 3 = $iULColor not an Integer, less than -1 or greater than 16777215.
 ;                  @Error: 1, @Extended: 4 = $bWordOnly not a Boolean.
-;                  @Error: 1, @Extended: 6 = $oParStyle not a Paragraph Object.
+;                  @Error: 1, @Extended: 5 = $oParStyle not a Paragraph Object.
 ;                  --Property Setting Errors--
 ;                  @Error: 4, @Extended: ? = Some settings were not successfully set. Use BitAND to test @Extended for the following values:
 ;                  |                               1 = Error setting $iUnderLineStyle
@@ -2197,7 +2197,7 @@ Func _LOWriter_ParStyleUnderLine(ByRef $oParStyle, $iUnderLineStyle = Null, $iUL
 	Local $vReturn
 
 	If Not IsObj($oParStyle) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
-	If Not $oParStyle.supportsService("com.sun.star.style.ParagraphStyle") Then Return SetError($__LO_STATUS_INPUT_ERROR, 6, 0)
+	If Not $oParStyle.supportsService("com.sun.star.style.ParagraphStyle") Then Return SetError($__LO_STATUS_INPUT_ERROR, 5, 0)
 
 	$vReturn = __LOWriter_CharUnderLine($oParStyle, $iUnderLineStyle, $iULColor, $bWordOnly)
 

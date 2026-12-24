@@ -1119,7 +1119,7 @@ EndFunc   ;==>_LOWriter_CharStyleStrikeOut
 ;                  @Error: 1, @Extended: 2 = $iUnderLineStyle not an Integer, less than 0 or greater than 18. See constants, $LOW_CHAR_UNDERLINE_* as defined in LibreOfficeWriter_Constants.au3.
 ;                  @Error: 1, @Extended: 3 = $iULColor not an Integer, less than -1 or greater than 16777215.
 ;                  @Error: 1, @Extended: 4 = $bWordOnly not a Boolean.
-;                  @Error: 1, @Extended: 6 = $oCharStyle not a Character Style Object.
+;                  @Error: 1, @Extended: 5 = $oCharStyle not a Character Style Object.
 ;                  --Property Setting Errors--
 ;                  @Error: 4, @Extended: ? = Some settings were not successfully set. Use BitAND to test @Extended for the following values:
 ;                  |                               1 = Error setting $iUnderLineStyle
@@ -1140,7 +1140,7 @@ Func _LOWriter_CharStyleUnderLine(ByRef $oCharStyle, $iUnderLineStyle = Null, $i
 	Local $vReturn
 
 	If Not IsObj($oCharStyle) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
-	If Not $oCharStyle.supportsService("com.sun.star.style.CharacterStyle") Then Return SetError($__LO_STATUS_INPUT_ERROR, 6, 0)
+	If Not $oCharStyle.supportsService("com.sun.star.style.CharacterStyle") Then Return SetError($__LO_STATUS_INPUT_ERROR, 5, 0)
 
 	$vReturn = __LOWriter_CharUnderLine($oCharStyle, $iUnderLineStyle, $iULColor, $bWordOnly)
 

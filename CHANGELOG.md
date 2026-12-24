@@ -285,6 +285,22 @@ Go to [legend](#legend---types-of-changes) for further information about the typ
 - Removed $sSaveName and automatic saving to a location for previously unsaved Documents from `_LOWriter_DocClose`.
 - Removed unnecessary Object retrieval for error checking.
 
+#### Documented
+
+- Fixed inconsistent @Extended values in:
+  - _LOWriter_CharStyleUnderLine
+  - _LOWriter_DocPosAndSize
+  - _LOWriter_DocRedo
+  - _LOWriter_DocRedoIsPossible
+  - _LOWriter_DocUndoIsPossible
+  - _LOWriter_FieldSetVarMasterExists
+  - _LOWriter_ImageExists
+  - _LOWriter_ParStyleUnderLine
+  - _LOWriter_ShapeGetObjByName
+  - _LOWriter_TableExists
+- Fixed wrong return values in:
+  - _LOWriter_DocRedo
+
 #### Fixed
 
 - `_LOWriter_FormParent` and `_LOWriter_FormDelete` were assuming a top-level form's parent was a Document Object, rather than the actual Forms collection Object.

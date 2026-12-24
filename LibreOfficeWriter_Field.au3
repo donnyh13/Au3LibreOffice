@@ -5367,8 +5367,7 @@ EndFunc   ;==>_LOWriter_FieldSetVarMasterDeleteByObj
 ; Parameters ....: $oDoc                - A Document object returned by a previous _LOWriter_DocOpen, _LOWriter_DocConnect, or _LOWriter_DocCreate function.
 ;                  $sMasterFieldName    - The Set Variable Master Field name to look for.
 ; Return values .: Success: Boolean
-;                  @Error: 0, @Extended: 0, Return: Boolean = Success. The document does not contain a MasterField matching $sMasterFieldName.
-;                  @Error: 0, @Extended: 1, Return: Boolean = Success. The document contains a MasterField matching $sMasterFieldName.
+;                  @Error: 0, @Extended: 0, Return: Boolean = Success. Returning True if the document contains a MasterField matching $sMasterFieldName. Else False.
 ;                  Failure: 0 and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
 ;                  @Error: 1, @Extended: 1 = $oDoc not an Object.
@@ -5397,7 +5396,7 @@ Func _LOWriter_FieldSetVarMasterExists(ByRef $oDoc, $sMasterFieldName)
 	$oMasterFields = $oDoc.getTextFieldMasters()
 	If Not IsObj($oMasterFields) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 1, 0)
 
-	If $oMasterFields.hasByName($sFullFieldName) Then Return SetError($__LO_STATUS_SUCCESS, 1, True)
+	If $oMasterFields.hasByName($sFullFieldName) Then Return SetError($__LO_STATUS_SUCCESS, 0, True)
 
 	Return SetError($__LO_STATUS_SUCCESS, 0, False)
 EndFunc   ;==>_LOWriter_FieldSetVarMasterExists
