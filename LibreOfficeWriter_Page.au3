@@ -1602,7 +1602,7 @@ EndFunc   ;==>_LOWriter_PageStyleCurrent
 ;                  @Error: 3, @Extended: 5 = $oPageStyle still exists after deletion attempt.
 ; Author ........: donnyh13
 ; Modified ......:
-; Remarks .......:
+; Remarks .......: On success, the ByRef $oPageStyle variable is set to Null.
 ; Related .......: _LOWriter_PageStyleCreate, _LOWriter_PageStyleGetObjByName
 ; Link ..........:
 ; Example .......: Yes

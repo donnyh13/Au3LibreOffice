@@ -75,7 +75,7 @@
 ;                  @Error: 3, @Extended: 1 = Failed to close Document.
 ; Author ........: donnyh13
 ; Modified ......:
-; Remarks .......:
+; Remarks .......: On successful close, the ByRef $oDoc variable is set to Null.
 ; Related .......: _LOMath_DocOpen, _LOMath_DocConnect, _LOMath_DocCreate, _LOMath_DocSaveAs, _LOMath_DocSave
 ; Link ..........:
 ; Example .......: Yes
@@ -1087,7 +1087,7 @@ EndFunc   ;==>_LOMath_DocOpen
 ;                  $iHeight             - [optional] Default is Null. The height of the window, in pixels(?).
 ; Return values .: Success: 1 or Array.
 ;                  @Error: 0, @Extended: 0, Return: 1 = Success. Settings were successfully set.
-;                  @Error: 0, @Extended: 1, Return: Array = Success. All optional parameters were called with Null, returning current settings in a 4 Element Array with values in order of function parameters.
+;                  @Error: 0, @Extended: 2, Return: Array = Success. All optional parameters were called with Null, returning current settings in a 4 Element Array with values in order of function parameters.
 ;                  Failure: 0 and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
 ;                  @Error: 1, @Extended: 1 = $oDoc not an Object.
@@ -1176,8 +1176,8 @@ EndFunc   ;==>_LOMath_DocPosAndSize
 ; Description ...: Perform one Redo action for a document.
 ; Syntax ........: _LOMath_DocRedo(ByRef $oDoc)
 ; Parameters ....: $oDoc                - A Document object returned by a previous _LOMath_DocOpen, _LOMath_DocConnect, or _LOMath_DocCreate function.
-; Return values .: Success: 1
-;                  @Error: 0, @Extended: 0, Return: 1 = Successfully performed a redo action.
+; Return values .: Success: 0.
+;                  @Error: 0, @Extended: 1, Return: 0 = Successfully performed a redo action.
 ;                  Failure: 0 and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
 ;                  @Error: 1, @Extended: 1 = $oDoc not an Object.
@@ -1310,7 +1310,7 @@ EndFunc   ;==>_LOMath_DocRedoGetAllActionTitles
 ; Syntax ........: _LOMath_DocRedoIsPossible(ByRef $oDoc)
 ; Parameters ....: $oDoc                - A Document object returned by a previous _LOMath_DocOpen, _LOMath_DocConnect, or _LOMath_DocCreate function.
 ; Return values .: Success: Boolean
-;                  @Error: 0, @Extended: 0, Return: Boolean = Returning True if the document has a redo action to perform, else False.
+;                  @Error: 0, @Extended: 1, Return: Boolean = Returning True if the document has a redo action to perform, else False.
 ;                  Failure: 0 and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
 ;                  @Error: 1, @Extended: 1 = $oDoc not an Object.
@@ -1610,7 +1610,7 @@ EndFunc   ;==>_LOMath_DocUndoGetAllActionTitles
 ; Syntax ........: _LOMath_DocUndoIsPossible(ByRef $oDoc)
 ; Parameters ....: $oDoc                - A Document object returned by a previous _LOMath_DocOpen, _LOMath_DocConnect, or _LOMath_DocCreate function.
 ; Return values .: Success: Boolean
-;                  @Error: 0, @Extended: 0, Return: Boolean = Returning True if the document has an undo action to perform, else False.
+;                  @Error: 0, @Extended: 1, Return: Boolean = Returning True if the document has an undo action to perform, else False.
 ;                  Failure: 0 and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
 ;                  @Error: 1, @Extended: 1 = $oDoc not an Object.

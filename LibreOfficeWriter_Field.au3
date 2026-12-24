@@ -287,7 +287,7 @@ EndFunc   ;==>_LOWriter_FieldAuthorModify
 ;                  @Error: 3, @Extended: 1 = Attempted to delete Bookmark, but document still contains a Bookmark by that name.
 ; Author ........: donnyh13
 ; Modified ......:
-; Remarks .......:
+; Remarks .......: On success, the ByRef $oBookmark variable is set to Null.
 ; Related .......: _LOWriter_FieldBookmarkInsert, _LOWriter_FieldBookmarkGetObjByName
 ; Link ..........:
 ; Example .......: Yes
@@ -489,7 +489,7 @@ EndFunc   ;==>_LOWriter_FieldBookmarkInsert
 ;                  $sBookmarkName       - [optional] Default is Null. The new name to rename the bookmark called in $oBookmark.
 ; Return values .: Success: 1 or String
 ;                  @Error: 0, @Extended: 0, Return: 1 = Success. Bookmark name successfully modified.
-;                  @Error: 0, @Extended: 0, Return: String = Success. All optional parameters were called with Null, returning current Bookmark name.
+;                  @Error: 0, @Extended: 1, Return: String = Success. All optional parameters were called with Null, returning current Bookmark name.
 ;                  Failure: 0 and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
 ;                  @Error: 1, @Extended: 1 = $oBookmark not an Object.
@@ -1420,7 +1420,7 @@ EndFunc   ;==>_LOWriter_FieldDateTimeModify
 ;                  @Error: 3, @Extended: 3 = Failed to delete field.
 ; Author ........: donnyh13
 ; Modified ......:
-; Remarks .......:
+; Remarks .......: On success, the ByRef $oField variable is set to Null.
 ; Related .......: _LOWriter_FieldsGetList, _LOWriter_FieldsAdvGetList, _LOWriter_FieldsDocInfoGetList
 ; Link ..........:
 ; Example .......: Yes
@@ -5317,21 +5317,21 @@ EndFunc   ;==>_LOWriter_FieldSetVarMasterDeleteByName
 ; #FUNCTION# ====================================================================================================================
 ; Name ..........: _LOWriter_FieldSetVarMasterDeleteByObj
 ; Description ...: Delete a Set Variable Master Field using its Object.
-; Syntax ........: _LOWriter_FieldSetVarMasterDeleteByObj(ByRef $oDoc, ByRef $oMasterField)
+; Syntax ........: _LOWriter_FieldSetVarMasterDeleteByObj(ByRef $oDoc, ByRef $oMasterfield)
 ; Parameters ....: $oDoc                - A Document object returned by a previous _LOWriter_DocOpen, _LOWriter_DocConnect, or _LOWriter_DocCreate function.
-;                  $oMasterField        - The Set Variable Master Field Object to delete as returned by a previous _LOWriter_FieldSetVarMasterCreate, _LOWriter_FieldSetVarMasterGetObjByName, or _LOWriter_FieldSetVarMastersGetNames function.
+;                  $oMasterfield        - The Set Variable Master Field Object to delete as returned by a previous _LOWriter_FieldSetVarMasterCreate, _LOWriter_FieldSetVarMasterGetObjByName, or _LOWriter_FieldSetVarMastersGetNames function.
 ; Return values .: Success: 1
 ;                  @Error: 0, @Extended: 0, Return: 1 = Success. Successfully deleted requested MasterField.
 ;                  Failure: 0 and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
 ;                  @Error: 1, @Extended: 1 = $oDoc not an Object.
-;                  @Error: 1, @Extended: 2 = $oMasterField not an Object.
+;                  @Error: 1, @Extended: 2 = $oMasterfield not an Object.
 ;                  --Processing Errors--
 ;                  @Error: 3, @Extended: 1 = Failed to retrieve MasterFields Object.
 ;                  @Error: 3, @Extended: 2 = Failed to delete MasterField.
 ; Author ........: donnyh13
 ; Modified ......:
-; Remarks .......:
+; Remarks .......: On success, the ByRef $oMasterfield variable is set to Null.
 ; Related .......: _LOWriter_FieldSetVarMasterDeleteByName, _LOWriter_FieldSetVarMasterCreate, _LOWriter_FieldSetVarMasterGetObjByName, _LOWriter_FieldSetVarMastersGetNames
 ; Link ..........:
 ; Example .......: Yes
@@ -5367,7 +5367,8 @@ EndFunc   ;==>_LOWriter_FieldSetVarMasterDeleteByObj
 ; Parameters ....: $oDoc                - A Document object returned by a previous _LOWriter_DocOpen, _LOWriter_DocConnect, or _LOWriter_DocCreate function.
 ;                  $sMasterFieldName    - The Set Variable Master Field name to look for.
 ; Return values .: Success: Boolean
-;                  @Error: 0, @Extended: 0, Return: Boolean = Success. Returning True if the document contains a MasterField matching name called in $sMasterFieldName, else False.
+;                  @Error: 0, @Extended: 0, Return: Boolean = Success. The document does not contain a MasterField matching $sMasterFieldName.
+;                  @Error: 0, @Extended: 1, Return: Boolean = Success. The document contains a MasterField matching $sMasterFieldName.
 ;                  Failure: 0 and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
 ;                  @Error: 1, @Extended: 1 = $oDoc not an Object.

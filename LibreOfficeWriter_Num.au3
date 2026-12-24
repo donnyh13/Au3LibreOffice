@@ -401,7 +401,7 @@ EndFunc   ;==>_LOWriter_NumStyleCustomize
 ;                  @Error: 3, @Extended: 5 = $oNumStyle still exists after deletion attempt.
 ; Author ........: donnyh13
 ; Modified ......:
-; Remarks .......:
+; Remarks .......: On success, the ByRef $oNumStyle variable is set to Null.
 ; Related .......: _LOWriter_NumStyleCreate, _LOWriter_NumStyleGetObjByName
 ; Link ..........:
 ; Example .......: Yes
@@ -581,14 +581,14 @@ EndFunc   ;==>_LOWriter_NumStyleOrganizer
 ; #FUNCTION# ====================================================================================================================
 ; Name ..........: _LOWriter_NumStylePosition
 ; Description ...: Retrieve and Set Numbering Style Position settings.
-; Syntax ........: _LOWriter_NumStylePosition(ByRef $oDoc, $oNumStyle, $iLevel[, $iAlignedAt = Null[, $iNumAlign = Null[, $iFollowedBy = Null[, $iTabstop = Null[, $iIndent = Null]]]]])
+; Syntax ........: _LOWriter_NumStylePosition(ByRef $oDoc, $oNumStyle, $iLevel[, $iAlignedAt = Null[, $iNumAlign = Null[, $iFollowedBy = Null[, $iTabStop = Null[, $iIndent = Null]]]]])
 ; Parameters ....: $oDoc                - A Document object returned by a previous _LOWriter_DocOpen, _LOWriter_DocConnect, or _LOWriter_DocCreate function.
 ;                  $oNumStyle           - A Numbering Style object returned by a previous _LOWriter_NumStyleCreate, or _LOWriter_NumStyleGetObjByName function.
 ;                  $iLevel              - (0-10) The Numbering Level to modify; enter 0 to modify all of them.
 ;                  $iAlignedAt          - [optional] Default is Null. Specifies the first line indent. Set in Hundredths of a Millimeter (HMM).
 ;                  $iNumAlign           - [optional] (1-3) Default is Null. The alignment of the numbering symbols, in comparison to the "Aligned at" position. See Constants. $LOW_ORIENT_HORI_* as defined in LibreOfficeWriter_Constants.au3.
 ;                  $iFollowedBy         - [optional] (0-2) Default is Null. Select the element that will follow the numbering: a tab stop, a space, or nothing; See Constants, $LOW_NUM_FOLLOW_BY_* as defined in LibreOfficeWriter_Constants.au3.
-;                  $iTabstop            - [optional] Default is Null. If you select a tab stop to follow the numbering, you can enter a positive value as the tab stop position. Set in Hundredths of a Millimeter (HMM).
+;                  $iTabStop            - [optional] Default is Null. If you select a tab stop to follow the numbering, you can enter a positive value as the tab stop position. Set in Hundredths of a Millimeter (HMM).
 ;                  $iIndent             - [optional] Default is Null. Enter the distance from the left page margin to the start of all lines in the numbered paragraph that follow the first line. Set in Hundredths of a Millimeter (HMM).
 ; Return values .: Success: 1 or Array.
 ;                  @Error: 0, @Extended: 0, Return: 1 = Success. Successfully set the requested Properties.
@@ -603,7 +603,7 @@ EndFunc   ;==>_LOWriter_NumStyleOrganizer
 ;                  @Error: 1, @Extended: 5 = $iAlignedAt not an Integer.
 ;                  @Error: 1, @Extended: 6 = $iNumAlign not an Integer, less than 1 or greater than 3. See Constants, $LOW_ORIENT_HORI_* as defined in LibreOfficeWriter_Constants.au3.
 ;                  @Error: 1, @Extended: 7 = $iFollowedBy not an Integer, less than 0 or greater than 2. See Constants, $LOW_NUM_FOLLOW_BY_* as defined in LibreOfficeWriter_Constants.au3.
-;                  @Error: 1, @Extended: 8 = $iTabstop not an Integer.
+;                  @Error: 1, @Extended: 8 = $iTabStop not an Integer.
 ;                  @Error: 1, @Extended: 9 = $iIndent not an Integer.
 ;                  --Initialization Errors--
 ;                  @Error: 2, @Extended: 1 = Error mapping setting values.

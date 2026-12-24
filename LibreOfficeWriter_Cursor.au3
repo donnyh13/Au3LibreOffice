@@ -116,7 +116,7 @@ EndFunc   ;==>_LOWriter_CursorCreateTextCursor
 ; #FUNCTION# ====================================================================================================================
 ; Name ..........: _LOWriter_CursorGetDataType
 ; Description ...: Determines what type of Text data a Cursor is currently in.
-; Syntax ........: _LOWriter_CursorGetType(ByRef $oDoc, ByRef $oCursor)
+; Syntax ........: _LOWriter_CursorGetDataType(ByRef $oDoc, ByRef $oCursor)
 ; Parameters ....: $oDoc                - A Document object returned by a previous _LOWriter_DocOpen, _LOWriter_DocConnect, or _LOWriter_DocCreate function.
 ;                  $oCursor             - A Cursor Object returned from any Cursor Object creation Or retrieval functions.
 ; Return values .: Success: Integer.
@@ -980,8 +980,9 @@ EndFunc   ;==>_LOWriter_CursorParObjSectionsGet
 ; Syntax ........: _LOWriter_CursorViewCursorCurrPage(ByRef $oCursor[, $iPageNum = Null])
 ; Parameters ....: $oCursor             - A View Cursor Object returned by _LOWriter_CursorViewCursorGetObj function.
 ;                  $iPageNum            - [optional] Default is Null. The page number of the document to move the cursor to.
-; Return values .: Success: 1.
+; Return values .: Success: 1 or Integer.
 ;                  @Error: 0, @Extended: 0, Return: 1 = Success. Cursor was successfully moved to the requested page.
+;                  @Error: 0, @Extended: 1, Return: Integer = Success. No page number was specified; returns the current page number.
 ;                  Failure: 0 and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
 ;                  @Error: 1, @Extended: 1 = $oCursor not an Object.

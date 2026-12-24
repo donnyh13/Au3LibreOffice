@@ -1349,7 +1349,7 @@ EndFunc   ;==>_LOWriter_ImageCrop
 ;                  @Error: 3, @Extended: 1 = Failed to delete image.
 ; Author ........: donnyh13
 ; Modified ......:
-; Remarks .......:
+; Remarks .......: On success, the ByRef $oImage variable is set to Null.
 ; Related .......: _LOWriter_ImageInsert, _LOWriter_ImageGetObjByName
 ; Link ..........:
 ; Example .......: Yes
@@ -1379,7 +1379,8 @@ EndFunc   ;==>_LOWriter_ImageDelete
 ; Parameters ....: $oDoc                - A Document object returned by a previous _LOWriter_DocOpen, _LOWriter_DocConnect, or _LOWriter_DocCreate function.
 ;                  $sImageName          - The Image name to search for.
 ; Return values .: Success: Boolean
-;                  @Error: 0, @Extended: 0, Return: Boolean = Success. Search was successful, Returning True if an Image was found matching $sImageName, else False.
+;                  @Error: 0, @Extended: 0, Return: Boolean = Success. No Image matching $sImageName was found.
+;                  @Error: 0, @Extended: 1, Return: Boolean = Success. An Image matching $sImageName was found.
 ;                  Failure: 0 and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
 ;                  @Error: 1, @Extended: 1 = $oDoc not an Object.

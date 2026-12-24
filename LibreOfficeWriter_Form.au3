@@ -2447,6 +2447,7 @@ EndFunc   ;==>_LOWriter_FormConDateFieldValue
 ; Author ........: donnyh13
 ; Modified ......:
 ; Remarks .......: You cannot delete the last control contained in a Grouped Control.
+;                  On success, the ByRef $oControl variable is set to Null.
 ; Related .......: _LOWriter_FormConInsert, _LOWriter_FormConsGetList
 ; Link ..........:
 ; Example .......: Yes
@@ -5792,7 +5793,8 @@ EndFunc   ;==>_LOWriter_FormConListBoxGetCount
 ;                  $bReturnValue        - [optional] Default is False. If True, when retrieving the the current selection(s), the current selected VALUE, instead of the position is returned.
 ; Return values .: Success: 1 or Array.
 ;                  @Error: 0, @Extended: 0, Return: 1 = Success. Settings were successfully set.
-;                  @Error: 0, @Extended: 1, Return: Array = Success. All optional parameters were called with Null, returning current selection(s) of the List Box. See remarks.
+;                  @Error: 0, @Extended: 1, Return: Array = Success. $bReturnValue is True and all optional parameters were called with Null; returns the selected values.
+;                  @Error: 0, @Extended: 2, Return: Array = Success. $bReturnValue is False and all optional parameters were called with Null; returns selected item indexes.
 ;                  Failure: 0 or Integer and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
 ;                  @Error: 1, @Extended: 1 = $oListBox not an Object.
@@ -9038,7 +9040,7 @@ EndFunc   ;==>_LOWriter_FormConTableConColumnAdd
 ;                  @Error: 3, @Extended: 2 = Failed to delete the Column.
 ; Author ........: donnyh13
 ; Modified ......:
-; Remarks .......:
+; Remarks .......: On success, the ByRef $oColumn variable is set to Null.
 ; Related .......: _LOWriter_FormConTableConColumnAdd, _LOWriter_FormConTableConColumnsGetList
 ; Link ..........:
 ; Example .......: Yes
@@ -14154,7 +14156,7 @@ EndFunc   ;==>_LOWriter_FormConTimeFieldValue
 ;                  @Error: 3, @Extended: 5 = Failed to delete form.
 ; Author ........: donnyh13
 ; Modified ......:
-; Remarks .......:
+; Remarks .......: On success, the ByRef $oForm variable is set to Null.
 ; Related .......: _LOWriter_FormAdd, _LOWriter_FormsGetList
 ; Link ..........:
 ; Example .......: Yes

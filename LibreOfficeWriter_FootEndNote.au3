@@ -89,7 +89,7 @@ EndFunc   ;==>_LOWriter_EndnoteCreateTextCursor
 ;                  @Error: 3, @Extended: 1 = Failed to delete Endnote.
 ; Author ........: donnyh13
 ; Modified ......:
-; Remarks .......:
+; Remarks .......: On success, the ByRef $oEndNote variable is set to Null.
 ; Related .......: _LOWriter_EndnotesGetList, _LOWriter_EndnoteInsert, _LOWriter_FootnoteDelete
 ; Link ..........:
 ; Example .......: Yes
@@ -527,7 +527,7 @@ EndFunc   ;==>_LOWriter_FootnoteCreateTextCursor
 ;                  @Error: 3, @Extended: 1 = Failed to delete Footnote.
 ; Author ........: donnyh13
 ; Modified ......:
-; Remarks .......:
+; Remarks .......: On success, the ByRef $oFootNote variable is set to Null.
 ; Related .......: _LOWriter_FootnoteInsert, _LOWriter_FootnotesGetList, _LOWriter_EndnoteDelete
 ; Link ..........:
 ; Example .......: Yes

@@ -867,7 +867,7 @@ EndFunc   ;==>_LOWriter_ShapeAreaTransparencyGradientMulti
 ;                  @Error: 3, @Extended: 5 = Shape with the same name still exists in document after deletion attempt.
 ; Author ........: donnyh13
 ; Modified ......:
-; Remarks .......:
+; Remarks .......: On success, the ByRef $oShape variable is set to Null.
 ; Related .......: _LOWriter_ShapeInsert, _LOWriter_ShapeGetObjByName
 ; Link ..........:
 ; Example .......: Yes
@@ -983,7 +983,7 @@ EndFunc   ;==>_LOWriter_ShapeGetAnchor
 ; Parameters ....: $oDoc                - A Document object returned by a previous _LOWriter_DocOpen, _LOWriter_DocConnect, or _LOWriter_DocCreate function.
 ;                  $sShapeName          - The Shape name to retrieve the object for.
 ; Return values .: Success: Object.
-;                  @Error: 0, @Extended: 0, Return: Object = Success. Returning the requested Shape Object.
+;                  @Error: 0, @Extended: 2, Return: Object = Success. Returning the requested Shape Object.
 ;                  Failure: 0 and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
 ;                  @Error: 1, @Extended: 1 = $oDoc not an Object.

@@ -1570,7 +1570,7 @@ EndFunc   ;==>_LOWriter_FrameCreateTextCursor
 ;                  @Error: 3, @Extended: 1 = Frame was attempted to be deleted, but the document still contains a frame named the same.
 ; Author ........: donnyh13
 ; Modified ......:
-; Remarks .......:
+; Remarks .......: On success, the ByRef $oFrame variable is set to Null.
 ; Related .......: _LOWriter_FrameCreate, _LOWriter_FrameGetObjByName, _LOWriter_FrameGetObjByCursor
 ; Link ..........:
 ; Example .......: Yes
@@ -1600,8 +1600,9 @@ EndFunc   ;==>_LOWriter_FrameDelete
 ; Parameters ....: $oDoc                - A Document object returned by a previous _LOWriter_DocOpen, _LOWriter_DocConnect, or _LOWriter_DocCreate function.
 ;                  $sFrameName          - The Frame name to search for.
 ; Return values .: Success: Boolean
-;                  @Error: 0, @Extended: 0, Return: Boolean = Success. Search was successful, Returning True if Frame was found matching $sFrameName else False
-;                  @Error: 0, @Extended: 1, Return: Boolean = Success. Search was successful, Frame found matching $sFrameName listed as a shape.
+;                  @Error: 0, @Extended: 0, Return: Boolean = Success. The Frame was not found.
+;                  @Error: 0, @Extended: 1, Return: Boolean = Success. The frame was found in TextFrames.
+;                  @Error: 0, @Extended: 2, Return: Boolean = Success. The frame was found as a TextFrame shape.
 ;                  Failure: 0 and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
 ;                  @Error: 1, @Extended: 1 = $oDoc not an Object.

@@ -426,7 +426,7 @@ EndFunc   ;==>_LOWriter_CharStyleCurrent
 ;                  @Error: 3, @Extended: 5 = $oCharStyle still exists after deletion attempt.
 ; Author ........: donnyh13
 ; Modified ......:
-; Remarks .......:
+; Remarks .......: On success, the ByRef $oCharStyle variable is set to Null.
 ; Related .......: _LOWriter_CharStyleGetObjByName, _LOWriter_CharStyleCreate
 ; Link ..........:
 ; Example .......: Yes
@@ -1119,7 +1119,7 @@ EndFunc   ;==>_LOWriter_CharStyleStrikeOut
 ;                  @Error: 1, @Extended: 2 = $iUnderLineStyle not an Integer, less than 0 or greater than 18. See constants, $LOW_CHAR_UNDERLINE_* as defined in LibreOfficeWriter_Constants.au3.
 ;                  @Error: 1, @Extended: 3 = $iULColor not an Integer, less than -1 or greater than 16777215.
 ;                  @Error: 1, @Extended: 4 = $bWordOnly not a Boolean.
-;                  @Error: 1, @Extended: 5 = $oCharStyle not a Character Style Object.
+;                  @Error: 1, @Extended: 6 = $oCharStyle not a Character Style Object.
 ;                  --Property Setting Errors--
 ;                  @Error: 4, @Extended: ? = Some settings were not successfully set. Use BitAND to test @Extended for the following values:
 ;                  |                               1 = Error setting $iUnderLineStyle

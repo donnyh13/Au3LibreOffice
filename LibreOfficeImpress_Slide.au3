@@ -1365,9 +1365,9 @@ Func _LOImpress_SlideGetObjByName(ByRef $oDoc, $sName)
 EndFunc   ;==>_LOImpress_SlideGetObjByName
 
 ; #FUNCTION# ====================================================================================================================
-; Name ..........: _LOImpress_SlideFooter
+; Name ..........: _LOImpress_SlideHandoutFooter
 ; Description ...: Set or Retrieve handout page Footer settings.
-; Syntax ........: _LOImpress_SlideFooter(ByRef $oHandout[, $bFooter = Null[, $sFooterText = Null[, $bSlideNum = Null]]])
+; Syntax ........: _LOImpress_SlideHandoutFooter(ByRef $oHandout[, $bFooter = Null[, $sFooterText = Null[, $bSlideNum = Null]]])
 ; Parameters ....: $oHandout            - A Handout page object returned by a previous _LOImpress_SlideHandoutGetObj function.
 ;                  $bFooter             - [optional] Default is Null. If True, a Footer entry is added to the footer of the page.
 ;                  $sFooterText         - [optional] Default is Null. If $bFooter is True, the text to display in the footer of the page.
@@ -3293,9 +3293,9 @@ Func _LOImpress_SlideName(ByRef $oSlide, $sName = Null)
 EndFunc   ;==>_LOImpress_SlideName
 
 ; #FUNCTION# ====================================================================================================================
-; Name ..........: _LOImpress_SlideFooter
+; Name ..........: _LOImpress_SlideNotesFooter
 ; Description ...: Set or Retrieve notes page Footer settings.
-; Syntax ........: _LOImpress_SlideFooter(ByRef $oNotes[, $bFooter = Null[, $sFooterText = Null[, $bSlideNum = Null]]])
+; Syntax ........: _LOImpress_SlideNotesFooter(ByRef $oNotes[, $bFooter = Null[, $sFooterText = Null[, $bSlideNum = Null]]])
 ; Parameters ....: $oNotes              - A Notes page object returned by a previous _LOImpress_SlideNotesGetObj or _LOImpress_SlideMasterNotesGetObj function.
 ;                  $bFooter             - [optional] Default is Null. If True, a Footer entry is added to the footer of the page.
 ;                  $sFooterText         - [optional] Default is Null. If $bFooter is True, the text to display in the footer of the page.

@@ -1610,16 +1610,16 @@ EndFunc   ;==>_LOWriter_FindFormatModifySpacing
 ; #FUNCTION# ====================================================================================================================
 ; Name ..........: _LOWriter_FindFormatModifyStrikeout
 ; Description ...: Modify or Add Find Format Strikeout Settings.
-; Syntax ........: _LOWriter_FindFormatModifyStrikeout(ByRef $atFormat[, $iStrikeLineStyle = Null[, $bWordOnly = Null]])
+; Syntax ........: _LOWriter_FindFormatModifyStrikeout(ByRef $atFormat[, $iStrikelineStyle = Null[, $bWordOnly = Null]])
 ; Parameters ....: $atFormat            - A Find Format Array of Settings to modify. Array will be directly modified.
-;                  $iStrikeLineStyle    - [optional] (0-6) Default is Null. The Strikeout Line Style, see constants, $LOW_CHAR_STRIKEOUT_* as defined in LibreOfficeWriter_Constants.au3..
-;                  $bWordOnly           - [optional] Default is Null. If True, white spaces are not Overlined. See remarks.
+;                  $iStrikelineStyle    - [optional] (0-6) Default is Null. The Strikeout Line Style, see constants, $LOW_CHAR_STRIKEOUT_* as defined in LibreOfficeWriter_Constants.au3..
+;                  $bWordOnly           - [optional] Default is Null. If True, strikeout is applied to words only, skipping whitespace. See remarks.
 ; Return values .: Success: 1
 ;                  @Error: 0, @Extended: 0, Return: 1 = Success. FindFormat Array of Settings was successfully modified.
 ;                  Failure: 0 and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
 ;                  @Error: 1, @Extended: 1 = $atFormat not an Array or contains more than 1 column.
-;                  @Error: 1, @Extended: 2 = $iStrikeLineStyle not an Integer, less than 0 or greater than 6. See Constants, $LOW_CHAR_STRIKEOUT_* as defined in LibreOfficeWriter_Constants.au3..
+;                  @Error: 1, @Extended: 2 = $iStrikelineStyle not an Integer, less than 0 or greater than 6. See Constants, $LOW_CHAR_STRIKEOUT_* as defined in LibreOfficeWriter_Constants.au3..
 ;                  @Error: 1, @Extended: 3 = $bWordOnly not a Boolean.
 ; Author ........: donnyh13
 ; Modified ......:
@@ -1753,9 +1753,9 @@ EndFunc   ;==>_LOWriter_FindFormatModifyTxtFlowOpt
 ; #FUNCTION# ====================================================================================================================
 ; Name ..........: _LOWriter_FindFormatModifyUnderline
 ; Description ...: Modify or Add Find Format Underline Settings.
-; Syntax ........: _LOWriter_FindFormatModifyUnderline(ByRef $atFormat[, $iUnderLineStyle = Null[, $iULColor = Null[, $bWordOnly = Null]]])
+; Syntax ........: _LOWriter_FindFormatModifyUnderline(ByRef $atFormat[, $iUnderlineStyle = Null[, $iULColor = Null[, $bWordOnly = Null]]])
 ; Parameters ....: $atFormat            - A Find Format Array of Settings to modify. Array will be directly modified.
-;                  $iUnderLineStyle     - [optional] (0-18) Default is Null. The line style of the Underline, see constants, $LOW_CHAR_UNDERLINE_* as defined in LibreOfficeWriter_Constants.au3. Underline style must be set before any of the other parameters can be searched for.
+;                  $iUnderlineStyle    - [optional] (0-18) Default is Null. The line style of the Underline, see constants, $LOW_CHAR_UNDERLINE_* as defined in LibreOfficeWriter_Constants.au3. Underline style must be set before any of the other parameters can be searched for.
 ;                  $iULColor            - [optional] (-1-16777215) Default is Null. The color of the underline, as a RGB Color Integer. Can be a custom value, or one of the constants, $LO_COLOR_* as defined in LibreOffice_Constants.au3.. $LO_COLOR_OFF(-1) is automatic color mode.
 ;                  $bWordOnly           - [optional] Default is Null. If True, white spaces are not underlined. See remarks.
 ; Return values .: Success: 1
@@ -1763,7 +1763,7 @@ EndFunc   ;==>_LOWriter_FindFormatModifyTxtFlowOpt
 ;                  Failure: 0 and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
 ;                  @Error: 1, @Extended: 1 = $atFormat not an Array or contains more than 1 column.
-;                  @Error: 1, @Extended: 2 = $iUnderLineStyle not an Integer, less than 0 or greater than 18. See Constants, $LOW_CHAR_UNDERLINE_* as defined in LibreOfficeWriter_Constants.au3..
+;                  @Error: 1, @Extended: 2 = $iUnderlineStyle not an Integer, less than 0 or greater than 18. See Constants, $LOW_CHAR_UNDERLINE_* as defined in LibreOfficeWriter_Constants.au3..
 ;                  @Error: 1, @Extended: 3 = $iULColor not an Integer, less than -1 or greater than 16777215.
 ;                  @Error: 1, @Extended: 4 = $bWordOnly not a Boolean.
 ; Author ........: donnyh13
