@@ -21,11 +21,11 @@ Func Example()
 	If @error Then _ERROR($oDoc, "Failed to retrieve Note page's Object. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	; Set some of the Note Page's Footer settings
-	_LOImpress_SlideHandoutFooter($oNotes, True, "Hello, from AutoIt!", True)
+	_LOImpress_SlideNotesFooter($oNotes, True, "Hello, from AutoIt!", True)
 	If @error Then _ERROR($oDoc, "Failed to set Page's settings. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	; Retrieve the Note Page's Footer settings. Return will be an array in order of function parameters.
-	$avSettings = _LOImpress_SlideHandoutFooter($oNotes)
+	$avSettings = _LOImpress_SlideNotesFooter($oNotes)
 	If @error Then _ERROR($oDoc, "Failed to retrieve Page's settings. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "The Note Page's footer settings are as follows: " & @CRLF & _
