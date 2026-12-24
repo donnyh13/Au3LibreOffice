@@ -27,7 +27,7 @@ Func Example()
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "Does this document contain a Shape named ""Shape 1""? True/ False. " & $bReturn)
 
 	; Delete the Shape.
-	_LOWriter_ShapeDelete($oDoc, $oShape)
+	_LOWriter_ShapeDelete($oShape)
 	If @error Then _ERROR($oDoc, "Failed to delete Shape. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	; Check again, if the document has a Shape by the name of "Shape 1"

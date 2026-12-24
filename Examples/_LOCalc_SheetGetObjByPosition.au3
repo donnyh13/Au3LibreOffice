@@ -23,13 +23,13 @@ Func Example()
 	$oSheet = _LOCalc_SheetGetObjByPosition($oDoc, 0)
 	If @error Then _ERROR($oDoc, "Failed to Retrieve the Sheet's Object. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	MsgBox($MB_OK + $MB_TOPMOST, Default, "The Sheet currently at position 0 has the name of: " & _LOCalc_SheetName($oDoc, $oSheet))
+	MsgBox($MB_OK + $MB_TOPMOST, Default, "The Sheet currently at position 0 has the name of: " & _LOCalc_SheetName($oSheet))
 
 	; Retrieve the Sheet Object for the sheet at position 2
 	$oSheet = _LOCalc_SheetGetObjByPosition($oDoc, 2)
 	If @error Then _ERROR($oDoc, "Failed to Retrieve the Sheet's Object. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	MsgBox($MB_OK + $MB_TOPMOST, Default, "The Sheet currently at position 2 has the name of: " & _LOCalc_SheetName($oDoc, $oSheet))
+	MsgBox($MB_OK + $MB_TOPMOST, Default, "The Sheet currently at position 2 has the name of: " & _LOCalc_SheetName($oSheet))
 
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "Press ok to close the document.")
 

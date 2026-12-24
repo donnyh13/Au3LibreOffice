@@ -22,7 +22,7 @@ Func Example()
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "Press ok to delete the Text Shape.")
 
 	; Delete the Shape.
-	_LOWriter_ShapeDelete($oDoc, $oShape)
+	_LOWriter_ShapeDelete($oShape)
 	If @error Then _ERROR($oDoc, "Failed to delete a Shape. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "Press ok to close the document.")

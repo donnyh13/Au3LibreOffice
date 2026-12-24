@@ -41,7 +41,6 @@ Things pertaining to **Base**.
 Things pertaining to **Calc**.
 
 - Find Optimal Width/Height "Add" property? Format>Rows/Columns>OptimalWidth/Height
-- Add Shapes?
 - Make easier way to delete header fields after reinserting header -- or way to re-identify it?
 
 ## Draw
@@ -62,8 +61,6 @@ Things pertaining to **Impress**.
 - This note is in _LOImpress_FieldCurrentDisplayGet
   = Both Slide Title and Slide Number fields may return "<slide-name?" or "<number>" respectively instead of their current display value. I don't know why.
 - A5, A4, B6ISO, B5ISO, B4ISO, B6JIS, B4JIS, Big 32 Kai, DL Envelope, C6 Env, Jap Post card, page format height/width is different from Calc/Writer. Just for information. Maybe doesn't matter
-- This Note is in Master Slide delete: Trying to delete a Master Slide that is used by a slide will result in a processing error. I currently have no way of checking if a master slide is free to be deleted.
-  = I could make a manual check, cycling through all slides and comparing Master Slide Objects, to see if it is used?
 - This note is in Master Slide Transparency Gradient func:
   = While these properties can be set successfully, LibreOffice doesn't seem to apply it to the master slide, even when done using the UI.
 - This note: I am unable to find the properties to set for "FitObject to Paper Format", "Background covers margins", "Slide numbers", and "Paper tray".

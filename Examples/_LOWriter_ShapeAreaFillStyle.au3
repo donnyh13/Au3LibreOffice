@@ -37,7 +37,7 @@ Func Example()
 			"$LOW_AREA_FILL_STYLE_BITMAP, 4 Fill Style is a Bitmap.")
 
 	; Modify the Shape Gradient settings to: Preset Gradient name = $LOW_GRAD_NAME_TEAL_TO_BLUE
-	_LOWriter_ShapeAreaGradient($oDoc, $oShape, $LOW_GRAD_NAME_TEAL_TO_BLUE)
+	_LOWriter_ShapeAreaGradient($oShape, $LOW_GRAD_NAME_TEAL_TO_BLUE)
 	If @error Then _ERROR($oDoc, "Failed to set Shape settings. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	; Retrieve the current Shape Fill Style

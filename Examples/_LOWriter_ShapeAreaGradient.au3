@@ -21,11 +21,11 @@ Func Example()
 	If @error Then _ERROR($oDoc, "Failed to create a Shape. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	; Modify the Shape Gradient settings to: Preset Gradient name = $LOW_GRAD_NAME_TEAL_TO_BLUE
-	_LOWriter_ShapeAreaGradient($oDoc, $oShape, $LOW_GRAD_NAME_TEAL_TO_BLUE)
+	_LOWriter_ShapeAreaGradient($oShape, $LOW_GRAD_NAME_TEAL_TO_BLUE)
 	If @error Then _ERROR($oDoc, "Failed to set Shape settings. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	; Retrieve the current Shape settings. Return will be an array in order of function parameters.
-	$avSettings = _LOWriter_ShapeAreaGradient($oDoc, $oShape)
+	$avSettings = _LOWriter_ShapeAreaGradient($oShape)
 	If @error Then _ERROR($oDoc, "Failed to retrieve Shape settings. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "The Shape's Gradient settings are as follows: " & @CRLF & _
@@ -44,11 +44,11 @@ Func Example()
 	; Modify the Shape Gradient settings to: skip pre-set gradient name, Gradient type = $LOW_GRAD_TYPE_SQUARE, increment steps = 150,
 	; horizontal (X) offset = 25%, vertical offset (Y) = 56%, rotational angle = 135 degrees, percentage not covered by "From" color = 50%
 	; Starting color = $LO_COLOR_ORANGE, Ending color = $LO_COLOR_TEAL, Starting color intensity = 100%, ending color intensity = 68%
-	_LOWriter_ShapeAreaGradient($oDoc, $oShape, Null, $LOW_GRAD_TYPE_SQUARE, 150, 25, 56, 135, 50, $LO_COLOR_ORANGE, $LO_COLOR_TEAL, 100, 68)
+	_LOWriter_ShapeAreaGradient($oShape, Null, $LOW_GRAD_TYPE_SQUARE, 150, 25, 56, 135, 50, $LO_COLOR_ORANGE, $LO_COLOR_TEAL, 100, 68)
 	If @error Then _ERROR($oDoc, "Failed to set Shape settings. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	; Retrieve the current Shape settings. Return will be an array in order of function parameters.
-	$avSettings = _LOWriter_ShapeAreaGradient($oDoc, $oShape)
+	$avSettings = _LOWriter_ShapeAreaGradient($oShape)
 	If @error Then _ERROR($oDoc, "Failed to retrieve Shape settings. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "The Shape's Gradient settings are as follows: " & @CRLF & _

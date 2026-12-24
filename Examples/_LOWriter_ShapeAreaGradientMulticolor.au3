@@ -22,7 +22,7 @@ Func Example()
 	If @error Then _ERROR($oDoc, "Failed to create a Shape. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	; Modify the Shape Gradient settings to: Preset Gradient name = $LOW_GRAD_NAME_SUNDOWN
-	_LOWriter_ShapeAreaGradient($oDoc, $oShape, $LOW_GRAD_NAME_SUNDOWN)
+	_LOWriter_ShapeAreaGradient($oShape, $LOW_GRAD_NAME_SUNDOWN)
 	If @error Then _ERROR($oDoc, "Failed to set Shape settings. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	; Retrieve an array of Multicolor Gradient ColorStops.

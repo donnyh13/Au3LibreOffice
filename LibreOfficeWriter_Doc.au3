@@ -84,98 +84,49 @@
 ; #FUNCTION# ====================================================================================================================
 ; Name ..........: _LOWriter_DocClose
 ; Description ...: Close an existing Writer Document, returning its save path if applicable.
-; Syntax ........: _LOWriter_DocClose(ByRef $oDoc[, $bSaveChanges = True[, $sSaveName = ""[, $bDeliverOwnership = True]]])
+; Syntax ........: _LOWriter_DocClose(ByRef $oDoc[, $bSaveChanges = True[, $bDeliverOwnership = True]])
 ; Parameters ....: $oDoc                - A Document object returned by a previous _LOWriter_DocOpen, _LOWriter_DocConnect, or _LOWriter_DocCreate function.
-;                  $bSaveChanges        - [optional] Default is True. If True, saves changes if any were made before closing. See remarks.
-;                  $sSaveName           - [optional] Default is "". The file name to save the file as, if the file hasn't been saved before. See Remarks.
+;                  $bSaveChanges        - [optional] Default is True. If True, saves changes if any were made before closing.
 ;                  $bDeliverOwnership   - [optional] Default is True. If True, deliver ownership of the document Object from the script to LibreOffice, recommended is True.
 ; Return values .: Success: String
-;                  @Error: 0, @Extended: 1, Return: String = Success, Document was successfully closed, and was saved to the returned file Path.
-;                  @Error: 0, @Extended: 2, Return: String = Success, Document was successfully closed, document's changes were saved to its existing location.
-;                  @Error: 0, @Extended: 3, Return: String = Success, Document was successfully closed, document either had no changes to save, or $bSaveChanges was called with False. If document had a save location, or if document was saved to a location, it is returned, else an empty string is returned.
+;                  @Error: 0, @Extended: 0, Return: String = Success, Document was successfully closed. If document had a save location, it is returned, else an empty string is returned.
 ;                  Failure: 0 and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
 ;                  @Error: 1, @Extended: 1 = $oDoc not an Object.
 ;                  @Error: 1, @Extended: 2 = $bSaveChanges not a Boolean.
-;                  @Error: 1, @Extended: 3 = $sSaveName not a String.
+;                  @Error: 1, @Extended: 3 = $bSaveChanges called with True, and Document hasn't been saved to a location.
 ;                  @Error: 1, @Extended: 4 = $bDeliverOwnership not a Boolean.
-;                  --Initialization Errors--
-;                  @Error: 2, @Extended: 1 = Error while creating Filter Name properties.
 ;                  --Processing Errors--
-;                  @Error: 3, @Extended: 1 = Path Conversion to L.O. URL Failed.
-;                  @Error: 3, @Extended: 2 = Error while retrieving FilterName.
-;                  @Error: 3, @Extended: 3 = Failed to close Document.
+;                  @Error: 3, @Extended: 1 = Failed to close Document.
 ; Author ........: donnyh13
 ; Modified ......:
-; Remarks .......: If $bSaveChanges is True and the document hasn't been saved yet, the document is saved to the desktop.
-;                  If $sSaveName is undefined, it is saved as an .odt document to the desktop, named Year-Month-Day_Hour-Minute-Second.odt.
-;                  $sSaveName may be a name only without an extension, in which case the file will be saved in .odt format. Or you may define your own format by including an extension, such as "Test.docx"
+; Remarks .......:
 ; Related .......: _LOWriter_DocOpen, _LOWriter_DocConnect, _LOWriter_DocCreate, _LOWriter_DocSaveAs, _LOWriter_DocSave, _LOWriter_DocHasPath, _LOWriter_DocIsReadOnly
 ; Link ..........:
 ; Example .......: Yes
 ; ===============================================================================================================================
-Func _LOWriter_DocClose(ByRef $oDoc, $bSaveChanges = True, $sSaveName = "", $bDeliverOwnership = True)
+Func _LOWriter_DocClose(ByRef $oDoc, $bSaveChanges = True, $bDeliverOwnership = True)
 	Local $oCOM_ErrorHandler = ObjEvent("AutoIt.Error", __LOWriter_InternalComErrorHandler)
 	#forceref $oCOM_ErrorHandler
 
-	Local $sDocPath = "", $sSavePath, $sFilterName
-	Local $aArgs[1]
+	Local $sDocPath = ""
 
 	If Not IsObj($oDoc) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
 	If Not IsBool($bSaveChanges) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
-	If Not IsString($sSaveName) Then Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0)
+	If $bSaveChanges And Not $oDoc.hasLocation() Then Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0)
 	If Not IsBool($bDeliverOwnership) Then Return SetError($__LO_STATUS_INPUT_ERROR, 4, 0)
 
-	If Not $oDoc.hasLocation() And ($bSaveChanges = True) Then
-		$sSavePath = @DesktopDir & "\"
-		If ($sSaveName = "") Or ($sSaveName = " ") Then
-			$sSaveName = @YEAR & "-" & @MON & "-" & @MDAY & "_" & @HOUR & "-" & @MIN & "-" & @SEC & ".odt"
-			$sFilterName = "writer8"
-		EndIf
-
-		$sSavePath = _LO_PathConvert($sSavePath & $sSaveName, 1)
-		If @error Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 1, 0)
-
-		If $sFilterName = "" Then $sFilterName = __LOWriter_FilterNameGet($sSavePath)
-		If @error Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
-
-		$aArgs[0] = __LO_SetPropertyValue("FilterName", $sFilterName)
-		If @error Then Return SetError($__LO_STATUS_INIT_ERROR, 1, 0)
-	EndIf
-
-	If ($bSaveChanges = True) Then
-		If $oDoc.hasLocation() Then
-			$oDoc.store()
-			$sDocPath = _LO_PathConvert($oDoc.getURL(), $LO_PATHCONV_PCPATH_RETURN)
-			$oDoc.Close($bDeliverOwnership)
-
-			If Not __LO_IsObjInvalid($oDoc) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
-
-			$oDoc = Null
-
-			Return SetError($__LO_STATUS_SUCCESS, 2, $sDocPath)
-
-		Else
-			$oDoc.storeAsURL($sSavePath, $aArgs)
-			$oDoc.Close($bDeliverOwnership)
-
-			If Not __LO_IsObjInvalid($oDoc) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
-
-			$oDoc = Null
-
-			Return SetError($__LO_STATUS_SUCCESS, 1, _LO_PathConvert($sSavePath, $LO_PATHCONV_PCPATH_RETURN))
-		EndIf
-	EndIf
+	If $bSaveChanges Then $oDoc.store()
 
 	If $oDoc.hasLocation() Then $sDocPath = _LO_PathConvert($oDoc.getURL(), $LO_PATHCONV_PCPATH_RETURN)
 
 	$oDoc.Close($bDeliverOwnership)
 
-	If Not __LO_IsObjInvalid($oDoc) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
+	If Not __LO_IsObjInvalid($oDoc) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 1, 0)
 
 	$oDoc = Null
 
-	Return SetError($__LO_STATUS_SUCCESS, 3, $sDocPath)
+	Return SetError($__LO_STATUS_SUCCESS, 0, $sDocPath)
 EndFunc   ;==>_LOWriter_DocClose
 
 ; #FUNCTION# ====================================================================================================================
@@ -776,6 +727,7 @@ EndFunc   ;==>_LOWriter_DocDescription
 ; Return values .: Success: 1 or Array.
 ;                  @Error: 0, @Extended: 0, Return: 1 = Success. Settings were successfully set.
 ;                  @Error: 0, @Extended: ?, Return: Array = Success. All optional parameters were called with Null, returning current events as a two columned Array. @Extended set to number of events.
+;                  Failure: 0 and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
 ;                  @Error: 1, @Extended: 1 = $oDoc not an Object.
 ;                  @Error: 1, @Extended: 2 = $asEvents not an array.
@@ -977,6 +929,8 @@ Func _LOWriter_DocExecuteDispatch(ByRef $oDoc, $sDispatch)
 
 	$oDispatcher = $oServiceManager.createInstance("com.sun.star.frame.DispatchHelper")
 	If Not IsObj($oDispatcher) Then Return SetError($__LO_STATUS_INIT_ERROR, 2, 0)
+
+	$sDispatch = StringRegExpReplace($sDispatch, "^\s*\.", "") ; Remove any leading dots to prevent errors.
 
 	$oDispatcher.executeDispatch($oDoc.CurrentController(), "." & $sDispatch, "", 0, $aArray)
 
@@ -3413,12 +3367,12 @@ EndFunc   ;==>_LOWriter_DocSaveAs
 ;                  $oObj                - Default is Null. A selectable object. A Text Cursor with text selected, A ViewCursor with Text Selected, a Table Cursor with cells selected, a Shape or Frame Object, etc.
 ;                  $bReturnMultiAsObj   - [optional] Default is False. If True, when Multiple selections are present, they will be returned as a single Object. See Remarks.
 ; Return values .: Success: 1, Object or Array
-;                  @Error 0 @Extended -6 Return Object = Success. The current selection is within a Table, returning a Table Cursor Object.
-;                  @Error 0 @Extended -5 Return Object = Success. The current selection was a Frame, returning a Frame Object.
-;                  @Error 0 @Extended -4 Return Object = Success. The current selection was a Shape, returning a Shape Object.
-;                  @Error 0 @Extended -3 Return Object = Success. The current selection was a Chart or other OLE object, returning the Object.
-;                  @Error 0 @Extended -2 Return Object = Success. The current selection was an Image, returning a Image Object.
-;                  @Error 0 @Extended -1 Return Object = Success. The current selection is multiple disconnected selections and $bReturnMultiAsObj was True, Returning a single Object.
+;                  @Error: 0, @Extended: -6, Return: Object = Success. The current selection is within a Table, returning a Table Cursor Object.
+;                  @Error: 0, @Extended: -5, Return: Object = Success. The current selection was a Frame, returning a Frame Object.
+;                  @Error: 0, @Extended: -4, Return: Object = Success. The current selection was a Shape, returning a Shape Object.
+;                  @Error: 0, @Extended: -3, Return: Object = Success. The current selection was a Chart or other OLE object, returning the Object.
+;                  @Error: 0, @Extended: -2, Return: Object = Success. The current selection was an Image, returning a Image Object.
+;                  @Error: 0, @Extended: -1, Return: Object = Success. The current selection is multiple disconnected selections and $bReturnMultiAsObj was True, Returning a single Object.
 ;                  @Error: 0, @Extended: 0, Return: 1 = Success. Object called in $oObj successfully selected.
 ;                  @Error: 0, @Extended: 1, Return: Object = Success. The current selection is a single span of text. Returning a Text Cursor.
 ;                  @Error: 0, @Extended: ?, Return: Array = Success. The current selection is multiple disconnected selections. Returning an Array of Text Cursors. @Extended is set to number of results.

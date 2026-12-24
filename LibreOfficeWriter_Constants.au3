@@ -967,7 +967,7 @@ Global Const _                                                                 ;
 ; Shape Line Joint Constants.
 Global Const _                                                                 ; com.sun.star.drawing.LineJoint
 		$LOW_SHAPE_LINE_JOINT_NONE = 0, _                                      ; The joint between lines will not be connected.
-		$LOW_SHAPE_LINE_JOINT_MIDDLE = 1, _                                    ; The middle value between the joints is used. ## Note used?
+		$LOW_SHAPE_LINE_JOINT_MIDDLE = 1, _                                    ; The middle value between the joints is used. ## Not used?
 		$LOW_SHAPE_LINE_JOINT_BEVEL = 2, _                                     ; The edges of the thick lines will be joined by lines.
 		$LOW_SHAPE_LINE_JOINT_MITER = 3, _                                     ; The lines join at intersections.
 		$LOW_SHAPE_LINE_JOINT_ROUND = 4                                        ; The lines join with an arc.

@@ -130,10 +130,11 @@
 ;                  @Error: 2, @Extended: 1 = Failed to create a "com.sun.star.form.component.Form" object.
 ;                  --Processing Errors--
 ;                  @Error: 3, @Extended: 1 = Failed to retrieve parent Document Object.
-;                  @Error: 3, @Extended: 2 = Parent Document is Read Only.
-;                  @Error: 3, @Extended: 3 = Failed to insert new Form.
-;                  @Error: 3, @Extended: 4 = Failed to retrieve new Form Object.
-;                  @Error: 3, @Extended: 5 = Failed to name Form.
+;                  @Error: 3, @Extended: 2 = Failed to retrieve insertion Object.
+;                  @Error: 3, @Extended: 3 = Parent Document is Read Only.
+;                  @Error: 3, @Extended: 4 = Failed to insert new Form.
+;                  @Error: 3, @Extended: 5 = Failed to retrieve new Form Object.
+;                  @Error: 3, @Extended: 6 = Failed to name Form.
 ; Author ........: donnyh13
 ; Modified ......:
 ; Remarks .......: If $oObj is called with a Document object, the new form will be a top level form. If a Form object is called, a sub-form will be created.
@@ -165,13 +166,14 @@ Func _LOWriter_FormAdd(ByRef $oObj, $sName)
 	ElseIf $oObj.supportsService("com.sun.star.text.TextDocument") Then
 		$oDoc = $oObj
 		$oInsertObj = $oObj.DrawPage.Forms()
+		If Not IsObj($oInsertObj) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
 
 	Else
 
 		Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0) ; wrong type of input item.
 	EndIf
 
-	If $oDoc.IsReadOnly() Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
+	If $oDoc.IsReadOnly() Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
 
 	$oForm = $oDoc.createInstance("com.sun.star.form.component.Form")
 	If Not IsObj($oForm) Then Return SetError($__LO_STATUS_INIT_ERROR, 1, 0)
@@ -181,13 +183,13 @@ Func _LOWriter_FormAdd(ByRef $oObj, $sName)
 	WEnd
 
 	$oInsertObj.insertByName($sTempName & $iCount, $oForm)
-	If Not $oInsertObj.hasByName($sTempName & $iCount) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
+	If Not $oInsertObj.hasByName($sTempName & $iCount) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 4, 0)
 
 	$oForm = $oInsertObj.getByName($sTempName & $iCount)
-	If Not IsObj($oForm) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 4, 0)
+	If Not IsObj($oForm) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 5, 0)
 
 	$oForm.Name = $sName
-	If ($oForm.Name() <> $sName) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 5, 0)
+	If ($oForm.Name() <> $sName) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 6, 0)
 
 	Return SetError($__LO_STATUS_SUCCESS, 0, $oForm)
 EndFunc   ;==>_LOWriter_FormAdd
@@ -2497,6 +2499,7 @@ EndFunc   ;==>_LOWriter_FormConDelete
 ; Return values .: Success: 1 or Array.
 ;                  @Error: 0, @Extended: 0, Return: 1 = Success. Settings were successfully set.
 ;                  @Error: 0, @Extended: ?, Return: Array = Success. All optional parameters were called with Null, returning current events as a three columned Array. @Extended set to number of events.
+;                  Failure: 0 and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
 ;                  @Error: 1, @Extended: 1 = $oControl not an Object.
 ;                  @Error: 1, @Extended: 2 = Can't set or retrieve events for a hidden control.
@@ -5313,7 +5316,7 @@ EndFunc   ;==>_LOWriter_FormConLabelGeneral
 ;                  $sDataField is not checked to make sure it exists in the referenced Database, it is the user's responsibility to do this.
 ;                  $asListContent is not error checked for the same content, but only that the set array size is the same.
 ;                  $asListContent should be a single dimension array with a appropriate value in each element. e.g. If $iType is set to Table, the element will contain a Table name. Or if $iType is set to Value List, each element will contain a list item.
-;                  For types other than Value list for $iType, the array sound contain a single element.
+;                  For types other than Value list for $iType, the array should contain a single element.
 ; Related .......: _LOWriter_FormConInsert, _LOWriter_FormConsGetList, _LOWriter_FormConListBoxSelection, _LOWriter_FormConListBoxGetCount, _LOWriter_FormConListBoxGeneral, _LOWriter_FormConTableConListBoxData
 ; Link ..........:
 ; Example .......: Yes
@@ -11083,7 +11086,7 @@ EndFunc   ;==>_LOWriter_FormConTableConGeneral
 ;                  $sDataField is not checked to make sure it exists in the referenced Database, it is the user's responsibility to do this.
 ;                  $asListContent is not error checked for the same content, but only that the set array size is the same.
 ;                  $asListContent should be a single dimension array with a appropriate value in each element. e.g. If $iType is set to Table, the element will contain a Table name. Or if $iType is set to Value List, each element will contain a list item.
-;                  For types other than Value list for $iType, the array sound contain a single element.
+;                  For types other than Value list for $iType, the array should contain a single element.
 ; Related .......: _LOWriter_FormConTableConListBoxGeneral, _LOWriter_FormConListBoxData, _LOWriter_FormConTableConColumnsGetList
 ; Link ..........:
 ; Example .......: Yes
@@ -14147,9 +14150,8 @@ EndFunc   ;==>_LOWriter_FormConTimeFieldValue
 ;                  @Error: 3, @Extended: 1 = Failed to retrieve parent Object.
 ;                  @Error: 3, @Extended: 2 = Failed to retrieve parent Document Object.
 ;                  @Error: 3, @Extended: 3 = Parent Document is Read Only.
-;                  @Error: 3, @Extended: 4 = Failed to retrieve Forms Object.
-;                  @Error: 3, @Extended: 5 = Failed to modify Form name.
-;                  @Error: 3, @Extended: 6 = Failed to delete form.
+;                  @Error: 3, @Extended: 4 = Failed to modify Form name.
+;                  @Error: 3, @Extended: 5 = Failed to delete form.
 ; Author ........: donnyh13
 ; Modified ......:
 ; Remarks .......:
@@ -14180,11 +14182,6 @@ Func _LOWriter_FormDelete(ByRef $oForm)
 
 	If $oDoc.IsReadOnly() Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
 
-	If $oParent.supportsService("com.sun.star.text.TextDocument") Then
-		$oParent = $oParent.DrawPage.Forms()
-		If Not IsObj($oParent) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 4, 0)
-	EndIf
-
 	; Create a Unique name.
 	While $oParent.hasByName($sTempName & $iCount)
 		$iCount += 1
@@ -14192,11 +14189,11 @@ Func _LOWriter_FormDelete(ByRef $oForm)
 
 	; Rename the form.
 	$oForm.Name = $sTempName & $iCount
-	If Not ($oForm.Name() = $sTempName & $iCount) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 5, 0)
+	If Not ($oForm.Name() = $sTempName & $iCount) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 4, 0)
 
 	$oParent.removeByName($sTempName & $iCount)
 
-	If $oParent.hasByName($sTempName & $iCount) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 6, 0)
+	If $oParent.hasByName($sTempName & $iCount) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 5, 0)
 
 	$oForm = Null
 
@@ -14405,6 +14402,7 @@ EndFunc   ;==>_LOWriter_FormDocSettings
 ; Return values .: Success: 1 or Array.
 ;                  @Error: 0, @Extended: 0, Return: 1 = Success. Settings were successfully set.
 ;                  @Error: 0, @Extended: ?, Return: Array = Success. All optional parameters were called with Null, returning current events as a three columned Array. @Extended set to number of events.
+;                  Failure: 0 and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
 ;                  @Error: 1, @Extended: 1 = $oForm not an Object.
 ;                  @Error: 1, @Extended: 2 = $asEvents not an array.
@@ -14625,7 +14623,7 @@ EndFunc   ;==>_LOWriter_FormGetObjByIndex
 ;                  @Error: 2, @Extended: 1 = Failed to clone the form Object.
 ;                  --Processing Errors--
 ;                  @Error: 3, @Extended: 1 = Failed to retrieve Form's parent Object.
-;                  @Error: 3, @Extended: 2 = Failed to retrieve Document's Forms Object.
+;                  @Error: 3, @Extended: 2 = Failed to retrieve Forms collection parent Document Object.
 ;                  @Error: 3, @Extended: 3 = Failed to retrieve Destination Parent Object.
 ;                  @Error: 3, @Extended: 4 = Failed to retrieve Form's name.
 ;                  @Error: 3, @Extended: 5 = Failed to rename Form.
@@ -14657,7 +14655,10 @@ Func _LOWriter_FormParent(ByRef $oForm, $oParent = Null)
 	If Not IsObj($oOldParent) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 1, 0)
 
 	If __LO_VarsAreNull($oParent) Then
-		If $oOldParent.supportsService("com.sun.star.text.TextDocument") Then ; Parent is a Document.
+		If $oOldParent.supportsService("com.sun.star.form.Forms") Then ; Parent is a Document because this is the "Forms" collection.
+
+			$oOldParent = $oOldParent.getParent() ; Get the actual Doc Object.
+			If Not IsObj($oOldParent) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
 
 			Return SetError($__LO_STATUS_SUCCESS, 1, $oOldParent)
 
@@ -14669,11 +14670,8 @@ Func _LOWriter_FormParent(ByRef $oForm, $oParent = Null)
 
 	If Not IsObj($oParent) Then Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0)
 	If Not $oParent.supportsService("com.sun.star.form.component.Form") And Not $oParent.supportsService("com.sun.star.text.TextDocument") Then Return SetError($__LO_STATUS_INPUT_ERROR, 4, 0)
-	If ($oForm.Parent() = $oParent) Then Return SetError($__LO_STATUS_INPUT_ERROR, 5, 0)
+	If ($oParent.supportsService("com.sun.star.form.component.Form") And ($oForm.Parent() = $oParent)) Or ($oParent.supportsService("com.sun.star.text.TextDocument") And ($oForm.Parent() = $oParent.DrawPage.Forms())) Then Return SetError($__LO_STATUS_INPUT_ERROR, 5, 0)
 	If ($oForm = $oParent) Then Return SetError($__LO_STATUS_INPUT_ERROR, 6, 0)
-
-	If $oOldParent.supportsService("com.sun.star.text.TextDocument") Then $oOldParent = $oOldParent.DrawPage.Forms()
-	If Not IsObj($oOldParent) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
 
 	If Not $oDestParent.supportsService("com.sun.star.form.component.Form") Then $oDestParent = $oParent.DrawPage.Forms() ; Destination is a document.
 	If Not IsObj($oDestParent) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)

@@ -46,6 +46,8 @@
 ; _LOWriter_ShapeRotateSlant
 ; _LOWriter_ShapesGetNames
 ; _LOWriter_ShapeTextBox
+; _LOWriter_ShapeTextColumns
+; _LOWriter_ShapeTextSettings
 ; _LOWriter_ShapeTypePosition
 ; _LOWriter_ShapeTypeSize
 ; _LOWriter_ShapeWrap
@@ -154,9 +156,8 @@ EndFunc   ;==>_LOWriter_ShapeAreaFillStyle
 ; #FUNCTION# ====================================================================================================================
 ; Name ..........: _LOWriter_ShapeAreaGradient
 ; Description ...: Set or Retrieve the settings for Shape Background color Gradient.
-; Syntax ........: _LOWriter_ShapeAreaGradient(ByRef $oDoc, ByRef $oShape[, $sGradientName = Null[, $iType = Null[, $iIncrement = Null[, $iXCenter = Null[, $iYCenter = Null[, $iAngle = Null[, $iTransitionStart = Null[, $iFromColor = Null[, $iToColor = Null[, $iFromIntense = Null[, $iToIntense = Null]]]]]]]]]]])
-; Parameters ....: $oDoc                - A Document object returned by a previous _LOWriter_DocOpen, _LOWriter_DocConnect, or _LOWriter_DocCreate function.
-;                  $oShape              - A Shape object returned by a previous _LOWriter_ShapeInsert, or _LOWriter_ShapeGetObjByName function.
+; Syntax ........: _LOWriter_ShapeAreaGradient(ByRef $oShape[, $sGradientName = Null[, $iType = Null[, $iIncrement = Null[, $iXCenter = Null[, $iYCenter = Null[, $iAngle = Null[, $iTransitionStart = Null[, $iFromColor = Null[, $iToColor = Null[, $iFromIntense = Null[, $iToIntense = Null]]]]]]]]]]])
+; Parameters ....: $oShape              - A Shape object returned by a previous _LOWriter_ShapeInsert, or _LOWriter_ShapeGetObjByName function.
 ;                  $sGradientName       - [optional] Default is Null. A Preset Gradient Name. See remarks. See constants, $LOW_GRAD_NAME_* as defined in LibreOfficeWriter_Constants.au3.
 ;                  $iType               - [optional] (-1-5) Default is Null. The gradient type to apply. See Constants, $LOW_GRAD_TYPE_* as defined in LibreOfficeWriter_Constants.au3.
 ;                  $iIncrement          - [optional] (0, 3-256) Default is Null. The number of steps of color change. 0 = Automatic.
@@ -174,24 +175,26 @@ EndFunc   ;==>_LOWriter_ShapeAreaFillStyle
 ;                  @Error: 0, @Extended: 1, Return: Array = Success. All optional parameters were called with Null, returning current settings in a 11 Element Array with values in order of function parameters.
 ;                  Failure: 0 and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
-;                  @Error: 1, @Extended: 1 = $oDoc not an Object.
-;                  @Error: 1, @Extended: 2 = $oShape not an Object.
-;                  @Error: 1, @Extended: 3 = $sGradientName not a String.
-;                  @Error: 1, @Extended: 4 = $iType not an Integer, less than -1 or greater than 5. See Constants, $LOW_GRAD_TYPE_* as defined in LibreOfficeWriter_Constants.au3.
-;                  @Error: 1, @Extended: 5 = $iIncrement not an Integer, less than 3, but not 0, or greater than 256.
-;                  @Error: 1, @Extended: 6 = $iXCenter not an Integer, less than 0 or greater than 100.
-;                  @Error: 1, @Extended: 7 = $iYCenter not an Integer, less than 0 or greater than 100.
-;                  @Error: 1, @Extended: 8 = $iAngle not an Integer, less than 0 or greater than 359.
-;                  @Error: 1, @Extended: 9 = $iTransitionStart not an Integer, less than 0 or greater than 100.
-;                  @Error: 1, @Extended: 10 = $iFromColor not an Integer, less than 0 or greater than 16777215.
-;                  @Error: 1, @Extended: 11 = $iToColor not an Integer, less than 0 or greater than 16777215.
-;                  @Error: 1, @Extended: 12 = $iFromIntense not an Integer, less than 0 or greater than 100.
-;                  @Error: 1, @Extended: 13 = $iToIntense not an Integer, less than 0 or greater than 100.
+;                  @Error: 1, @Extended: 1 = $oShape not an Object.
+;                  @Error: 1, @Extended: 2 = $sGradientName not a String.
+;                  @Error: 1, @Extended: 3 = $iType not an Integer, less than -1 or greater than 5. See Constants, $LOW_GRAD_TYPE_* as defined in LibreOfficeWriter_Constants.au3.
+;                  @Error: 1, @Extended: 4 = $iIncrement not an Integer, less than 3, but not 0, or greater than 256.
+;                  @Error: 1, @Extended: 5 = $iXCenter not an Integer, less than 0 or greater than 100.
+;                  @Error: 1, @Extended: 6 = $iYCenter not an Integer, less than 0 or greater than 100.
+;                  @Error: 1, @Extended: 7 = $iAngle not an Integer, less than 0 or greater than 359.
+;                  @Error: 1, @Extended: 8 = $iTransitionStart not an Integer, less than 0 or greater than 100.
+;                  @Error: 1, @Extended: 9 = $iFromColor not an Integer, less than 0 or greater than 16777215.
+;                  @Error: 1, @Extended: 10 = $iToColor not an Integer, less than 0 or greater than 16777215.
+;                  @Error: 1, @Extended: 11 = $iFromIntense not an Integer, less than 0 or greater than 100.
+;                  @Error: 1, @Extended: 12 = $iToIntense not an Integer, less than 0 or greater than 100.
 ;                  --Processing Errors--
 ;                  @Error: 3, @Extended: 1 = Error retrieving "FillGradient" Object.
-;                  @Error: 3, @Extended: 2 = Failed to retrieve ColorStops Array.
-;                  @Error: 3, @Extended: 3 = Error creating Gradient Name.
-;                  @Error: 3, @Extended: 4 = Error setting Gradient Name.
+;                  @Error: 3, @Extended: 2 = Failed to retrieve parent DrawPage Object.
+;                  @Error: 3, @Extended: 3 = Failed to retrieve parent Document Object.
+;                  @Error: 3, @Extended: 4 = Retrieved Document Object isn't the expected type of Object.
+;                  @Error: 3, @Extended: 5 = Failed to retrieve ColorStops Array.
+;                  @Error: 3, @Extended: 6 = Error creating Gradient Name.
+;                  @Error: 3, @Extended: 7 = Error setting Gradient Name.
 ;                  --Property Setting Errors--
 ;                  @Error: 4, @Extended: ? = Some settings were not successfully set. Use BitAND to test @Extended for the following values:
 ;                  |                               1 = Error setting $sGradientName
@@ -214,18 +217,18 @@ EndFunc   ;==>_LOWriter_ShapeAreaFillStyle
 ; Link ..........:
 ; Example .......: Yes
 ; ===============================================================================================================================
-Func _LOWriter_ShapeAreaGradient(ByRef $oDoc, ByRef $oShape, $sGradientName = Null, $iType = Null, $iIncrement = Null, $iXCenter = Null, $iYCenter = Null, $iAngle = Null, $iTransitionStart = Null, $iFromColor = Null, $iToColor = Null, $iFromIntense = Null, $iToIntense = Null)
+Func _LOWriter_ShapeAreaGradient(ByRef $oShape, $sGradientName = Null, $iType = Null, $iIncrement = Null, $iXCenter = Null, $iYCenter = Null, $iAngle = Null, $iTransitionStart = Null, $iFromColor = Null, $iToColor = Null, $iFromIntense = Null, $iToIntense = Null)
 	Local $oCOM_ErrorHandler = ObjEvent("AutoIt.Error", __LOWriter_InternalComErrorHandler)
 	#forceref $oCOM_ErrorHandler
 
+	Local $oDrawPage, $oDoc
 	Local $tStyleGradient, $tColorStop, $tStopColor
 	Local $iError = 0
 	Local $avGradient[11]
 	Local $sGradName
 	Local $atColorStop[0]
 
-	If Not IsObj($oDoc) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
-	If Not IsObj($oShape) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
+	If Not IsObj($oShape) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
 
 	$tStyleGradient = $oShape.FillGradient()
 	If Not IsObj($tStyleGradient) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 1, 0)
@@ -241,8 +244,15 @@ Func _LOWriter_ShapeAreaGradient(ByRef $oDoc, ByRef $oShape, $sGradientName = Nu
 
 	If ($oShape.FillStyle() <> $LOW_AREA_FILL_STYLE_GRADIENT) Then $oShape.FillStyle = $LOW_AREA_FILL_STYLE_GRADIENT
 
+	$oDrawPage = $oShape.getParent()         ; Identify the parent document.
+	If Not IsObj($oDrawPage) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
+
+	$oDoc = $oDrawPage.Forms.getParent()
+	If Not IsObj($oDoc) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
+	If Not $oDoc.supportsService("com.sun.star.text.TextDocument") Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 4, 0)
+
 	If ($sGradientName <> Null) Then
-		If Not IsString($sGradientName) Then Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0)
+		If Not IsString($sGradientName) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
 
 		__LOWriter_GradientPresets($oDoc, $oShape, $tStyleGradient, $sGradientName)
 		$iError = ($oShape.FillGradientName() = $sGradientName) ? ($iError) : (BitOR($iError, 1))
@@ -256,13 +266,13 @@ Func _LOWriter_ShapeAreaGradient(ByRef $oDoc, ByRef $oShape, $sGradientName = Nu
 			Return SetError($__LO_STATUS_SUCCESS, 0, 2)
 		EndIf
 
-		If Not __LO_IntIsBetween($iType, $LOW_GRAD_TYPE_LINEAR, $LOW_GRAD_TYPE_RECT) Then Return SetError($__LO_STATUS_INPUT_ERROR, 4, 0)
+		If Not __LO_IntIsBetween($iType, $LOW_GRAD_TYPE_LINEAR, $LOW_GRAD_TYPE_RECT) Then Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0)
 
 		$tStyleGradient.Style = $iType
 	EndIf
 
 	If ($iIncrement <> Null) Then
-		If Not __LO_IntIsBetween($iIncrement, 3, 256, "", 0) Then Return SetError($__LO_STATUS_INPUT_ERROR, 5, 0)
+		If Not __LO_IntIsBetween($iIncrement, 3, 256, "", 0) Then Return SetError($__LO_STATUS_INPUT_ERROR, 4, 0)
 
 		$oShape.FillGradientStepCount = $iIncrement
 		$tStyleGradient.StepCount = $iIncrement ; Must set both of these in order for it to take effect.
@@ -270,37 +280,37 @@ Func _LOWriter_ShapeAreaGradient(ByRef $oDoc, ByRef $oShape, $sGradientName = Nu
 	EndIf
 
 	If ($iXCenter <> Null) Then
-		If Not __LO_IntIsBetween($iXCenter, 0, 100) Then Return SetError($__LO_STATUS_INPUT_ERROR, 6, 0)
+		If Not __LO_IntIsBetween($iXCenter, 0, 100) Then Return SetError($__LO_STATUS_INPUT_ERROR, 5, 0)
 
 		$tStyleGradient.XOffset = $iXCenter
 	EndIf
 
 	If ($iYCenter <> Null) Then
-		If Not __LO_IntIsBetween($iYCenter, 0, 100) Then Return SetError($__LO_STATUS_INPUT_ERROR, 7, 0)
+		If Not __LO_IntIsBetween($iYCenter, 0, 100) Then Return SetError($__LO_STATUS_INPUT_ERROR, 6, 0)
 
 		$tStyleGradient.YOffset = $iYCenter
 	EndIf
 
 	If ($iAngle <> Null) Then
-		If Not __LO_IntIsBetween($iAngle, 0, 359) Then Return SetError($__LO_STATUS_INPUT_ERROR, 8, 0)
+		If Not __LO_IntIsBetween($iAngle, 0, 359) Then Return SetError($__LO_STATUS_INPUT_ERROR, 7, 0)
 
 		$tStyleGradient.Angle = Int($iAngle * 10) ; Angle is set in thousands
 	EndIf
 
 	If ($iTransitionStart <> Null) Then
-		If Not __LO_IntIsBetween($iTransitionStart, 0, 100) Then Return SetError($__LO_STATUS_INPUT_ERROR, 9, 0)
+		If Not __LO_IntIsBetween($iTransitionStart, 0, 100) Then Return SetError($__LO_STATUS_INPUT_ERROR, 8, 0)
 
 		$tStyleGradient.Border = $iTransitionStart
 	EndIf
 
 	If ($iFromColor <> Null) Then
-		If Not __LO_IntIsBetween($iFromColor, $LO_COLOR_BLACK, $LO_COLOR_WHITE) Then Return SetError($__LO_STATUS_INPUT_ERROR, 10, 0)
+		If Not __LO_IntIsBetween($iFromColor, $LO_COLOR_BLACK, $LO_COLOR_WHITE) Then Return SetError($__LO_STATUS_INPUT_ERROR, 9, 0)
 
 		$tStyleGradient.StartColor = $iFromColor
 
 		If __LO_VersionCheck(7.6) Then
 			$atColorStop = $tStyleGradient.ColorStops()
-			If Not IsArray($atColorStop) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
+			If Not IsArray($atColorStop) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 5, 0)
 
 			$tColorStop = $atColorStop[0] ; StopOffset 0 is the "From Color" Value.
 
@@ -319,13 +329,13 @@ Func _LOWriter_ShapeAreaGradient(ByRef $oDoc, ByRef $oShape, $sGradientName = Nu
 	EndIf
 
 	If ($iToColor <> Null) Then
-		If Not __LO_IntIsBetween($iToColor, $LO_COLOR_BLACK, $LO_COLOR_WHITE) Then Return SetError($__LO_STATUS_INPUT_ERROR, 11, 0)
+		If Not __LO_IntIsBetween($iToColor, $LO_COLOR_BLACK, $LO_COLOR_WHITE) Then Return SetError($__LO_STATUS_INPUT_ERROR, 10, 0)
 
 		$tStyleGradient.EndColor = $iToColor
 
 		If __LO_VersionCheck(7.6) Then
 			$atColorStop = $tStyleGradient.ColorStops()
-			If Not IsArray($atColorStop) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
+			If Not IsArray($atColorStop) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 5, 0)
 
 			$tColorStop = $atColorStop[UBound($atColorStop) - 1] ; Last StopOffset is the "To Color" Value.
 
@@ -344,23 +354,23 @@ Func _LOWriter_ShapeAreaGradient(ByRef $oDoc, ByRef $oShape, $sGradientName = Nu
 	EndIf
 
 	If ($iFromIntense <> Null) Then
-		If Not __LO_IntIsBetween($iFromIntense, 0, 100) Then Return SetError($__LO_STATUS_INPUT_ERROR, 12, 0)
+		If Not __LO_IntIsBetween($iFromIntense, 0, 100) Then Return SetError($__LO_STATUS_INPUT_ERROR, 11, 0)
 
 		$tStyleGradient.StartIntensity = $iFromIntense
 	EndIf
 
 	If ($iToIntense <> Null) Then
-		If Not __LO_IntIsBetween($iToIntense, 0, 100) Then Return SetError($__LO_STATUS_INPUT_ERROR, 13, 0)
+		If Not __LO_IntIsBetween($iToIntense, 0, 100) Then Return SetError($__LO_STATUS_INPUT_ERROR, 12, 0)
 
 		$tStyleGradient.EndIntensity = $iToIntense
 	EndIf
 
 	If ($oShape.FillGradientName() = "") Or __LOWriter_GradientIsModified($tStyleGradient, $oShape.FillGradientName()) Then
 		$sGradName = __LOWriter_GradientNameInsert($oDoc, $tStyleGradient)
-		If @error > 0 Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
+		If @error > 0 Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 6, 0)
 
 		$oShape.FillGradientName = $sGradName
-		If ($oShape.FillGradientName <> $sGradName) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 4, 0)
+		If ($oShape.FillGradientName <> $sGradName) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 7, 0)
 	EndIf
 
 	$oShape.FillGradient = $tStyleGradient
@@ -540,9 +550,8 @@ EndFunc   ;==>_LOWriter_ShapeAreaTransparency
 ; #FUNCTION# ====================================================================================================================
 ; Name ..........: _LOWriter_ShapeAreaTransparencyGradient
 ; Description ...: Set or retrieve the Shape transparency gradient settings.
-; Syntax ........: _LOWriter_ShapeAreaTransparencyGradient(ByRef $oDoc, ByRef $oShape[, $iType = Null[, $iXCenter = Null[, $iYCenter = Null[, $iAngle = Null[, $iTransitionStart = Null[, $iStart = Null[, $iEnd = Null]]]]]]])
-; Parameters ....: $oDoc                - A Document object returned by a previous _LOWriter_DocOpen, _LOWriter_DocConnect, or _LOWriter_DocCreate function.
-;                  $oShape              - A Shape object returned by a previous _LOWriter_ShapeInsert, or _LOWriter_ShapeGetObjByName function.
+; Syntax ........: _LOWriter_ShapeAreaTransparencyGradient(ByRef $oShape[, $iType = Null[, $iXCenter = Null[, $iYCenter = Null[, $iAngle = Null[, $iTransitionStart = Null[, $iStart = Null[, $iEnd = Null]]]]]]])
+; Parameters ....: $oShape              - A Shape object returned by a previous _LOWriter_ShapeInsert, or _LOWriter_ShapeGetObjByName function.
 ;                  $iType               - [optional] (-1-5) Default is Null. The type of transparency gradient that you want to apply. See Constants, $LOW_GRAD_TYPE_* as defined in LibreOfficeWriter_Constants.au3. Call with $LOW_GRAD_TYPE_OFF to turn Transparency Gradient off.
 ;                  $iXCenter            - [optional] (0-100) Default is Null. The horizontal offset for the gradient. Set in percentage. $iType must be other than "Linear", or "Axial".
 ;                  $iYCenter            - [optional] (0-100) Default is Null. The vertical offset for the gradient. Set in percentage. $iType must be other than "Linear", or "Axial".
@@ -556,20 +565,22 @@ EndFunc   ;==>_LOWriter_ShapeAreaTransparency
 ;                  @Error: 0, @Extended: 1, Return: Array = Success. All optional parameters were called with Null, returning current settings in a 7 Element Array with values in order of function parameters.
 ;                  Failure: 0 and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
-;                  @Error: 1, @Extended: 1 = $oDoc not an Object.
-;                  @Error: 1, @Extended: 2 = $oShape not an Object.
-;                  @Error: 1, @Extended: 3 = $iType not an Integer, less than -1 or greater than 5. See constants, $LOW_GRAD_TYPE_* as defined in LibreOfficeWriter_Constants.au3.
-;                  @Error: 1, @Extended: 4 = $iXCenter not an Integer, less than 0 or greater than 100.
-;                  @Error: 1, @Extended: 5 = $iYCenter not an Integer, less than 0 or greater than 100.
-;                  @Error: 1, @Extended: 6 = $iAngle not an Integer, less than 0 or greater than 359.
-;                  @Error: 1, @Extended: 7 = $iTransitionStart not an Integer, less than 0 or greater than 100.
-;                  @Error: 1, @Extended: 8 = $iStart not an Integer, less than 0 or greater than 100.
-;                  @Error: 1, @Extended: 9 = $iEnd not an Integer, less than 0 or greater than 100.
+;                  @Error: 1, @Extended: 1 = $oShape not an Object.
+;                  @Error: 1, @Extended: 2 = $iType not an Integer, less than -1 or greater than 5. See constants, $LOW_GRAD_TYPE_* as defined in LibreOfficeWriter_Constants.au3.
+;                  @Error: 1, @Extended: 3 = $iXCenter not an Integer, less than 0 or greater than 100.
+;                  @Error: 1, @Extended: 4 = $iYCenter not an Integer, less than 0 or greater than 100.
+;                  @Error: 1, @Extended: 5 = $iAngle not an Integer, less than 0 or greater than 359.
+;                  @Error: 1, @Extended: 6 = $iTransitionStart not an Integer, less than 0 or greater than 100.
+;                  @Error: 1, @Extended: 7 = $iStart not an Integer, less than 0 or greater than 100.
+;                  @Error: 1, @Extended: 8 = $iEnd not an Integer, less than 0 or greater than 100.
 ;                  --Processing Errors--
 ;                  @Error: 3, @Extended: 1 = Error retrieving "FillTransparenceGradient" Object.
 ;                  @Error: 3, @Extended: 2 = Failed to retrieve ColorStops Array.
-;                  @Error: 3, @Extended: 3 = Error creating Transparency Gradient Name.
-;                  @Error: 3, @Extended: 4 = Error setting Transparency Gradient Name.
+;                  @Error: 3, @Extended: 3 = Failed to retrieve parent DrawPage Object.
+;                  @Error: 3, @Extended: 4 = Failed to retrieve parent Document Object.
+;                  @Error: 3, @Extended: 5 = Retrieved Document Object isn't the expected type of Object.
+;                  @Error: 3, @Extended: 6 = Error creating Transparency Gradient Name.
+;                  @Error: 3, @Extended: 7 = Error setting Transparency Gradient Name.
 ;                  --Property Setting Errors--
 ;                  @Error: 4, @Extended: ? = Some settings were not successfully set. Use BitAND to test @Extended for the following values:
 ;                  |                               1 = Error setting $iType
@@ -587,10 +598,11 @@ EndFunc   ;==>_LOWriter_ShapeAreaTransparency
 ; Link ..........:
 ; Example .......: Yes
 ; ===============================================================================================================================
-Func _LOWriter_ShapeAreaTransparencyGradient(ByRef $oDoc, ByRef $oShape, $iType = Null, $iXCenter = Null, $iYCenter = Null, $iAngle = Null, $iTransitionStart = Null, $iStart = Null, $iEnd = Null)
+Func _LOWriter_ShapeAreaTransparencyGradient(ByRef $oShape, $iType = Null, $iXCenter = Null, $iYCenter = Null, $iAngle = Null, $iTransitionStart = Null, $iStart = Null, $iEnd = Null)
 	Local $oCOM_ErrorHandler = ObjEvent("AutoIt.Error", __LOWriter_InternalComErrorHandler)
 	#forceref $oCOM_ErrorHandler
 
+	Local $oDrawPage, $oDoc
 	Local $tGradient, $tColorStop, $tStopColor
 	Local $sTGradName
 	Local $iError = 0
@@ -598,8 +610,7 @@ Func _LOWriter_ShapeAreaTransparencyGradient(ByRef $oDoc, ByRef $oShape, $iType 
 	Local $atColorStop[0]
 	Local $fValue
 
-	If Not IsObj($oDoc) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
-	If Not IsObj($oShape) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
+	If Not IsObj($oShape) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
 
 	$tGradient = $oShape.FillTransparenceGradient()
 	If Not IsObj($tGradient) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 1, 0)
@@ -619,37 +630,37 @@ Func _LOWriter_ShapeAreaTransparencyGradient(ByRef $oDoc, ByRef $oShape, $iType 
 			Return SetError($__LO_STATUS_SUCCESS, 0, 2)
 		EndIf
 
-		If Not __LO_IntIsBetween($iType, $LOW_GRAD_TYPE_LINEAR, $LOW_GRAD_TYPE_RECT) Then Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0)
+		If Not __LO_IntIsBetween($iType, $LOW_GRAD_TYPE_LINEAR, $LOW_GRAD_TYPE_RECT) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
 
 		$tGradient.Style = $iType
 	EndIf
 
 	If ($iXCenter <> Null) Then
-		If Not __LO_IntIsBetween($iXCenter, 0, 100) Then Return SetError($__LO_STATUS_INPUT_ERROR, 4, 0)
+		If Not __LO_IntIsBetween($iXCenter, 0, 100) Then Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0)
 
 		$tGradient.XOffset = $iXCenter
 	EndIf
 
 	If ($iYCenter <> Null) Then
-		If Not __LO_IntIsBetween($iYCenter, 0, 100) Then Return SetError($__LO_STATUS_INPUT_ERROR, 5, 0)
+		If Not __LO_IntIsBetween($iYCenter, 0, 100) Then Return SetError($__LO_STATUS_INPUT_ERROR, 4, 0)
 
 		$tGradient.YOffset = $iYCenter
 	EndIf
 
 	If ($iAngle <> Null) Then
-		If Not __LO_IntIsBetween($iAngle, 0, 359) Then Return SetError($__LO_STATUS_INPUT_ERROR, 6, 0)
+		If Not __LO_IntIsBetween($iAngle, 0, 359) Then Return SetError($__LO_STATUS_INPUT_ERROR, 5, 0)
 
 		$tGradient.Angle = Int($iAngle * 10) ; Angle is set in thousands
 	EndIf
 
 	If ($iTransitionStart <> Null) Then
-		If Not __LO_IntIsBetween($iTransitionStart, 0, 100) Then Return SetError($__LO_STATUS_INPUT_ERROR, 7, 0)
+		If Not __LO_IntIsBetween($iTransitionStart, 0, 100) Then Return SetError($__LO_STATUS_INPUT_ERROR, 6, 0)
 
 		$tGradient.Border = $iTransitionStart
 	EndIf
 
 	If ($iStart <> Null) Then
-		If Not __LO_IntIsBetween($iStart, 0, 100) Then Return SetError($__LO_STATUS_INPUT_ERROR, 8, 0)
+		If Not __LO_IntIsBetween($iStart, 0, 100) Then Return SetError($__LO_STATUS_INPUT_ERROR, 7, 0)
 
 		$tGradient.StartColor = __LOWriter_TransparencyGradientConvert($iStart)
 
@@ -676,7 +687,7 @@ Func _LOWriter_ShapeAreaTransparencyGradient(ByRef $oDoc, ByRef $oShape, $iType 
 	EndIf
 
 	If ($iEnd <> Null) Then
-		If Not __LO_IntIsBetween($iEnd, 0, 100) Then Return SetError($__LO_STATUS_INPUT_ERROR, 9, 0)
+		If Not __LO_IntIsBetween($iEnd, 0, 100) Then Return SetError($__LO_STATUS_INPUT_ERROR, 8, 0)
 
 		$tGradient.EndColor = __LOWriter_TransparencyGradientConvert($iEnd)
 
@@ -703,11 +714,18 @@ Func _LOWriter_ShapeAreaTransparencyGradient(ByRef $oDoc, ByRef $oShape, $iType 
 	EndIf
 
 	If ($oShape.FillTransparenceGradientName() = "") Then
+		$oDrawPage = $oShape.getParent()         ; Identify the parent document.
+		If Not IsObj($oDrawPage) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
+
+		$oDoc = $oDrawPage.Forms.getParent()
+		If Not IsObj($oDoc) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 4, 0)
+		If Not $oDoc.supportsService("com.sun.star.text.TextDocument") Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 5, 0)
+
 		$sTGradName = __LOWriter_TransparencyGradientNameInsert($oDoc, $tGradient)
-		If @error > 0 Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
+		If @error > 0 Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 6, 0)
 
 		$oShape.FillTransparenceGradientName = $sTGradName
-		If ($oShape.FillTransparenceGradientName <> $sTGradName) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 4, 0)
+		If ($oShape.FillTransparenceGradientName <> $sTGradName) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 7, 0)
 	EndIf
 
 	$oShape.FillTransparenceGradient = $tGradient
@@ -834,18 +852,19 @@ EndFunc   ;==>_LOWriter_ShapeAreaTransparencyGradientMulti
 ; #FUNCTION# ====================================================================================================================
 ; Name ..........: _LOWriter_ShapeDelete
 ; Description ...: Delete a Shape.
-; Syntax ........: _LOWriter_ShapeDelete(ByRef $oDoc, $oShape)
-; Parameters ....: $oDoc                - A Document object returned by a previous _LOWriter_DocOpen, _LOWriter_DocConnect, or _LOWriter_DocCreate function.
-;                  $oShape              - A Shape object returned by a previous _LOWriter_ShapeInsert, or _LOWriter_ShapeGetObjByName function.
+; Syntax ........: _LOWriter_ShapeDelete(ByRef $oShape)
+; Parameters ....: $oShape              - A Shape object returned by a previous _LOWriter_ShapeInsert, or _LOWriter_ShapeGetObjByName function.
 ; Return values .: Success: 1
 ;                  @Error: 0, @Extended: 0, Return: 1 = Success. Shape was successfully deleted.
 ;                  Failure: 0 and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
-;                  @Error: 1, @Extended: 1 = $oDoc not an Object.
-;                  @Error: 1, @Extended: 2 = $oShape not an Object.
+;                  @Error: 1, @Extended: 1 = $oShape not an Object.
 ;                  --Processing Errors--
 ;                  @Error: 3, @Extended: 1 = Failed to retrieve Shape's name.
-;                  @Error: 3, @Extended: 2 = Shape with the same name still exists in document after deletion attempt.
+;                  @Error: 3, @Extended: 2 = Failed to retrieve parent DrawPage Object.
+;                  @Error: 3, @Extended: 3 = Failed to retrieve parent Document Object.
+;                  @Error: 3, @Extended: 4 = Retrieved Document Object isn't the expected type of Object.
+;                  @Error: 3, @Extended: 5 = Shape with the same name still exists in document after deletion attempt.
 ; Author ........: donnyh13
 ; Modified ......:
 ; Remarks .......:
@@ -853,20 +872,27 @@ EndFunc   ;==>_LOWriter_ShapeAreaTransparencyGradientMulti
 ; Link ..........:
 ; Example .......: Yes
 ; ===============================================================================================================================
-Func _LOWriter_ShapeDelete(ByRef $oDoc, $oShape)
+Func _LOWriter_ShapeDelete(ByRef $oShape)
 	Local $oCOM_ErrorHandler = ObjEvent("AutoIt.Error", __LOWriter_InternalComErrorHandler)
 	#forceref $oCOM_ErrorHandler
 
+	Local $oDrawPage, $oDoc
 	Local $sShapeName
 
-	If Not IsObj($oDoc) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
-	If Not IsObj($oShape) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
+	If Not IsObj($oShape) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
 
 	$sShapeName = $oShape.Name()
 	If Not IsString($sShapeName) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 1, 0)
 
-	$oDoc.getDrawPage().remove($oShape)
-	If _LOWriter_ShapeExists($oDoc, $sShapeName) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
+	$oDrawPage = $oShape.getParent()             ; Identify the parent document.
+	If Not IsObj($oDrawPage) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
+
+	$oDoc = $oDrawPage.Forms.getParent()
+	If Not IsObj($oDoc) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
+	If Not $oDoc.supportsService("com.sun.star.text.TextDocument") Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 4, 0)
+
+	$oDrawPage.remove($oShape)
+	If _LOWriter_ShapeExists($oDoc, $sShapeName) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 5, 0)
 
 	$oShape = Null
 
@@ -1521,21 +1547,22 @@ EndFunc   ;==>_LOWriter_ShapeLineProperties
 ; #FUNCTION# ====================================================================================================================
 ; Name ..........: _LOWriter_ShapeName
 ; Description ...: Set or Retrieve a Shape's Name.
-; Syntax ........: _LOWriter_ShapeName(ByRef $oDoc, ByRef $oShape[, $sName = Null])
-; Parameters ....: $oDoc                - A Document object returned by a previous _LOWriter_DocOpen, _LOWriter_DocConnect, or _LOWriter_DocCreate function.
-;                  $oShape              - A Shape object returned by a previous _LOWriter_ShapeInsert, or _LOWriter_ShapeGetObjByName function.
+; Syntax ........: _LOWriter_ShapeName(ByRef $oShape[, $sName = Null])
+; Parameters ....: $oShape              - A Shape object returned by a previous _LOWriter_ShapeInsert, or _LOWriter_ShapeGetObjByName function.
 ;                  $sName               - [optional] Default is Null. The new Name for the Shape.
 ; Return values .: Success: 1 or String
 ;                  @Error: 0, @Extended: 0, Return: 1 = Success. Shape's name was successfully set.
 ;                  @Error: 0, @Extended: 1, Return: String = Success. All optional parameters were called with Null, returning the Shape's current name.
 ;                  Failure: 0 and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
-;                  @Error: 1, @Extended: 1 = $oDoc not an Object.
-;                  @Error: 1, @Extended: 2 = $oShape not an Object.
-;                  @Error: 1, @Extended: 3 = $sName not a String.
-;                  @Error: 1, @Extended: 4 = Document already contains a Shape with the same name as called in $sName.
+;                  @Error: 1, @Extended: 1 = $oShape not an Object.
+;                  @Error: 1, @Extended: 2 = $sName not a String.
+;                  @Error: 1, @Extended: 3 = Document already contains a Shape with the same name as called in $sName.
 ;                  --Processing Errors--
 ;                  @Error: 3, @Extended: 1 = Failed to retrieve Shape's current name.
+;                  @Error: 3, @Extended: 2 = Failed to retrieve parent DrawPage Object.
+;                  @Error: 3, @Extended: 3 = Failed to retrieve parent Document Object.
+;                  @Error: 3, @Extended: 4 = Retrieved Document Object isn't the expected type of Object.
 ;                  --Property Setting Errors--
 ;                  @Error: 4, @Extended: ? = Some settings were not successfully set. Use BitAND to test @Extended for the following values:
 ;                  |                               1 = Error setting $sName
@@ -1546,15 +1573,15 @@ EndFunc   ;==>_LOWriter_ShapeLineProperties
 ; Link ..........:
 ; Example .......: Yes
 ; ===============================================================================================================================
-Func _LOWriter_ShapeName(ByRef $oDoc, ByRef $oShape, $sName = Null)
+Func _LOWriter_ShapeName(ByRef $oShape, $sName = Null)
 	Local $oCOM_ErrorHandler = ObjEvent("AutoIt.Error", __LOWriter_InternalComErrorHandler)
 	#forceref $oCOM_ErrorHandler
 
+	Local $oDrawPage, $oDoc
 	Local $iError = 0
 	Local $sCurName
 
-	If Not IsObj($oDoc) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
-	If Not IsObj($oShape) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
+	If Not IsObj($oShape) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
 
 	If __LO_VarsAreNull($sName) Then
 		$sCurName = $oShape.Name()
@@ -1563,8 +1590,15 @@ Func _LOWriter_ShapeName(ByRef $oDoc, ByRef $oShape, $sName = Null)
 		Return SetError($__LO_STATUS_SUCCESS, 1, $sCurName)
 	EndIf
 
-	If Not IsString($sName) Then Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0)
-	If _LOWriter_ShapeExists($oDoc, $sName) Then Return SetError($__LO_STATUS_INPUT_ERROR, 4, 0)
+	If Not IsString($sName) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
+
+	$oDrawPage = $oShape.getParent()         ; Identify the parent document.
+	If Not IsObj($oDrawPage) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
+
+	$oDoc = $oDrawPage.Forms.getParent()
+	If Not IsObj($oDoc) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
+	If Not $oDoc.supportsService("com.sun.star.text.TextDocument") Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 4, 0)
+	If _LOWriter_ShapeExists($oDoc, $sName) Then Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0)
 
 	$oShape.Name = $sName
 	$iError = ($oShape.Name() = $sName) ? ($iError) : (BitOR($iError, 1))
@@ -2781,6 +2815,195 @@ Func _LOWriter_ShapeTextBox(ByRef $oShape, $bTextBox = Null, $sContent = Null)
 
 	Return ($iError > 0) ? (SetError($__LO_STATUS_PROP_SETTING_ERROR, $iError, 0)) : (SetError($__LO_STATUS_SUCCESS, 0, 1))
 EndFunc   ;==>_LOWriter_ShapeTextBox
+
+; #FUNCTION# ====================================================================================================================
+; Name ..........: _LOWriter_ShapeTextColumns
+; Description ...: Set or Retrieve Shape Text Column settings.
+; Syntax ........: _LOWriter_ShapeTextColumns(ByRef $oShape[, $iColumns = Null[, $iSpacing = Null]])
+; Parameters ....: $oShape              - A Shape object returned by a previous _LOWriter_ShapeInsert, or _LOWriter_ShapeGetObjByName function.
+;                  $iColumns            - [optional] (1-16) Default is Null. The number of columns to break the text area into.
+;                  $iSpacing            - [optional] Default is Null. The amount of spacing between the columns, in Hundredths of a Millimeter (HMM).
+; Return values .: Success: 1 or Array
+;                  @Error: 0, @Extended: 0, Return: 1 = Success. Settings were successfully set.
+;                  @Error: 0, @Extended: 1, Return: Array = Success. All optional parameters were called with Null, returning current settings in a 2 Element Array with values in order of function parameters.
+;                  Failure: 0 and sets @Error and @Extended to non-zero.
+;                  --Input Errors--
+;                  @Error: 1, @Extended: 1 = $oShape not an Object.
+;                  @Error: 1, @Extended: 2 = $iColumns not an Integer, less than 0 or greater than 16.
+;                  @Error: 1, @Extended: 3 = $iSpacing not an Integer, or less than 0.
+;                  --Initialization Errors--
+;                  @Error: 2, @Extended: 1 = Failed to create "com.sun.star.text.TextColumns" Object.
+;                  --Processing Errors--
+;                  @Error: 3, @Extended: 1 = Failed to retrieve parent DrawPage Object.
+;                  @Error: 3, @Extended: 2 = Failed to retrieve parent Document Object.
+;                  @Error: 3, @Extended: 3 = Retrieved Document Object isn't the expected type of Object.
+;                  @Error: 3, @Extended: 4 = Failed to retrieve Text Columns Object.
+;                  --Property Setting Errors--
+;                  @Error: 4, @Extended: ? = Some settings were not successfully set. Use BitAND to test @Extended for following values:
+;                  |                               1 = Error setting $iColumns
+;                  |                               2 = Error setting $iSpacing
+; Author ........: donnyh13
+; Modified ......:
+; Remarks .......: To retrieve the current value(s): Omit all optional parameters, or pass Null for each parameter.
+;                  To skip parameters: Pass the Null keyword to any optional parameter.
+; Related .......: _LO_UnitConvert
+; Link ..........:
+; Example .......: Yes
+; ===============================================================================================================================
+Func _LOWriter_ShapeTextColumns(ByRef $oShape, $iColumns = Null, $iSpacing = Null)
+	Local $oCOM_ErrorHandler = ObjEvent("AutoIt.Error", __LOWriter_InternalComErrorHandler)
+	#forceref $oCOM_ErrorHandler
+
+	Local $oTextColumns, $oDrawPage, $oDoc
+	Local $aiColumn[2]
+	Local $iError = 0
+
+	If Not IsObj($oShape) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
+
+	$oTextColumns = $oShape.TextColumns()
+
+	If ($oTextColumns = "") Then ; If Columns haven't been set before, Text Columns is Null/empty string, I have to create a Text Columns Object and then insert it.
+		$oDrawPage = $oShape.getParent() ; Identify the parent document.
+		If Not IsObj($oDrawPage) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 1, 0)
+
+		$oDoc = $oDrawPage.Forms.getParent()
+		If Not IsObj($oDoc) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
+		If Not $oDoc.supportsService("com.sun.star.text.TextDocument") Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 3, 0)
+
+		$oTextColumns = $oDoc.createInstance("com.sun.star.text.TextColumns")
+		If Not IsObj($oTextColumns) Then Return SetError($__LO_STATUS_INIT_ERROR, 1, 0)
+
+		$oTextColumns.ColumnCount = 1
+		$oShape.TextColumns = $oTextColumns
+		$oTextColumns = $oShape.TextColumns()
+	EndIf
+
+	If Not IsObj($oTextColumns) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 4, 0)
+
+	If __LO_VarsAreNull($iColumns, $iSpacing) Then
+		__LO_ArrayFill($aiColumn, $oTextColumns.ColumnCount(), $oTextColumns.AutomaticDistance())
+
+		Return SetError($__LO_STATUS_SUCCESS, 1, $aiColumn)
+	EndIf
+
+	If ($iColumns <> Null) Then
+		If Not __LO_IntIsBetween($iColumns, 1, 16) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
+
+		$oTextColumns.ColumnCount = $iColumns
+	EndIf
+
+	If ($iSpacing <> Null) Then
+		If Not __LO_IntIsBetween($iSpacing, 0, $iSpacing) Then Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0)
+
+		$oTextColumns.AutomaticDistance = $iSpacing
+	EndIf
+
+	$oShape.TextColumns = $oTextColumns
+
+	$iError = (__LO_VarsAreNull($iColumns)) ? ($iError) : (($oShape.TextColumns.ColumnCount() = $iColumns) ? ($iError) : (BitOR($iError, 1)))
+	$iError = (__LO_VarsAreNull($iSpacing)) ? ($iError) : ((__LO_IntIsBetween($oShape.TextColumns.AutomaticDistance(), $iSpacing - 1, $iSpacing + 1)) ? ($iError) : (BitOR($iError, 1)))
+
+	Return ($iError > 0) ? (SetError($__LO_STATUS_PROP_SETTING_ERROR, $iError, 0)) : (SetError($__LO_STATUS_SUCCESS, 0, 1))
+EndFunc   ;==>_LOWriter_ShapeTextColumns
+
+; #FUNCTION# ====================================================================================================================
+; Name ..........: _LOWriter_ShapeTextSettings
+; Description ...: Set or Retrieve Shape Text settings.
+; Syntax ........: _LOWriter_ShapeTextSettings(ByRef $oShape[, $bWordWrap = Null[, $bResizeShape = Null[, $iLeft = Null[, $iRight = Null[, $iTop = Null[, $iBottom = Null]]]]]])
+; Parameters ....: $oShape              - A Shape object returned by a previous _LOWriter_ShapeInsert, or _LOWriter_ShapeGetObjByName function.
+;                  $bWordWrap           - [optional] Default is Null. If True, Wraps the text to fit inside the shape.
+;                  $bResizeShape        - [optional] Default is Null. If True, Resizes a custom shape to fit the text that you enter.
+;                  $iLeft               - [optional] Default is Null. The amount of space between the left edge of the Shape and the text in the Shape. Set in Hundredths of a Millimeter (HMM).
+;                  $iRight              - [optional] Default is Null. The amount of space between the Right edge of the Shape and the text in the Shape. Set in Hundredths of a Millimeter (HMM).
+;                  $iTop                - [optional] Default is Null. The amount of space between the Top edge of the Shape and the text in the Shape. Set in Hundredths of a Millimeter (HMM).
+;                  $iBottom             - [optional] Default is Null. The amount of space between the Bottom edge of the Shape and the text in the Shape. Set in Hundredths of a Millimeter (HMM).
+; Return values .: Success: 1 or Array
+;                  @Error: 0, @Extended: 0, Return: 1 = Success. Settings were successfully set.
+;                  @Error: 0, @Extended: 1, Return: Array = Success. All optional parameters were called with Null, returning current settings in a 6 Element Array with values in order of function parameters.
+;                  Failure: 0 and sets @Error and @Extended to non-zero.
+;                  --Input Errors--
+;                  @Error: 1, @Extended: 1 = $oShape not an Object.
+;                  @Error: 1, @Extended: 2 = $bWordWrap not a Boolean.
+;                  @Error: 1, @Extended: 3 = $bResizeShape not a Boolean.
+;                  @Error: 1, @Extended: 4 = $iLeft not an Integer.
+;                  @Error: 1, @Extended: 5 = $iRight not an Integer.
+;                  @Error: 1, @Extended: 6 = $iTop not an Integer.
+;                  @Error: 1, @Extended: 7 = $iBottom not an Integer.
+;                  --Property Setting Errors--
+;                  @Error: 4, @Extended: ? = Some settings were not successfully set. Use BitAND to test @Extended for the following values:
+;                  |                               1 = Error setting $bWordWrap
+;                  |                               2 = Error setting $bResizeShape
+;                  |                               4 = Error setting $iLeft
+;                  |                               8 = Error setting $iRight
+;                  |                               16 = Error setting $iTop
+;                  |                               32 = Error setting $iBottom
+; Author ........: donnyh13
+; Modified ......:
+; Remarks .......: To retrieve the current value(s): Omit all optional parameters, or pass Null for each parameter.
+;                  To skip parameters: Pass the Null keyword to any optional parameter.
+; Related .......: _LO_UnitConvert
+; Link ..........:
+; Example .......: Yes
+; ===============================================================================================================================
+Func _LOWriter_ShapeTextSettings(ByRef $oShape, $bWordWrap = Null, $bResizeShape = Null, $iLeft = Null, $iRight = Null, $iTop = Null, $iBottom = Null)
+	Local $oCOM_ErrorHandler = ObjEvent("AutoIt.Error", __LOWriter_InternalComErrorHandler)
+	#forceref $oCOM_ErrorHandler
+
+	Local $iError = 0
+	Local $avWrap[6]
+
+	If Not IsObj($oShape) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
+
+	If __LO_VarsAreNull($bWordWrap, $bResizeShape, $iLeft, $iRight, $iTop, $iBottom) Then
+		__LO_ArrayFill($avWrap, $oShape.TextWordWrap(), $oShape.TextAutoGrowHeight(), $oShape.TextLeftDistance(), $oShape.TextRightDistance(), $oShape.TextUpperDistance(), $oShape.TextLowerDistance())
+
+		Return SetError($__LO_STATUS_SUCCESS, 1, $avWrap)
+	EndIf
+
+	If ($bWordWrap <> Null) Then
+		If Not IsBool($bWordWrap) Then Return SetError($__LO_STATUS_INPUT_ERROR, 2, 0)
+
+		$oShape.TextWordWrap = $bWordWrap
+		$iError = ($oShape.TextWordWrap() = $bWordWrap) ? ($iError) : (BitOR($iError, 1))
+	EndIf
+
+	If ($bResizeShape <> Null) Then
+		If Not IsBool($bResizeShape) Then Return SetError($__LO_STATUS_INPUT_ERROR, 3, 0)
+
+		$oShape.TextAutoGrowHeight = $bResizeShape
+		$iError = ($oShape.TextAutoGrowHeight() = $bResizeShape) ? ($iError) : (BitOR($iError, 2))
+	EndIf
+
+	If ($iLeft <> Null) Then
+		If Not IsInt($iLeft) Then Return SetError($__LO_STATUS_INPUT_ERROR, 4, 0)
+
+		$oShape.TextLeftDistance = $iLeft
+		$iError = (__LO_IntIsBetween($oShape.TextLeftDistance(), $iLeft - 1, $iLeft + 1)) ? ($iError) : (BitOR($iError, 4))
+	EndIf
+
+	If ($iRight <> Null) Then
+		If Not IsInt($iRight) Then Return SetError($__LO_STATUS_INPUT_ERROR, 5, 0)
+
+		$oShape.TextRightDistance = $iRight
+		$iError = (__LO_IntIsBetween($oShape.TextRightDistance(), $iRight - 1, $iRight + 1)) ? ($iError) : (BitOR($iError, 8))
+	EndIf
+
+	If ($iTop <> Null) Then
+		If Not IsInt($iTop) Then Return SetError($__LO_STATUS_INPUT_ERROR, 6, 0)
+
+		$oShape.TextUpperDistance = $iTop
+		$iError = (__LO_IntIsBetween($oShape.TextUpperDistance(), $iTop - 1, $iTop + 1)) ? ($iError) : (BitOR($iError, 16))
+	EndIf
+
+	If ($iBottom <> Null) Then
+		If Not IsInt($iBottom) Then Return SetError($__LO_STATUS_INPUT_ERROR, 7, 0)
+
+		$oShape.TextLowerDistance = $iBottom
+		$iError = (__LO_IntIsBetween($oShape.TextLowerDistance(), $iBottom - 1, $iBottom + 1)) ? ($iError) : (BitOR($iError, 32))
+	EndIf
+
+	Return ($iError > 0) ? (SetError($__LO_STATUS_PROP_SETTING_ERROR, $iError, 0)) : (SetError($__LO_STATUS_SUCCESS, 0, 1))
+EndFunc   ;==>_LOWriter_ShapeTextSettings
 
 ; #FUNCTION# ====================================================================================================================
 ; Name ..........: _LOWriter_ShapeTypePosition

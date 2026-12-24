@@ -25,7 +25,7 @@ Func Example()
 	If @error Then _ERROR($oDoc, "Failed to retrieve Sheet Object. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	; Retrieve the Sheet's name.
-	$sName = _LOCalc_SheetName($oDoc, $oSheet2)
+	$sName = _LOCalc_SheetName($oSheet2)
 	If @error Then _ERROR($oDoc, "Failed to retrieve Sheet Name. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "The parent Sheet containing Cell Range A1 to C5, has the name of: " & $sName)
