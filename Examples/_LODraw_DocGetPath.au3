@@ -9,7 +9,6 @@ Func Example()
 	Local $oDoc
 	Local $sSavePath, $sPath, $sReturn
 
-	; Create a New, visible, Blank LibreOffice Document.
 	$oDoc = _LODraw_DocCreate(True, False)
 	If @error Then _ERROR($oDoc, $sPath, "Failed to Create a new Draw Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -34,14 +33,12 @@ Func Example()
 
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "Press ok to close the document.")
 
-	; Close the document.
 	_LODraw_DocClose($oDoc, False)
 	If @error Then _ERROR($oDoc, $sPath, "Failed to close opened L.O. Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	; Delete the file.
 	FileDelete($sPath)
 
-	; Close the background LibreOffice instance if all Documents are closed.
 	_LO_Terminate()
 	If @error Then Return _ERROR($oDoc, $sPath, "Failed to Terminate LibreOffice. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 EndFunc

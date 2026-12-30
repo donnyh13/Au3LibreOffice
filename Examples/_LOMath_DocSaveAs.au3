@@ -12,7 +12,6 @@ Func Example()
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "I will Create and Save a new Math Doc to begin this example, a screen will flash up and disappear after " _
 			& "pressing OK.")
 
-	; Create a New, visible, Blank LibreOffice Document.
 	$oDoc = _LOMath_DocCreate(True, False)
 	If @error Then _ERROR($oDoc, $sPath, "Failed to Create a new Math Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -23,7 +22,6 @@ Func Example()
 	$sPath = _LOMath_DocSaveAs($oDoc, $sSavePath, "", True)
 	If @error Then _ERROR($oDoc, $sPath, "Failed to save the Math Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Close the document.
 	_LOMath_DocClose($oDoc, False)
 	If @error Then _ERROR($oDoc, $sPath, "Failed to close opened L.O. Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -33,7 +31,6 @@ Func Example()
 	; Delete the file.
 	FileDelete($sPath)
 
-	; Close the background LibreOffice instance if all Documents are closed.
 	_LO_Terminate()
 	If @error Then Return _ERROR($oDoc, $sPath, "Failed to Terminate LibreOffice. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 EndFunc

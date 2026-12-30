@@ -11,7 +11,6 @@ Func Example()
 	Local $bVerified
 	Local $sFilePathName, $sPath
 
-	; Create a New, visible, Blank LibreOffice Document.
 	$oDoc = _LOWriter_DocCreate(True, False)
 	If @error Then _ERROR($oDoc, $sPath, "Failed to Create a new Writer Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -33,7 +32,6 @@ Func Example()
 	_LOBasic_MacroLibrariesSave($oLibContainer)
 	If @error Then _ERROR($oDoc, $sPath, "Failed to save modified libraries. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Close the document.
 	_LOWriter_DocClose($oDoc, False)
 	If @error Then _ERROR($oDoc, $sPath, "Failed to close opened L.O. Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -70,7 +68,6 @@ Func Example()
 	; Delete the file.
 	FileDelete($sPath)
 
-	; Close the background LibreOffice instance if all Documents are closed.
 	_LO_Terminate()
 	If @error Then Return _ERROR($oDoc, $sPath, "Failed to Terminate LibreOffice. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 EndFunc

@@ -17,7 +17,6 @@ Func Example()
 	Local $oDoc
 	Local $sSavePath
 
-	; Create a New, visible, Blank LibreOffice Document.
 	$oDoc = _LOBase_DocCreate(True, False)
 	If @error Then Return _ERROR($oDoc, "Failed to Create a new Base Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -42,11 +41,9 @@ Func Example()
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "I have saved a copy of this L.O. Base Doc to your Desktop, found at the following Path: " _
 			& $sPathCopy & @CRLF & "Press Ok to close the document and delete both files.")
 
-	; Close the document.
 	_LOBase_DocClose($oDoc, False)
 	If @error Then Return _ERROR($oDoc, "Failed to close opened L.O. Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Close the background LibreOffice instance if all Documents are closed.
 	_LO_Terminate()
 	If @error Then Return _ERROR($oDoc, "Failed to Terminate LibreOffice. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 EndFunc

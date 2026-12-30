@@ -10,7 +10,6 @@ Func Example()
 
 	If ProcessExists("soffice.bin") Then Exit MsgBox($MB_OK + $MB_TOPMOST, Default, "This example will only work if all LibreOffice instances are closed first.")
 
-	; Create a New, visible, Blank LibreOffice Document.
 	$oDoc = _LOWriter_DocCreate(True, False)
 	If @error Then _ERROR($oDoc, "Failed to Create a new Writer Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -34,7 +33,6 @@ Func Example()
 		MsgBox($MB_OK + $MB_TOPMOST, Default, "All LibreOffice documents are closed, and also the ""soffice.bin"" process. Press ok to exit the script.")
 	EndIf
 
-	; Close the background LibreOffice instance if all Documents are closed.
 	_LO_Terminate()
 	If @error Then Return _ERROR($oDoc, "Failed to Terminate LibreOffice. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 EndFunc

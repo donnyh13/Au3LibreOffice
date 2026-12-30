@@ -9,7 +9,6 @@ Func Example()
 	Local $aavData[3]
 	Local $avRowData[1]
 
-	; Create a New, visible, Blank LibreOffice Document.
 	$oDoc = _LOCalc_DocCreate(True, False)
 	If @error Then _ERROR($oDoc, $oNewDoc, "Failed to Create a new Calc Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -81,7 +80,6 @@ Func Example()
 
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "And I can also paste the data into a new document.")
 
-	; Create a New, visible, Blank LibreOffice Document.
 	$oNewDoc = _LOCalc_DocCreate(True, False)
 	If @error Then _ERROR($oDoc, $oNewDoc, "Failed to Create a new Calc Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -103,7 +101,6 @@ Func Example()
 
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "Press ok to close the document.")
 
-	; Close the document.
 	_LOCalc_DocClose($oDoc, False)
 	If @error Then _ERROR($oDoc, $oNewDoc, "Failed to close opened L.O. Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -111,7 +108,6 @@ Func Example()
 	_LOCalc_DocClose($oNewDoc, False)
 	If @error Then _ERROR($oDoc, $oNewDoc, "Failed to close opened L.O. Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Close the background LibreOffice instance if all Documents are closed.
 	_LO_Terminate()
 	If @error Then Return _ERROR($oDoc, $oNewDoc, "Failed to Terminate LibreOffice. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 EndFunc

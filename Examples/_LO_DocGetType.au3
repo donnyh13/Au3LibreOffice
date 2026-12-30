@@ -27,7 +27,6 @@ Func Example()
 			"$oCalcDoc: " & _LO_DocGetType($oCalcDoc) & @CRLF & _
 			"$oWriterDoc: " & _LO_DocGetType($oWriterDoc))
 
-	; Close the document.
 	_LOBase_DocClose($oBaseDoc, False)
 	If @error Then Return _ERROR($oBaseDoc, $oCalcDoc, $oWriterDoc, "Failed to close opened L.O. Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -39,7 +38,6 @@ Func Example()
 	_LOWriter_DocClose($oWriterDoc, False)
 	If @error Then _ERROR($oBaseDoc, $oCalcDoc, $oWriterDoc, "Failed to Close the Writer Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Close the background LibreOffice instance if all Documents are closed.
 	_LO_Terminate()
 	If @error Then Return _ERROR($oBaseDoc, $oCalcDoc, $oWriterDoc, "Failed to Terminate LibreOffice. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 EndFunc

@@ -9,7 +9,6 @@ Func Example()
 	Local $aavData[1]
 	Local $avRowData[5]
 
-	; Create a New, visible, Blank LibreOffice Document.
 	$oDoc = _LOCalc_DocCreate(True, False)
 	If @error Then _ERROR($oDoc, "Failed to Create a new Calc Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -40,11 +39,9 @@ Func Example()
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "I have Frozen the top row of the Document with some headers, try scrolling the document down.")
 
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "Press ok to close the document.")
-	; Close the document.
 	_LOCalc_DocClose($oDoc, False)
 	If @error Then _ERROR($oDoc, "Failed to close opened L.O. Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Close the background LibreOffice instance if all Documents are closed.
 	_LO_Terminate()
 	If @error Then Return _ERROR($oDoc, "Failed to Terminate LibreOffice. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 EndFunc

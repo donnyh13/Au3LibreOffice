@@ -9,7 +9,6 @@ Func Example()
 	Local $avSettings[0], $avRowData[1]
 	Local $aavData[5]
 
-	; Create a New, visible, Blank LibreOffice Document.
 	$oDoc = _LOCalc_DocCreate(True, False)
 	If @error Then _ERROR($oDoc, "Failed to Create a new Calc Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -134,11 +133,9 @@ Func Example()
 			"The Options, if any, set for this Named Range is (as an Integer): " & $avSettings[2] & @CRLF & _
 			"The Cell being Referenced by this Range is: " & _LOCalc_RangeGetAddressAsName($avSettings[3]))
 
-	; Close the document.
 	_LOCalc_DocClose($oDoc, False)
 	If @error Then _ERROR($oDoc, "Failed to close opened L.O. Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Close the background LibreOffice instance if all Documents are closed.
 	_LO_Terminate()
 	If @error Then Return _ERROR($oDoc, "Failed to Terminate LibreOffice. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 EndFunc
