@@ -1,3 +1,4 @@
+#include <File.au3>
 #include <MsgBoxConstants.au3>
 
 #include "..\LibreOfficeCalc.au3"
@@ -8,7 +9,7 @@ Func Example()
 	Local $oDoc, $oDoc2, $oSheet, $oCellRange
 	Local $aavData[3]
 	Local $avRowData[2]
-	Local $sFilePathName, $sPath, $sSheets = ""
+	Local $sSavePath, $sPath, $sSheets = ""
 	Local $asSheets[0]
 
 	; Create a New, invisible, Blank LibreOffice Document.
@@ -44,10 +45,11 @@ Func Example()
 	_LOCalc_RangeData($oCellRange, $aavData)
 	If @error Then _ERROR($oDoc, $oDoc2, $sPath, "Failed to fill Cell Range. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	$sFilePathName = @TempDir & "\TestExportDoc_" & @MDAY & ".ods"
+	; Create a unique temporary name.
+	$sSavePath = _TempFile(@TempDir & "\", "\TestExportDoc_", ".ods")
 
 	; Save The Document To Temp Directory.
-	$sPath = _LOCalc_DocSaveAs($oDoc, $sFilePathName)
+	$sPath = _LOCalc_DocSaveAs($oDoc, $sSavePath)
 	If @error Then _ERROR($oDoc, $oDoc2, $sPath, "Failed to Save the Calc Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	; Create a New, visible, Blank LibreOffice Document.
@@ -107,10 +109,10 @@ Func Example()
 	If @error Then Return _ERROR($oDoc, $oDoc2, $sPath, "Failed to Terminate LibreOffice. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 EndFunc
 
-Func _ERROR($oDoc, $oDoc2, $sPath, $sErrorText)
+Func _ERROR($oDoc, $oDoc2, $sFilePath, $sErrorText)
 	MsgBox($MB_OK + $MB_ICONERROR + $MB_TOPMOST, "Error", $sErrorText)
 	If IsObj($oDoc) Then _LOCalc_DocClose($oDoc, False)
 	If IsObj($oDoc2) Then _LOCalc_DocClose($oDoc2, False)
-	If IsString($sPath) Then FileDelete($sPath)
+	If FileExists($sFilePath) Then FileDelete($sFilePath)
 	Exit
 EndFunc

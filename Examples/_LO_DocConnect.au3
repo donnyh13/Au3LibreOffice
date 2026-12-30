@@ -12,7 +12,7 @@ Global $sPath
 Example()
 
 ; Delete the file.
-If IsString($sPath) Then FileDelete($sPath)
+If FileExists($sPath) Then FileDelete($sPath)
 
 Func Example()
 	Local $oWriterDoc, $oCalcDoc, $oBaseDoc, $oDBase, $oConnection, $oTable, $oQuery

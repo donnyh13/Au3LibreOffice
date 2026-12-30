@@ -8,7 +8,7 @@ Global $sPath
 Example()
 
 ; Delete the file.
-If IsString($sPath) Then FileDelete($sPath)
+If FileExists($sPath) Then FileDelete($sPath)
 
 Func Example()
 	Local $oDoc, $oDBase, $oConnection, $oTableDoc
@@ -82,5 +82,5 @@ EndFunc
 Func _ERROR($oDoc, $sErrorText)
 	MsgBox($MB_OK + $MB_ICONERROR + $MB_TOPMOST, "Error", $sErrorText)
 	If IsObj($oDoc) Then _LOBase_DocClose($oDoc, False)
-	If IsString($sPath) Then FileDelete($sPath)
+	If FileExists($sPath) Then FileDelete($sPath)
 EndFunc

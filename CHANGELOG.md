@@ -32,6 +32,10 @@ Go to [legend](#legend---types-of-changes) for further information about the typ
 
 - Corrected poor comments or inaccurate comments using copilot.
 
+#### Fixed
+
+- Improved on-error example clean up.
+
 #### Styled
 
 - Fixed a few headers with bad error description formatting.

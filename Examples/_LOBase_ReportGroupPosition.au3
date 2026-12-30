@@ -8,7 +8,7 @@ Global $sPath
 Example()
 
 ; Delete the file.
-If IsString($sPath) Then FileDelete($sPath)
+If FileExists($sPath) Then FileDelete($sPath)
 
 Func Example()
 	Local $oDoc, $oDBase, $oConnection, $oReportDoc, $oGroup, $oValue_Col_Group, $oLast_Col_Group, $oTable
