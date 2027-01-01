@@ -26,7 +26,7 @@ Func Example()
 
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "I will now cause a COM Error, to demonstrate the function.")
 
-	; Create a COM Error by calling a non existent Method.
+	; Create a COM error by calling a nonexistent method.
 	$oServiceManager.FakeMethod()
 
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "Now I will retrieve the function's name that I set.")
@@ -43,7 +43,7 @@ Func Example()
 
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "I will cause another COM Error, to show the function is no longer set.")
 
-	; Create a COM Error by calling a non existent Method.
+	; Create a COM error by calling a nonexistent method.
 	$oServiceManager.FakeMethod()
 
 	_LO_Terminate()

@@ -27,7 +27,7 @@ Func Example()
 
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "I will now cause a COM Error, to demonstrate the function.")
 
-	; Create a COM Error by calling a non existent Method.
+	; Create a COM error by calling a nonexistent method.
 	$oServiceManager.FakeMethod()
 
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "Now I will retrieve the function's name that I set.")
@@ -37,7 +37,7 @@ Func Example()
 
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "The function's name is: " & FuncName($ReturnedFunc))
 
-	; Assign my function to a variable to pass to the ComError User Error.
+	; Assign my function to a variable to pass to the COM error user-function setter.
 	$MyFunc = _FunctionForErrors2
 
 	; Now set the User COM Error function
@@ -49,7 +49,7 @@ Func Example()
 
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "I will now cause a COM Error, to demonstrate the function with parameters.")
 
-	; Create a COM Error by calling a non existent Method.
+	; Create a COM error by calling a nonexistent method.
 	$oServiceManager.FakeMethod()
 
 	; I will now set the function again, this time with less Parameters.
@@ -58,7 +58,7 @@ Func Example()
 
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "I will cause another COM Error, to demonstrate the function.")
 
-	; Create a COM Error by calling a non existent Method.
+	; Create a COM error by calling a nonexistent method.
 	$oServiceManager.FakeMethod()
 
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "Now I will retrieve the function's name that I set.")
@@ -75,12 +75,12 @@ Func Example()
 
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "I Will now clear my set function from being called.")
 
-	; Clear the set User Function be calling it with Null in the first Parameter.
+	; Clear the registered user function by passing Null as the first parameter.
 	_LOBasic_ComError_UserFunction(Null)
 
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "I will cause another COM Error, to show the function is no longer set.")
 
-	; Create a COM Error by calling a non existent Method.
+	; Create a COM error by calling a nonexistent method.
 	$oServiceManager.FakeMethod()
 
 	_LO_Terminate()

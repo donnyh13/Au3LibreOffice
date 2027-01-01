@@ -15,7 +15,7 @@ Func Example()
 	$oServiceManager = __LO_ServiceManager()
 	If Not IsObj($oServiceManager) Then _ERROR("Error creating Service Manager Object" & " On Line: " & @ScriptLineNumber)
 
-	; Assign my function to a variable to pass to the ComError User Error.
+	; Assign my function to a variable to pass to the COM error user-function setter.
 	$MyFunc = _FunctionForErrors
 
 	; Now set the User COM Error function
@@ -25,7 +25,7 @@ Func Example()
 
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "I will now cause a COM Error, to demonstrate the function.")
 
-	; Create a COM Error by calling a non existent Method.
+	; Create a COM error by calling a nonexistent method.
 	$oServiceManager.FakeMethod()
 
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "Now I will retrieve the function's name that I set.")
@@ -42,7 +42,7 @@ Func Example()
 
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "I will cause another COM Error, to show the function is no longer set.")
 
-	; Create a COM Error by calling a non existent Method.
+	; Create a COM error by calling a nonexistent method.
 	$oServiceManager.FakeMethod()
 
 	_LO_Terminate()
