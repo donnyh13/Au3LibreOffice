@@ -132,11 +132,11 @@ Func Example()
 	_LOBase_SQLResultRowUpdate($oResult, $LOB_RESULT_ROW_UPDATE_DELETE)
 	If @error Then Return _ERROR($oDoc, $oTableDoc, "Failed to move to Insert Result Row. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; I wish to insert a new product I will carry, which is Staplers, so I will move to a new row to insert my new product.
+	; I wish to insert a new product I will carry, Stapler, so I will move to a new row to insert my new product.
 	_LOBase_SQLResultRowUpdate($oResult, $LOB_RESULT_ROW_UPDATE_MOVE_TO_INSERT)
 	If @error Then Return _ERROR($oDoc, $oTableDoc, "Failed to move to Insert Result Row. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Set Item to "Staplers".
+	; Set Item to "Stapler".
 	_LOBase_SQLResultRowModify($oResult, $LOB_RESULT_ROW_MOD_STRING, 2, "Stapler")
 	If @error Then Return _ERROR($oDoc, $oTableDoc, "Failed to modify Result Row Data. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 

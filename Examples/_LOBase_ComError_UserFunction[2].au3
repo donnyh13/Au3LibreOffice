@@ -16,7 +16,7 @@ Func Example()
 	$oServiceManager = __LO_ServiceManager()
 	If Not IsObj($oServiceManager) Then _ERROR("Error creating Service Manager Object" & " On Line: " & @ScriptLineNumber)
 
-	; Assign my function to a variable to pass to the ComError User Error.
+	; Assign my function to a variable to pass to the COM error user-function setter.
 	$MyFunc = _FunctionForErrors
 
 	; Now set the User COM Error function

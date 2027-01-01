@@ -8,6 +8,7 @@ Func Example()
 	Local $sDefault, $sSearch, $sPrinters = ""
 	Local $asPrinters
 
+	; This alternative uses Windows WMI and is only available on Windows.
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "I will list your currently available printers")
 
 	$asPrinters = _LO_PrintersGetNamesAlt()

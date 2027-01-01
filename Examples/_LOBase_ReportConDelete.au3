@@ -45,11 +45,11 @@ Func Example()
 	$oSection = _LOBase_ReportDocSectionGetObj($oReportDoc, $LOB_REP_SECTION_TYPE_DETAIL)
 	If @error Then Return _ERROR($oDoc, $oReportDoc, "Failed to retrieve Section Object of Report Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert a control in the Page Header Section.
+	; Insert a control in the Detail Section.
 	_LOBase_ReportConInsert($oSection, $LOB_REP_CON_TYPE_TEXT_BOX, 10500, 500, 4500, 1500)
 	If @error Then Return _ERROR($oDoc, $oReportDoc, "Failed to insert a Control. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert a control in the Page Header Section.
+	; Insert a control in the Detail Section.
 	_LOBase_ReportConInsert($oSection, $LOB_REP_CON_TYPE_LABEL, 1500, 300, 4500, 1500)
 	If @error Then Return _ERROR($oDoc, $oReportDoc, "Failed to insert a Control. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 

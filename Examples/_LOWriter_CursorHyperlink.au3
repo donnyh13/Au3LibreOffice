@@ -88,7 +88,7 @@ Func Example()
 	$sPath = _LO_PathConvert(@ScriptFullPath, $LO_PATHCONV_OFFICE_RETURN)
 	If @error Then _ERROR($oDoc, "Failed to convert path. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Set the hyperlink settings for the text "example", the the path of the current example.
+	; Set the hyperlink settings for the text "example" to the path of the current example.
 	_LOWriter_CursorHyperlink($oViewCursor, $sPath)
 	If @error Then _ERROR($oDoc, "Failed to set hyperlink settings. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 

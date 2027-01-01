@@ -22,7 +22,7 @@ Func Example()
 	; Create a unique file name
 	$sSavePath = _TempFile(@TempDir & "\", "DocTestFile_", ".odf")
 
-	; Save The New Blank Doc To Desktop Directory.
+	; Save The New Blank Doc To the Temp Directory.
 	$sPath = _LOMath_DocSaveAs($oDoc, $sSavePath, "", True)
 	If @error Then _ERROR($oDoc, $sPath, "Failed to save the Math Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 

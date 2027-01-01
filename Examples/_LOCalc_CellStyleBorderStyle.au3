@@ -19,7 +19,7 @@ Func Example()
 	_LOCalc_CellStyleBorderWidth($oCellStyle, $LOC_BORDER_WIDTH_THICK, $LOC_BORDER_WIDTH_THICK, $LOC_BORDER_WIDTH_THICK, $LOC_BORDER_WIDTH_THICK, $LOC_BORDER_WIDTH_THIN, $LOC_BORDER_WIDTH_THIN)
 	If @error Then _ERROR($oDoc, "Failed to set the Cell Style's settings. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Set the Cell Style's Border Style to $LO_COLOR_BRICK for all four sides, and $LOC_BORDER_STYLE_SOLID for the diagonal borders.
+	; Set the Cell Style's Border Style to $LOC_BORDER_STYLE_DASH_DOT_DOT for all four sides, and $LOC_BORDER_STYLE_SOLID for the diagonal borders.
 	_LOCalc_CellStyleBorderStyle($oCellStyle, $LOC_BORDER_STYLE_DASH_DOT_DOT, $LOC_BORDER_STYLE_DASH_DOT_DOT, $LOC_BORDER_STYLE_DASH_DOT_DOT, $LOC_BORDER_STYLE_DASH_DOT_DOT, $LOC_BORDER_STYLE_SOLID, $LOC_BORDER_STYLE_SOLID)
 	If @error Then _ERROR($oDoc, "Failed to set the Cell Style's settings. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 

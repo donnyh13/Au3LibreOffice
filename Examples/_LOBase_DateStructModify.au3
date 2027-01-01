@@ -123,7 +123,7 @@ Func Example()
 
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "I will not modify the Time value in the time column.")
 
-	; Retrieve the Timestamp value
+	; Retrieve the Time value
 	$tDateTime = _LOBase_SQLResultRowRead($oResult, $LOB_RESULT_ROW_READ_TIME, 3)
 	If @error Then Return _ERROR($oDoc, "Failed to read Result Row. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -138,7 +138,7 @@ Func Example()
 			"Nano-Seconds: " & $avReturn[6] & @CRLF & @CRLF & _
 			"Press Ok to modify the Hour to 8, and the minutes to 55.")
 
-	; Modify the timestamp
+	; Modify the time
 	_LOBase_DateStructModify($tDateTime, Null, Null, Null, 8, 55)
 	If @error Then Return _ERROR($oDoc, "Failed to modify Date and Time values. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 

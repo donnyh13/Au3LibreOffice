@@ -44,7 +44,7 @@ Func Example()
 	$oField = _LOCalc_RangePivotFieldGetObjByName($oPivot, "2012")
 	If @error Then _ERROR($oDoc, "Failed to retrieve Pivot Table Field object. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Set the Field/Column "2012" as a Data Field. set Subtotal to Sum.
+	; Set the Field/Column "2012" as a Data Field, set the subtotal to Sum, and exclude empty rows and columns.
 	_LOCalc_RangePivotFieldSettings($oField, $LOC_PIVOT_TBL_FIELD_TYPE_DATA, $LOC_COMPUTE_FUNC_SUM, False)
 	If @error Then _ERROR($oDoc, "Failed to set Pivot Table Field settings. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 

@@ -47,7 +47,7 @@ Func Example()
 	If @error Then _ERROR($oDoc, "Failed to fill Cell Range. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	; Create The Sort Field.
-	; Make this Sort Field apply to Row Column B (1, because Columns are 0 based internally in LibreOffice Calc.)
+	; Make this Sort Field apply to Column B (1, because Columns are 0 based internally in LibreOffice Calc.)
 	; Set Data type to ALPHANUMERIC, and Ascending sort to True.
 	$tSortField = _LOCalc_SortFieldCreate(1, $LOC_SORT_DATA_TYPE_ALPHANUMERIC, True)
 	If @error Then _ERROR($oDoc, "Failed to create a Sort Field. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
