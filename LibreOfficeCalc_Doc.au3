@@ -1293,7 +1293,7 @@ Func _LOCalc_DocPosAndSize(ByRef $oDoc, $iX = Null, $iY = Null, $iWidth = Null, 
 	If __LO_VarsAreNull($iX, $iY, $iWidth, $iHeight) Then
 		__LO_ArrayFill($aiWinPosSize, $tWindowSize.X(), $tWindowSize.Y(), $tWindowSize.Width(), $tWindowSize.Height())
 
-		Return SetError($__LO_STATUS_SUCCESS, 2, $aiWinPosSize)
+		Return SetError($__LO_STATUS_SUCCESS, 1, $aiWinPosSize)
 	EndIf
 
 	If ($iX <> Null) Then
@@ -1467,7 +1467,7 @@ Func _LOCalc_DocRedo(ByRef $oDoc)
 	If ($oDoc.UndoManager.isRedoPossible()) Then
 		$oDoc.UndoManager.Redo()
 
-		Return SetError($__LO_STATUS_SUCCESS, 1, 0)
+		Return SetError($__LO_STATUS_SUCCESS, 0, 1)
 
 	Else
 
@@ -1600,7 +1600,7 @@ Func _LOCalc_DocRedoIsPossible(ByRef $oDoc)
 	$bIsRedoPoss = $oDoc.UndoManager.isRedoPossible()
 	If Not IsBool($bIsRedoPoss) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 1, 0)
 
-	Return SetError($__LO_STATUS_SUCCESS, 1, $bIsRedoPoss)
+	Return SetError($__LO_STATUS_SUCCESS, 0, $bIsRedoPoss)
 EndFunc   ;==>_LOCalc_DocRedoIsPossible
 
 ; #FUNCTION# ====================================================================================================================
@@ -2178,7 +2178,7 @@ Func _LOCalc_DocUndoIsPossible(ByRef $oDoc)
 	$bIsUndoPoss = $oDoc.UndoManager.isUndoPossible()
 	If Not IsBool($bIsUndoPoss) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 1, 0)
 
-	Return SetError($__LO_STATUS_SUCCESS, 1, $bIsUndoPoss)
+	Return SetError($__LO_STATUS_SUCCESS, 0, $bIsUndoPoss)
 EndFunc   ;==>_LOCalc_DocUndoIsPossible
 
 ; #FUNCTION# ====================================================================================================================

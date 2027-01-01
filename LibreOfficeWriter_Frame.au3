@@ -388,7 +388,6 @@ Func _LOWriter_FrameAreaGradient(ByRef $oDoc, ByRef $oFrame, $sGradientName = Nu
 
 	$oFrame.FillGradient = $tStyleGradient
 
-	; Error checking
 	$iError = (__LO_VarsAreNull($iType)) ? ($iError) : (($oFrame.FillGradient.Style() = $iType) ? ($iError) : (BitOR($iError, 2)))
 	$iError = (__LO_VarsAreNull($iXCenter)) ? ($iError) : (($oFrame.FillGradient.XOffset() = $iXCenter) ? ($iError) : (BitOR($iError, 8)))
 	$iError = (__LO_VarsAreNull($iYCenter)) ? ($iError) : (($oFrame.FillGradient.YOffset() = $iYCenter) ? ($iError) : (BitOR($iError, 16)))
@@ -1570,7 +1569,7 @@ EndFunc   ;==>_LOWriter_FrameCreateTextCursor
 ;                  @Error: 3, @Extended: 1 = Frame was attempted to be deleted, but the document still contains a frame named the same.
 ; Author ........: donnyh13
 ; Modified ......:
-; Remarks .......:
+; Remarks .......: On success, the ByRef $oFrame variable is set to Null.
 ; Related .......: _LOWriter_FrameCreate, _LOWriter_FrameGetObjByName, _LOWriter_FrameGetObjByCursor
 ; Link ..........:
 ; Example .......: Yes
@@ -1600,8 +1599,9 @@ EndFunc   ;==>_LOWriter_FrameDelete
 ; Parameters ....: $oDoc                - A Document object returned by a previous _LOWriter_DocOpen, _LOWriter_DocConnect, or _LOWriter_DocCreate function.
 ;                  $sFrameName          - The Frame name to search for.
 ; Return values .: Success: Boolean
-;                  @Error: 0, @Extended: 0, Return: Boolean = Success. Search was successful, Returning True if Frame was found matching $sFrameName else False
-;                  @Error: 0, @Extended: 1, Return: Boolean = Success. Search was successful, Frame found matching $sFrameName listed as a shape.
+;                  @Error: 0, @Extended: 0, Return: Boolean = Success. The Frame was not found.
+;                  @Error: 0, @Extended: 1, Return: Boolean = Success. The frame was found in TextFrames.
+;                  @Error: 0, @Extended: 2, Return: Boolean = Success. The frame was found as a TextFrame shape.
 ;                  Failure: 0 and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
 ;                  @Error: 1, @Extended: 1 = $oDoc not an Object.
@@ -2165,7 +2165,6 @@ EndFunc   ;==>_LOWriter_FramesGetNames
 ;                  @Error: 1, @Extended: 4 = $iWidth not an Integer, or less than 0.
 ;                  --Processing Errors--
 ;                  @Error: 3, @Extended: 1 = Error retrieving ShadowFormat Object.
-;                  @Error: 3, @Extended: 2 = Error retrieving ShadowFormat Object for Error checking.
 ;                  --Property Setting Errors--
 ;                  @Error: 4, @Extended: ? = Some settings were not successfully set. Use BitAND to test @Extended for the following values:
 ;                  |                               1 = Error setting $iLocation
@@ -2218,13 +2217,10 @@ Func _LOWriter_FrameShadow(ByRef $oFrame, $iLocation = Null, $iColor = Null, $iW
 	EndIf
 
 	$oFrame.ShadowFormat = $tShdwFrmt
-	; Error Checking
-	$tShdwFrmt = $oFrame.ShadowFormat
-	If Not IsObj($tShdwFrmt) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
 
-	$iError = (__LO_VarsAreNull($iLocation)) ? ($iError) : (($tShdwFrmt.Location() = $iLocation) ? ($iError) : (BitOR($iError, 1)))
-	$iError = (__LO_VarsAreNull($iColor)) ? ($iError) : (($tShdwFrmt.Color() = $iColor) ? ($iError) : (BitOR($iError, 2)))
-	$iError = (__LO_VarsAreNull($iWidth)) ? ($iError) : ((__LO_IntIsBetween($tShdwFrmt.ShadowWidth(), $iWidth - 1, $iWidth + 1)) ? ($iError) : (BitOR($iError, 4)))
+	$iError = (__LO_VarsAreNull($iLocation)) ? ($iError) : (($oFrame.ShadowFormat.Location() = $iLocation) ? ($iError) : (BitOR($iError, 1)))
+	$iError = (__LO_VarsAreNull($iColor)) ? ($iError) : (($oFrame.ShadowFormat.Color() = $iColor) ? ($iError) : (BitOR($iError, 2)))
+	$iError = (__LO_VarsAreNull($iWidth)) ? ($iError) : ((__LO_IntIsBetween($oFrame.ShadowFormat.ShadowWidth(), $iWidth - 1, $iWidth + 1)) ? ($iError) : (BitOR($iError, 4)))
 
 	Return ($iError > 0) ? (SetError($__LO_STATUS_PROP_SETTING_ERROR, $iError, 0)) : (SetError($__LO_STATUS_SUCCESS, 0, 1))
 EndFunc   ;==>_LOWriter_FrameShadow
@@ -2536,7 +2532,6 @@ Func _LOWriter_FrameStyleAreaGradient(ByRef $oDoc, ByRef $oFrameStyle, $sGradien
 
 	$oFrameStyle.FillGradient = $tStyleGradient
 
-	; Error checking
 	$iError = (__LO_VarsAreNull($iType)) ? ($iError) : (($oFrameStyle.FillGradient.Style() = $iType) ? ($iError) : (BitOR($iError, 2)))
 	$iError = (__LO_VarsAreNull($iXCenter)) ? ($iError) : (($oFrameStyle.FillGradient.XOffset() = $iXCenter) ? ($iError) : (BitOR($iError, 8)))
 	$iError = (__LO_VarsAreNull($iYCenter)) ? ($iError) : (($oFrameStyle.FillGradient.YOffset() = $iYCenter) ? ($iError) : (BitOR($iError, 16)))
@@ -4136,7 +4131,6 @@ EndFunc   ;==>_LOWriter_FrameStylesGetNames
 ;                  @Error: 1, @Extended: 5 = $iWidth not an Integer, or less than 0.
 ;                  --Processing Errors--
 ;                  @Error: 3, @Extended: 1 = Error retrieving ShadowFormat Object.
-;                  @Error: 3, @Extended: 2 = Error retrieving ShadowFormat Object for Error checking.
 ;                  --Property Setting Errors--
 ;                  @Error: 4, @Extended: ? = Some settings were not successfully set. Use BitAND to test @Extended for the following values:
 ;                  |                               1 = Error setting $iLocation
@@ -4190,13 +4184,10 @@ Func _LOWriter_FrameStyleShadow(ByRef $oFrameStyle, $iLocation = Null, $iColor =
 	EndIf
 
 	$oFrameStyle.ShadowFormat = $tShdwFrmt
-	; Error Checking
-	$tShdwFrmt = $oFrameStyle.ShadowFormat
-	If Not IsObj($tShdwFrmt) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
 
-	$iError = (__LO_VarsAreNull($iLocation)) ? ($iError) : (($tShdwFrmt.Location() = $iLocation) ? ($iError) : (BitOR($iError, 1)))
-	$iError = (__LO_VarsAreNull($iColor)) ? ($iError) : (($tShdwFrmt.Color() = $iColor) ? ($iError) : (BitOR($iError, 2)))
-	$iError = (__LO_VarsAreNull($iWidth)) ? ($iError) : ((__LO_IntIsBetween($tShdwFrmt.ShadowWidth(), $iWidth - 1, $iWidth + 1)) ? ($iError) : (BitOR($iError, 4)))
+	$iError = (__LO_VarsAreNull($iLocation)) ? ($iError) : (($oFrameStyle.ShadowFormat.Location() = $iLocation) ? ($iError) : (BitOR($iError, 1)))
+	$iError = (__LO_VarsAreNull($iColor)) ? ($iError) : (($oFrameStyle.ShadowFormat.Color() = $iColor) ? ($iError) : (BitOR($iError, 2)))
+	$iError = (__LO_VarsAreNull($iWidth)) ? ($iError) : ((__LO_IntIsBetween($oFrameStyle.ShadowFormat.ShadowWidth(), $iWidth - 1, $iWidth + 1)) ? ($iError) : (BitOR($iError, 4)))
 
 	Return ($iError > 0) ? (SetError($__LO_STATUS_PROP_SETTING_ERROR, $iError, 0)) : (SetError($__LO_STATUS_SUCCESS, 0, 1))
 EndFunc   ;==>_LOWriter_FrameStyleShadow

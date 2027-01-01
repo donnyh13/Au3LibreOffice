@@ -1077,7 +1077,7 @@ Func _LOCalc_TextCursorUnderline(ByRef $oTextCursor, $iUnderLineStyle = Null, $i
 	Local $oCursor
 
 	If Not IsObj($oTextCursor) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
-	If Not $oTextCursor.supportsService("com.sun.star.style.CharacterProperties") Then Return SetError($__LO_STATUS_INPUT_ERROR, 6, 0)
+	If Not $oTextCursor.supportsService("com.sun.star.style.CharacterProperties") Then Return SetError($__LO_STATUS_INPUT_ERROR, 5, 0)
 
 	Switch __LOCalc_Internal_CursorGetType($oTextCursor)
 		Case $LOC_CURTYPE_PARAGRAPH

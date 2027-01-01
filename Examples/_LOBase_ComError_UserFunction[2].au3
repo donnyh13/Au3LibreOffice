@@ -16,7 +16,7 @@ Func Example()
 	$oServiceManager = __LO_ServiceManager()
 	If Not IsObj($oServiceManager) Then _ERROR("Error creating Service Manager Object" & " On Line: " & @ScriptLineNumber)
 
-	; Assign my function to a variable to pass to the ComError User Error.
+	; Assign my function to a variable to pass to the COM error user-function setter.
 	$MyFunc = _FunctionForErrors
 
 	; Now set the User COM Error function
@@ -62,7 +62,6 @@ Func Example()
 	; Create a COM Error by calling a non existent Method.
 	$oServiceManager.FakeMethod()
 
-	; Close the background LibreOffice instance if all Documents are closed.
 	_LO_Terminate()
 	If @error Then Return _ERROR("Failed to Terminate LibreOffice. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 EndFunc

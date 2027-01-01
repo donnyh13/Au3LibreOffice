@@ -521,7 +521,6 @@ Func _LODraw_PageBackGradient(ByRef $oPage, $sGradientName = Null, $iType = Null
 	$oBackground.FillGradient = $tStyleGradient
 	$oPage.Background = $oBackground
 
-	; Error checking
 	$iError = (__LO_VarsAreNull($iType)) ? $iError : ($oPage.Background.FillGradient.Style() = $iType) ? ($iError) : (BitOR($iError, 2))
 	$iError = (__LO_VarsAreNull($iXCenter)) ? $iError : ($oPage.Background.FillGradient.XOffset() = $iXCenter) ? ($iError) : (BitOR($iError, 8))
 	$iError = (__LO_VarsAreNull($iYCenter)) ? $iError : ($oPage.Background.FillGradient.YOffset() = $iYCenter) ? ($iError) : (BitOR($iError, 16))
@@ -1674,7 +1673,6 @@ Func _LODraw_PageMasterBackGradient(ByRef $oMaster, $sGradientName = Null, $iTyp
 
 	$oMaster.Background = $oBackground
 
-	; Error checking
 	$iError = (__LO_VarsAreNull($iType)) ? $iError : ($oMaster.Background.FillGradient.Style() = $iType) ? ($iError) : (BitOR($iError, 2))
 	$iError = (__LO_VarsAreNull($iXCenter)) ? $iError : ($oMaster.Background.FillGradient.XOffset() = $iXCenter) ? ($iError) : (BitOR($iError, 8))
 	$iError = (__LO_VarsAreNull($iYCenter)) ? $iError : ($oMaster.Background.FillGradient.YOffset() = $iYCenter) ? ($iError) : (BitOR($iError, 16))

@@ -415,8 +415,8 @@ EndFunc   ;==>_LOBase_DocDatabaseType
 ; Modified ......:
 ; Remarks .......: This function temporarily inserts a macro into the document in order to modify Event values.
 ;                  The expected array must contain two columns, with values in the following order:
-;                  - $aArray[0][0] is the event type name as a string.
-;                  - $aArray[0][1] is the macro execution string returned by a previous _LOBasic_MacroExecuteLinkCreate function. Pass an empty string to disable an event.
+;                  - $asEvents[0][0] is the event type name as a string.
+;                  - $asEvents[0][1] is the macro execution string returned by a previous _LOBasic_MacroExecuteLinkCreate function. Pass an empty string to disable an event.
 ;                  To retrieve the current value(s): Omit all optional parameters, or pass Null for each parameter.
 ; Related .......: _LO_Events
 ; Link ..........:

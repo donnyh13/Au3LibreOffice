@@ -8,13 +8,12 @@ Global $sPath
 Example()
 
 ; Delete the file.
-If IsString($sPath) Then FileDelete($sPath)
+If FileExists($sPath) Then FileDelete($sPath)
 
 Func Example()
 	Local $oDoc
 	Local $sSavePath, $sReturn
 
-	; Create a New, visible, Blank LibreOffice Document.
 	$oDoc = _LOBase_DocCreate(True, False)
 	If @error Then Return _ERROR($oDoc, "Failed to Create a new Base Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -43,11 +42,9 @@ Func Example()
 
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "Press ok to close the document.")
 
-	; Close the document.
 	_LOBase_DocClose($oDoc, False)
 	If @error Then Return _ERROR($oDoc, "Failed to close opened L.O. Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Close the background LibreOffice instance if all Documents are closed.
 	_LO_Terminate()
 	If @error Then Return _ERROR($oDoc, "Failed to Terminate LibreOffice. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 EndFunc

@@ -10,7 +10,6 @@ Func Example()
 	Local $avShapes
 	Local $bDeleted
 
-	; Create a New, visible, Blank LibreOffice Document.
 	$oDoc = _LOImpress_DocCreate(True, False)
 	If @error Then _ERROR($oDoc, "Failed to Create a new Impress Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -50,22 +49,20 @@ Func Example()
 	If @error Then _ERROR($oDoc, "Failed to convert from inches to Hundredths of a Millimeter (HMM). Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	; Create a TabStop at 1/4" Tab Stop position.
-	$iTabStop = _LOImpress_ShapeStyleParTabStopCreate($oStyle, $iHMM)
+	$iTabStop = _LOImpress_ShapePresStyleParTabStopCreate($oStyle, $iHMM)
 	If @error Then _ERROR($oDoc, "Failed to Create a Paragraph Tab stop. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	; Delete the newly created tab stop.
-	$bDeleted = _LOImpress_ShapeStyleParTabStopDelete($oStyle, $iTabStop)
+	$bDeleted = _LOImpress_ShapePresStyleParTabStopDelete($oStyle, $iTabStop)
 	If @error Then _ERROR($oDoc, "Failed to delete the Paragraph Tab stop. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "Was the Tab stop successfully deleted? True/False: " & $bDeleted)
 
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "Press ok to close the document.")
 
-	; Close the document.
 	_LOImpress_DocClose($oDoc, False)
 	If @error Then _ERROR($oDoc, "Failed to close opened L.O. Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Close the background LibreOffice instance if all Documents are closed.
 	_LO_Terminate()
 	If @error Then Return _ERROR($oDoc, "Failed to Terminate LibreOffice. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 EndFunc

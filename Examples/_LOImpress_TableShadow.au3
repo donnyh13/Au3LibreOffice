@@ -8,7 +8,6 @@ Func Example()
 	Local $oDoc, $oSlide, $oTable
 	Local $avSettings
 
-	; Create a New, visible, Blank LibreOffice Document.
 	$oDoc = _LOImpress_DocCreate(True, False)
 	If @error Then _ERROR($oDoc, "Failed to Create a new Impress Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -25,11 +24,11 @@ Func Example()
 	If @error Then _ERROR($oDoc, "Failed to insert a Table. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	; Modify the Table's Shadow settings.
-	_LOImpress_ShapeAreaShadow($oTable, True, $LOI_SHAPE_SHADOW_LOCATION_BOTTOM_CENTER, $LO_COLOR_GOLD, 600, 25, 35)
+	_LOImpress_TableShadow($oTable, True, $LOI_SHAPE_SHADOW_LOCATION_BOTTOM_CENTER, $LO_COLOR_GOLD, 600, 25, 35)
 	If @error Then _ERROR($oDoc, "Failed to set Table settings. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	; Retrieve the Table's current settings. Return will be an array in order of function parameters.
-	$avSettings = _LOImpress_ShapeAreaShadow($oTable)
+	$avSettings = _LOImpress_TableShadow($oTable)
 	If @error Then _ERROR($oDoc, "Failed to retrieve Table settings. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "The Table's Shadow settings are as follows: " & @CRLF & _
@@ -42,11 +41,9 @@ Func Example()
 
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "Press ok to close the document.")
 
-	; Close the document.
 	_LOImpress_DocClose($oDoc, False)
 	If @error Then _ERROR($oDoc, "Failed to close opened L.O. Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Close the background LibreOffice instance if all Documents are closed.
 	_LO_Terminate()
 	If @error Then Return _ERROR($oDoc, "Failed to Terminate LibreOffice. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 EndFunc

@@ -100,7 +100,7 @@
 ;                  @Error: 3, @Extended: 1 = Failed to close Document.
 ; Author ........: donnyh13
 ; Modified ......:
-; Remarks .......:
+; Remarks .......: On successful close, the ByRef $oDoc variable is set to Null.
 ; Related .......: _LOWriter_DocOpen, _LOWriter_DocConnect, _LOWriter_DocCreate, _LOWriter_DocSaveAs, _LOWriter_DocSave, _LOWriter_DocHasPath, _LOWriter_DocIsReadOnly
 ; Link ..........:
 ; Example .......: Yes
@@ -2262,7 +2262,7 @@ Func _LOWriter_DocPosAndSize(ByRef $oDoc, $iX = Null, $iY = Null, $iWidth = Null
 	If __LO_VarsAreNull($iX, $iY, $iWidth, $iHeight) Then
 		__LO_ArrayFill($aiWinPosSize, $tWindowSize.X(), $tWindowSize.Y(), $tWindowSize.Width(), $tWindowSize.Height())
 
-		Return SetError($__LO_STATUS_SUCCESS, 2, $aiWinPosSize)
+		Return SetError($__LO_STATUS_SUCCESS, 1, $aiWinPosSize)
 	EndIf
 
 	If ($iX <> Null) Then
@@ -2838,7 +2838,7 @@ EndFunc   ;==>_LOWriter_DocPrintSizeSettings
 ; Description ...: Perform one Redo action for a document.
 ; Syntax ........: _LOWriter_DocRedo(ByRef $oDoc)
 ; Parameters ....: $oDoc                - A Document object returned by a previous _LOWriter_DocOpen, _LOWriter_DocConnect, or _LOWriter_DocCreate function.
-; Return values .: Success: 1
+; Return values .: Success: 01.
 ;                  @Error: 0, @Extended: 0, Return: 1 = Successfully performed a redo action.
 ;                  Failure: 0 and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
@@ -2861,7 +2861,7 @@ Func _LOWriter_DocRedo(ByRef $oDoc)
 	If ($oDoc.UndoManager.isRedoPossible()) Then
 		$oDoc.UndoManager.Redo()
 
-		Return SetError($__LO_STATUS_SUCCESS, 1, 0)
+		Return SetError($__LO_STATUS_SUCCESS, 0, 1)
 
 	Else
 
@@ -2994,7 +2994,7 @@ Func _LOWriter_DocRedoIsPossible(ByRef $oDoc)
 	$bIsRedoPoss = $oDoc.UndoManager.isRedoPossible()
 	If Not IsBool($bIsRedoPoss) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 1, 0)
 
-	Return SetError($__LO_STATUS_SUCCESS, 1, $bIsRedoPoss)
+	Return SetError($__LO_STATUS_SUCCESS, 0, $bIsRedoPoss)
 EndFunc   ;==>_LOWriter_DocRedoIsPossible
 
 ; #FUNCTION# ====================================================================================================================
@@ -3067,7 +3067,9 @@ EndFunc   ;==>_LOWriter_DocReplaceAll
 ;                  $atFindFormat        - [optional] Default is Null. An Array of Formatting properties to search for, either by value or simply by existence, depending on the current setting of "Value Search".
 ;                  $atReplaceFormat     - [optional] Default is Null. An Array of Formatting property values to replace any results with.
 ; Return values .: Success: Integer
-;                  @Error: 0, @Extended: 0, Return: Integer = Success. Search and Replace was successful, returning number of replacements.
+;                  @Error: 0, @Extended: 0, Return: Integer = Success. Search and Replace using formatting, returning number of replacements.
+;                  @Error: 0, @Extended: 1, Return: Integer = Success. Search and Replace of paragraph styles, returning number of replacements.
+;                  @Error: 0, @Extended: 2, Return: Integer = Success. Search and Replace using dispatch, returning number of replacements.
 ;                  Failure: 0 and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
 ;                  @Error: 1, @Extended: 1 = $oDoc not an Object.
@@ -3098,6 +3100,7 @@ EndFunc   ;==>_LOWriter_DocReplaceAll
 ;                  Replacing Paragraph Styles doesn't work with a dispatch command, so I use the "FindAllInRange" function, and then manually apply the new Paragraph Style.
 ;                  In order for $atReplaceFormat to be applied to replacements, $bSearchPropValues must be True in the Search descriptor. I'm not sure why.
 ;                  Calling $bBackwards with True can cause issues with Find and Replace using formats, perhaps other things as well.
+;                  On success, the dispatch path restores the ViewCursor selection that was active before the replacement.
 ; Related .......: _LOWriter_SearchDescriptorCreate, _LOWriter_DocFindAll, _LOWriter_DocFindNext, _LOWriter_DocFindAllInRange, _LOWriter_DocReplaceAll, _LOWriter_FindFormatModifyFont
 ; Link ..........:
 ; Example .......: Yes
@@ -3739,7 +3742,7 @@ Func _LOWriter_DocUndoIsPossible(ByRef $oDoc)
 	$bIsUndoPoss = $oDoc.UndoManager.isUndoPossible()
 	If Not IsBool($bIsUndoPoss) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 1, 0)
 
-	Return SetError($__LO_STATUS_SUCCESS, 1, $bIsUndoPoss)
+	Return SetError($__LO_STATUS_SUCCESS, 0, $bIsUndoPoss)
 EndFunc   ;==>_LOWriter_DocUndoIsPossible
 
 ; #FUNCTION# ====================================================================================================================

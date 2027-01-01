@@ -8,7 +8,6 @@ Func Example()
 	Local $oDoc, $oSlide, $oNotes
 	Local $avSettings
 
-	; Create a New, visible, Blank LibreOffice Document.
 	$oDoc = _LOImpress_DocCreate(True, False)
 	If @error Then _ERROR($oDoc, "Failed to Create a new Impress Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -21,11 +20,11 @@ Func Example()
 	If @error Then _ERROR($oDoc, "Failed to retrieve Note page's Object. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	; Set some of the Note Page's Footer settings
-	_LOImpress_SlideHandoutFooter($oNotes, True, "Hello, from AutoIt!", True)
+	_LOImpress_SlideNotesFooter($oNotes, True, "Hello, from AutoIt!", True)
 	If @error Then _ERROR($oDoc, "Failed to set Page's settings. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	; Retrieve the Note Page's Footer settings. Return will be an array in order of function parameters.
-	$avSettings = _LOImpress_SlideHandoutFooter($oNotes)
+	$avSettings = _LOImpress_SlideNotesFooter($oNotes)
 	If @error Then _ERROR($oDoc, "Failed to retrieve Page's settings. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "The Note Page's footer settings are as follows: " & @CRLF & _
@@ -35,11 +34,9 @@ Func Example()
 
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "Press ok to close the document.")
 
-	; Close the document.
 	_LOImpress_DocClose($oDoc, False)
 	If @error Then _ERROR($oDoc, "Failed to close opened L.O. Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Close the background LibreOffice instance if all Documents are closed.
 	_LO_Terminate()
 	If @error Then Return _ERROR($oDoc, "Failed to Terminate LibreOffice. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 EndFunc

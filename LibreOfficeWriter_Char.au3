@@ -426,7 +426,7 @@ EndFunc   ;==>_LOWriter_CharStyleCurrent
 ;                  @Error: 3, @Extended: 5 = $oCharStyle still exists after deletion attempt.
 ; Author ........: donnyh13
 ; Modified ......:
-; Remarks .......:
+; Remarks .......: On success, the ByRef $oCharStyle variable is set to Null.
 ; Related .......: _LOWriter_CharStyleGetObjByName, _LOWriter_CharStyleCreate
 ; Link ..........:
 ; Example .......: Yes
@@ -1140,7 +1140,7 @@ Func _LOWriter_CharStyleUnderLine(ByRef $oCharStyle, $iUnderLineStyle = Null, $i
 	Local $vReturn
 
 	If Not IsObj($oCharStyle) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
-	If Not $oCharStyle.supportsService("com.sun.star.style.CharacterStyle") Then Return SetError($__LO_STATUS_INPUT_ERROR, 6, 0)
+	If Not $oCharStyle.supportsService("com.sun.star.style.CharacterStyle") Then Return SetError($__LO_STATUS_INPUT_ERROR, 5, 0)
 
 	$vReturn = __LOWriter_CharUnderLine($oCharStyle, $iUnderLineStyle, $iULColor, $bWordOnly)
 

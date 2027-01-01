@@ -375,7 +375,6 @@ Func _LOWriter_ShapeAreaGradient(ByRef $oShape, $sGradientName = Null, $iType = 
 
 	$oShape.FillGradient = $tStyleGradient
 
-	; Error checking
 	$iError = (__LO_VarsAreNull($iType)) ? ($iError) : (($oShape.FillGradient.Style() = $iType) ? ($iError) : (BitOR($iError, 2)))
 	$iError = (__LO_VarsAreNull($iXCenter)) ? ($iError) : (($oShape.FillGradient.XOffset() = $iXCenter) ? ($iError) : (BitOR($iError, 8)))
 	$iError = (__LO_VarsAreNull($iYCenter)) ? ($iError) : (($oShape.FillGradient.YOffset() = $iYCenter) ? ($iError) : (BitOR($iError, 16)))
@@ -867,7 +866,7 @@ EndFunc   ;==>_LOWriter_ShapeAreaTransparencyGradientMulti
 ;                  @Error: 3, @Extended: 5 = Shape with the same name still exists in document after deletion attempt.
 ; Author ........: donnyh13
 ; Modified ......:
-; Remarks .......:
+; Remarks .......: On success, the ByRef $oShape variable is set to Null.
 ; Related .......: _LOWriter_ShapeInsert, _LOWriter_ShapeGetObjByName
 ; Link ..........:
 ; Example .......: Yes
@@ -1017,7 +1016,7 @@ Func _LOWriter_ShapeGetObjByName(ByRef $oDoc, $sShapeName)
 				$oShape = $oShapes.getByIndex($i)
 				If Not IsObj($oShape) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 2, 0)
 
-				Return SetError($__LO_STATUS_SUCCESS, 2, $oShape)
+				Return SetError($__LO_STATUS_SUCCESS, 0, $oShape)
 			EndIf
 
 			Sleep((IsInt($i / $__LOWCONST_SLEEP_DIV) ? (10) : (0)))

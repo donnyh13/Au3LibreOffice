@@ -8,14 +8,13 @@ Global $sPath
 Example()
 
 ; Delete the file.
-If IsString($sPath) Then FileDelete($sPath)
+If FileExists($sPath) Then FileDelete($sPath)
 
 Func Example()
 	Local $oDoc
 	Local $sSavePath
 	Local $bReturn
 
-	; Create a New, visible, Blank LibreOffice Document.
 	$oDoc = _LOBase_DocCreate(True, False)
 	If @error Then Return _ERROR($oDoc, "Failed to Create a new Base Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -54,7 +53,7 @@ Func Example()
 
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "Does a folder exist in the document with the name of ""Folder3""? True/False. " & $bReturn)
 
-	; See if a folder exists with the name "Folder3" within "AutoIt_Folder" with Exhaustive set to False.
+	; Check whether "Folder3" is directly inside "AutoIt_Folder" (Exhaustive=False; it was created under Folder2).
 	$bReturn = _LOBase_FormFolderExists($oDoc, "AutoIt_Folder/Folder3", False)
 	If @error Then Return _ERROR($oDoc, "Failed to query if a folder exists by name. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -62,11 +61,9 @@ Func Example()
 
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "Press ok to close the Base document.")
 
-	; Close the document.
 	_LOBase_DocClose($oDoc, False)
 	If @error Then Return _ERROR($oDoc, "Failed to close opened L.O. Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Close the background LibreOffice instance if all Documents are closed.
 	_LO_Terminate()
 	If @error Then Return _ERROR($oDoc, "Failed to Terminate LibreOffice. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 EndFunc

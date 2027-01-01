@@ -506,7 +506,6 @@ Func _LOImpress_TableBackGradient(ByRef $oTable, $sGradientName = Null, $iType =
 				If Not IsString($sGradName) Then Return SetError($__LO_STATUS_PROCESSING_ERROR, 8, 0)
 			EndIf
 
-			; Error checking
 			$iError = (__LO_VarsAreNull($iType)) ? ($iError) : (($oCell.FillGradient.Style() = $iType) ? ($iError) : (BitOR($iError, 2)))
 			$iError = (__LO_VarsAreNull($iXCenter)) ? ($iError) : (($oCell.FillGradient.XOffset() = $iXCenter) ? ($iError) : (BitOR($iError, 8)))
 			$iError = (__LO_VarsAreNull($iYCenter)) ? ($iError) : (($oCell.FillGradient.YOffset() = $iYCenter) ? ($iError) : (BitOR($iError, 16)))
@@ -1355,7 +1354,6 @@ Func _LOImpress_TableCellBackGradient(ByRef $oDoc, ByRef $oCell, $sGradientName 
 
 	$oCell.FillGradient = $tStyleGradient
 
-	; Error checking
 	$iError = (__LO_VarsAreNull($iType)) ? ($iError) : (($oCell.FillGradient.Style() = $iType) ? ($iError) : (BitOR($iError, 2)))
 	$iError = (__LO_VarsAreNull($iXCenter)) ? ($iError) : (($oCell.FillGradient.XOffset() = $iXCenter) ? ($iError) : (BitOR($iError, 8)))
 	$iError = (__LO_VarsAreNull($iYCenter)) ? ($iError) : (($oCell.FillGradient.YOffset() = $iYCenter) ? ($iError) : (BitOR($iError, 16)))

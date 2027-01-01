@@ -8,13 +8,12 @@ Global $sPath
 Example()
 
 ; Delete the file.
-If IsString($sPath) Then FileDelete($sPath)
+If FileExists($sPath) Then FileDelete($sPath)
 
 Func Example()
 	Local $oDoc, $oDBase, $oConnection, $oTable, $oTableDoc
 	Local $sSavePath
 
-	; Create a New, visible, Blank LibreOffice Document.
 	$oDoc = _LOBase_DocCreate(True, False)
 	If @error Then Return _ERROR($oDoc, $oTableDoc, "Failed to Create a new Base Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -70,11 +69,9 @@ Func Example()
 	_LOBase_DatabaseConnectionClose($oConnection)
 	If @error Then Return _ERROR($oDoc, $oTableDoc, "Failed to close a connection to the Database. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Close the document.
 	_LOBase_DocClose($oDoc, False)
 	If @error Then Return _ERROR($oDoc, $oTableDoc, "Failed to close opened L.O. Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Close the background LibreOffice instance if all Documents are closed.
 	_LO_Terminate()
 	If @error Then Return _ERROR($oDoc, $oTableDoc, "Failed to Terminate LibreOffice. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 EndFunc
@@ -83,5 +80,5 @@ Func _ERROR($oDoc, $oTableDoc, $sErrorText)
 	MsgBox($MB_OK + $MB_ICONERROR + $MB_TOPMOST, "Error", $sErrorText)
 	If IsObj($oTableDoc) Then _LOBase_TableDocClose($oTableDoc)
 	If IsObj($oDoc) Then _LOBase_DocClose($oDoc, False)
-	If IsString($sPath) Then FileDelete($sPath)
+	If FileExists($sPath) Then FileDelete($sPath)
 EndFunc

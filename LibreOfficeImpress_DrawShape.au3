@@ -902,7 +902,7 @@ Func _LOImpress_DrawShapePointsAdd(ByRef $oShape, $iPoint, $iX, $iY, $iPointType
 	If Not __LO_IntIsBetween($iPointType, $LOI_DRAWSHAPE_POINT_TYPE_NORMAL, $LOI_DRAWSHAPE_POINT_TYPE_SYMMETRIC, $LOI_DRAWSHAPE_POINT_TYPE_CONTROL) Then Return SetError($__LO_STATUS_INPUT_ERROR, 6, 0)
 	If Not IsBool($bIsCurve) Then Return SetError($__LO_STATUS_INPUT_ERROR, 7, 0)
 
-	; Temporary -- Smooth cannot be set, change it to Symmetrical -- Need to find a way to make work.
+	; Map SMOOTH to SYMMETRICAL because newly inserted SMOOTH points cannot currently be set.
 	If ($iPointType = $LOI_DRAWSHAPE_POINT_TYPE_SMOOTH) Then $iPointType = $LOI_DRAWSHAPE_POINT_TYPE_SYMMETRIC
 
 	$tPoint = __LOImpress_CreatePoint($iX, $iY)
@@ -1099,7 +1099,7 @@ Func _LOImpress_DrawShapePointsAdd(ByRef $oShape, $iPoint, $iX, $iY, $iPointType
 		Else ; New Point is a Normal Point.
 			If ($aiFlags[$iArrayElement + 1] = $LOI_DRAWSHAPE_POINT_TYPE_CONTROL) Then ; Point after the point I am inserting my point at is a control point. I need to determine which point is a curve, and adjust as needed.
 
-				; If the Point I am inserting after is not a normal Point, or if it is a normal point but the coordintes of the Point and the first control point after it are not identical,
+				; If the Point I am inserting after is not a normal Point, or if it is a normal point but the coordinates of the Point and the first control point after it are not identical,
 				; (Indicating the Normal Point is set to "Create Curve"), modify the control points accordingly.
 				If ($aiFlags[$iArrayElement] <> $LOI_DRAWSHAPE_POINT_TYPE_NORMAL) Or _
 						(($atPoints[$iArrayElement].X() <> $atPoints[$iArrayElement + 1].X()) And ($atPoints[$iArrayElement].Y() <> $atPoints[$iArrayElement + 1].Y())) Then

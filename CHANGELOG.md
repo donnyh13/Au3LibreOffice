@@ -28,6 +28,14 @@ Go to [legend](#legend---types-of-changes) for further information about the typ
 
 - Modified CHM maker to produce clearer error description formatting.
 
+#### Documented
+
+- Corrected poor comments or inaccurate comments using copilot.
+
+#### Fixed
+
+- Improved on-error example clean up.
+
 #### Styled
 
 - Fixed a few headers with bad error description formatting.
@@ -226,6 +234,25 @@ Go to [legend](#legend---types-of-changes) for further information about the typ
   - _LOCalc_SheetName
 - Add leading dot removal to `_LOCalc_DocExecuteDispatch`.
 - Removed $sSaveName and automatic saving to a location for previously unsaved Documents from `_LOCalc_DocClose`.
+- Removed unnecessary Object retrieval for error checking.
+
+#### Documented
+
+- Fixed inconsistent @Extended values in:
+  - _LOCalc_TextCursorUnderline
+  - _LOCalc_DocPosAndSize
+  - _LOCalc_DocRedo
+  - _LOCalc_DocRedoIsPossible
+  - _LOCalc_DocUndoIsPossible
+  - _LOCalc_ShapeGetObjByName
+- Fixed wrong return values in:
+  - _LOCalc_DocRedo
+
+#### Removed
+
+- Unneeded examples
+  - _LOCalc_SheetGetCellByName.au3
+  - _LOCalc_SheetGetCellByPosition.au3
 
 ### LibreOfficeDraw
 
@@ -234,6 +261,10 @@ Go to [legend](#legend---types-of-changes) for further information about the typ
 - Add leading dot removal to `_LODraw_DocExecuteDispatch`.
 - Removed $sSaveName and automatic saving to a location for previously unsaved Documents from `_LODraw_DocClose`.
 
+#### Fixed
+
+- Incorrect function calls in some examples
+
 ### LibreOfficeImpress
 
 #### Changed
@@ -241,12 +272,26 @@ Go to [legend](#legend---types-of-changes) for further information about the typ
 - Add leading dot removal to `_LOImpress_DocExecuteDispatch`.
 - Removed $sSaveName and automatic saving to a location for previously unsaved Documents from `_LOImpress_DocClose`.
 
+#### Fixed
+
+- Incorrect function calls in some examples
+
 ### LibreOfficeMath
 
 #### Changed
 
 - Add leading dot removal to `_LOMath_DocExecuteDispatch`.
 - Removed $sSaveName and automatic saving to a location for previously unsaved Documents from `_LOMath_DocClose`.
+
+#### Documented
+
+- Fixed inconsistent @Extended values in:
+  - _LOMath_DocPosAndSize
+  - _LOMath_DocRedo
+  - _LOMath_DocRedoIsPossible
+  - _LOMath_DocUndoIsPossible
+- Fixed wrong return values in:
+  - _LOMath_DocRedo
 
 #### Fixed
 
@@ -268,6 +313,23 @@ Go to [legend](#legend---types-of-changes) for further information about the typ
   - _LOWriter_ShapeDelete
   - _LOWriter_ShapeName
 - Removed $sSaveName and automatic saving to a location for previously unsaved Documents from `_LOWriter_DocClose`.
+- Removed unnecessary Object retrieval for error checking.
+
+#### Documented
+
+- Fixed inconsistent @Extended values in:
+  - _LOWriter_CharStyleUnderLine
+  - _LOWriter_DocPosAndSize
+  - _LOWriter_DocRedo
+  - _LOWriter_DocRedoIsPossible
+  - _LOWriter_DocUndoIsPossible
+  - _LOWriter_FieldSetVarMasterExists
+  - _LOWriter_ImageExists
+  - _LOWriter_ParStyleUnderLine
+  - _LOWriter_ShapeGetObjByName
+  - _LOWriter_TableExists
+- Fixed wrong return values in:
+  - _LOWriter_DocRedo
 
 #### Fixed
 

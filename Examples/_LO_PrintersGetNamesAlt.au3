@@ -8,6 +8,7 @@ Func Example()
 	Local $sDefault, $sSearch, $sPrinters = ""
 	Local $asPrinters
 
+	; This alternative uses Windows WMI and is only available on Windows.
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "I will list your currently available printers")
 
 	$asPrinters = _LO_PrintersGetNamesAlt()
@@ -53,7 +54,6 @@ Func Example()
 
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "The printers returned from the search are:" & @CRLF & $sPrinters)
 
-	; Close the background LibreOffice instance if all Documents are closed.
 	_LO_Terminate()
 	If @error Then Return _ERROR("Failed to Terminate LibreOffice. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 EndFunc

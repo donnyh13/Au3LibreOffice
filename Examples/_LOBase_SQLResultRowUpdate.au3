@@ -8,7 +8,7 @@ Global $sPath
 Example()
 
 ; Delete the file.
-If IsString($sPath) Then FileDelete($sPath)
+If FileExists($sPath) Then FileDelete($sPath)
 
 Func Example()
 	Local $oDoc, $oConnection, $oTable, $oTableDoc, $oStatement, $oResult
@@ -16,7 +16,6 @@ Func Example()
 	Local $iValue
 	Local $tDate
 
-	; Create a New, visible, Blank LibreOffice Document.
 	$oDoc = _LOBase_DocCreate(True, False)
 	If @error Then Return _ERROR($oDoc, $oTableDoc, "Failed to Create a new Base Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -133,11 +132,11 @@ Func Example()
 	_LOBase_SQLResultRowUpdate($oResult, $LOB_RESULT_ROW_UPDATE_DELETE)
 	If @error Then Return _ERROR($oDoc, $oTableDoc, "Failed to move to Insert Result Row. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; I wish to insert a new product I will carry, which is Staplers, so I will move to a new row to insert my new product.
+	; I wish to insert a new product I will carry, Stapler, so I will move to a new row to insert my new product.
 	_LOBase_SQLResultRowUpdate($oResult, $LOB_RESULT_ROW_UPDATE_MOVE_TO_INSERT)
 	If @error Then Return _ERROR($oDoc, $oTableDoc, "Failed to move to Insert Result Row. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Set Item to "Staplers".
+	; Set Item to "Stapler".
 	_LOBase_SQLResultRowModify($oResult, $LOB_RESULT_ROW_MOD_STRING, 2, "Stapler")
 	If @error Then Return _ERROR($oDoc, $oTableDoc, "Failed to modify Result Row Data. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -185,11 +184,9 @@ Func Example()
 	_LOBase_DatabaseConnectionClose($oConnection)
 	If @error Then Return _ERROR($oDoc, $oTableDoc, "Failed to close a connection to the Database. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Close the document.
 	_LOBase_DocClose($oDoc, False)
 	If @error Then Return _ERROR($oDoc, $oTableDoc, "Failed to close opened L.O. Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Close the background LibreOffice instance if all Documents are closed.
 	_LO_Terminate()
 	If @error Then Return _ERROR($oDoc, $oTableDoc, "Failed to Terminate LibreOffice. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 EndFunc
@@ -413,7 +410,7 @@ Func _ERROR($oDoc, $oTableDoc, $sErrorText)
 	MsgBox($MB_OK + $MB_ICONERROR + $MB_TOPMOST, "Error", $sErrorText)
 	If IsObj($oTableDoc) Then _LOBase_TableDocClose($oTableDoc)
 	If IsObj($oDoc) Then _LOBase_DocClose($oDoc, False)
-	If IsString($sPath) Then FileDelete($sPath)
+	If FileExists($sPath) Then FileDelete($sPath)
 
 	Return False
 EndFunc

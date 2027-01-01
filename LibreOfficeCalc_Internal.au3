@@ -1798,7 +1798,7 @@ EndFunc   ;==>__LOCalc_CommentArrowStyleName
 ; Parameters ....: $oCell               - A Cell object returned by a previous _LOCalc_RangeGetCellByName, or _LOCalc_RangeGetCellByPosition function.
 ;                  $bReturnIndex        - [optional] Default is False. If True, the Comment's index number is returned instead of its Object.
 ; Return values .: Success: Integer or Object
-;                  @Error: 0, @Extended: 0, Return: Integer = Success. $bReturnIndex Called with True, returning Comment's Index number.
+;                  @Error: 0, @Extended: 1, Return: Integer = Success. $bReturnIndex Called with True, returning Comment's Index number.
 ;                  @Error: 0, @Extended: ?, Return: Object = Success. Returning Comment's Object. @Extended set to Comment's Index number.
 ;                  Failure: 0 and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
@@ -2722,7 +2722,8 @@ EndFunc   ;==>__LOCalc_InternalComErrorHandler
 ;                  $iTokenIndex         - The Token Index of the Named Range to retrieve the scope object for.
 ;                  $sContent            - The Content of the Named Range to retrieve the scope object for.
 ; Return values .: Success: Object
-;                  @Error: 0, @Extended: 0, Return: Object = Success. Returning Scope object (Doc or Sheet) that contains the Named Range.
+;                  @Error: 0, @Extended: 1, Return: Object = Success. Named Range is document-scoped, returning the Document object.
+;                  @Error: 0, @Extended: 2, Return: Object = Success. Named Range is sheet-scoped, returning the Sheet object.
 ;                  Failure: 0 and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
 ;                  @Error: 1, @Extended: 1 = $oDoc not an Object.

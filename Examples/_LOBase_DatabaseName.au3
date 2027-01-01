@@ -8,13 +8,12 @@ Global $sPath
 Example()
 
 ; Delete the file.
-If IsString($sPath) Then FileDelete($sPath)
+If FileExists($sPath) Then FileDelete($sPath)
 
 Func Example()
 	Local $oDBase, $oDoc
 	Local $sSavePath, $sName
 
-	; Create a New, visible, Blank LibreOffice Document.
 	$oDoc = _LOBase_DocCreate(True, False)
 	If @error Then Return _ERROR($oDoc, "Failed to Create a new Base Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -40,7 +39,6 @@ Func Example()
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "The Database's name is (The return will be the save path, as it is not registered): " & @CRLF & _
 			$sName & @CRLF & @CRLF & "Press ok to see the return for a registered Database's name.")
 
-	; Close the document.
 	_LOBase_DocClose($oDoc, False)
 	If @error Then Return _ERROR($oDoc, "Failed to close opened L.O. Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -54,7 +52,6 @@ Func Example()
 
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "The registered Database's Name is: " & $sName)
 
-	; Close the background LibreOffice instance if all Documents are closed.
 	_LO_Terminate()
 	If @error Then Return _ERROR($oDoc, "Failed to Terminate LibreOffice. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 EndFunc

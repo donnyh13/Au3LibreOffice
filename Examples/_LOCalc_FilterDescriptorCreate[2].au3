@@ -10,7 +10,6 @@ Func Example()
 	Local $avRowData[2]
 	Local $atFilterFields[2]
 
-	; Create a New, visible, Blank LibreOffice Document.
 	$oDoc = _LOCalc_DocCreate(True, False)
 	If @error Then _ERROR($oDoc, "Failed to Create a new Calc Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -59,8 +58,8 @@ Func Example()
 
 	; Create my second Filter Field.
 	; Make this Filter Field apply to Column B (1)
-	; Set Numeric to False, and my value to 0 to skip it, Set String to "[A-Z]" to obtain any Captitals, Condition to "Contain" my value (0).
-	; Set Operator to OR, because I want to find either Cells containing Digits in Column A, or Capitals in Column B.
+	; Set Numeric to True with a numeric value of 0 and an empty string, and use the "Contains" condition.
+	; Combine this field with the first using OR.
 	$atFilterFields[1] = _LOCalc_FilterFieldCreate(1, True, 0, "", $LOC_FILTER_CONDITION_CONTAINS, $LOC_FILTER_OPERATOR_OR)
 	If @error Then _ERROR($oDoc, "Failed to create a Filter Field. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -78,11 +77,9 @@ Func Example()
 
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "Press ok to close the document.")
 
-	; Close the document.
 	_LOCalc_DocClose($oDoc, False)
 	If @error Then _ERROR($oDoc, "Failed to close opened L.O. Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Close the background LibreOffice instance if all Documents are closed.
 	_LO_Terminate()
 	If @error Then Return _ERROR($oDoc, "Failed to Terminate LibreOffice. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 EndFunc

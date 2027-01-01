@@ -8,14 +8,13 @@ Global $sPath
 Example()
 
 ; Delete the file.
-If IsString($sPath) Then FileDelete($sPath)
+If FileExists($sPath) Then FileDelete($sPath)
 
 Func Example()
 	Local $oDoc, $oDBase, $oConnection, $oReportDoc, $oGroup, $oValue_Col_Group, $oLast_Col_Group, $oTable
 	Local $iCount, $iCurPos1, $iCurPos2
 	Local $sSavePath
 
-	; Create a New, visible, Blank LibreOffice Document.
 	$oDoc = _LOBase_DocCreate(True, False)
 	If @error Then Return _ERROR($oDoc, $oReportDoc, "Failed to Create a new Base Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -92,7 +91,7 @@ Func Example()
 
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "Press Ok to move the Group ""Last_Col"" to the beginning of the list, and the Group ""Value_Col"" to the end.")
 
-	; Move "Last_Col"" to the beginning.
+	; Move "Last_Col" to the beginning.
 	_LOBase_ReportGroupPosition($oLast_Col_Group, 0)
 	If @error Then Return _ERROR($oDoc, $oReportDoc, "Failed to modify the Group's position. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -100,7 +99,7 @@ Func Example()
 	$iCount = _LOBase_ReportDocGroupsGetCount($oReportDoc)
 	If @error Then Return _ERROR($oDoc, $oReportDoc, "Failed to get a count of Groups. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Move ""Value_Col""" to the end.
+	; Move "Value_Col" to the end.
 	_LOBase_ReportGroupPosition($oValue_Col_Group, $iCount)
 	If @error Then Return _ERROR($oDoc, $oReportDoc, "Failed to modify the Group's position. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -124,11 +123,9 @@ Func Example()
 	_LOBase_DatabaseConnectionClose($oConnection)
 	If @error Then Return _ERROR($oDoc, $oReportDoc, "Failed to close a connection to the Database. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Close the document.
 	_LOBase_DocClose($oDoc, False)
 	If @error Then _ERROR($oDoc, $oReportDoc, "Failed to close opened L.O. Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Close the background LibreOffice instance if all Documents are closed.
 	_LO_Terminate()
 	If @error Then Return _ERROR($oDoc, $oReportDoc, "Failed to Terminate LibreOffice. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 EndFunc

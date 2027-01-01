@@ -889,7 +889,7 @@ EndFunc   ;==>_LOWriter_ParStyleCurrent
 ;                  @Error: 3, @Extended: 5 = $oParStyle still exists after deletion attempt.
 ; Author ........: donnyh13
 ; Modified ......:
-; Remarks .......:
+; Remarks .......: On success, the ByRef $oParStyle variable is set to Null.
 ; Related .......: _LOWriter_ParStyleCreate, _LOWriter_ParStyleGetObjByName, _LOWriter_ParStylesGetNames
 ; Link ..........:
 ; Example .......: Yes
@@ -2197,7 +2197,7 @@ Func _LOWriter_ParStyleUnderLine(ByRef $oParStyle, $iUnderLineStyle = Null, $iUL
 	Local $vReturn
 
 	If Not IsObj($oParStyle) Then Return SetError($__LO_STATUS_INPUT_ERROR, 1, 0)
-	If Not $oParStyle.supportsService("com.sun.star.style.ParagraphStyle") Then Return SetError($__LO_STATUS_INPUT_ERROR, 6, 0)
+	If Not $oParStyle.supportsService("com.sun.star.style.ParagraphStyle") Then Return SetError($__LO_STATUS_INPUT_ERROR, 5, 0)
 
 	$vReturn = __LOWriter_CharUnderLine($oParStyle, $iUnderLineStyle, $iULColor, $bWordOnly)
 

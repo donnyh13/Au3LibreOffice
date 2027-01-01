@@ -64,7 +64,7 @@
 ;                  $oSheet              - [optional] Default is Null. A Sheet object returned by a previous _LOCalc_SheetAdd, _LOCalc_SheetActive, _LOCalc_SheetCopy, or _LOCalc_SheetGetObjByName function.
 ; Return values .: Success: 1 or Object.
 ;                  @Error: 0, @Extended: 0, Return: 1 = Success. Sheet was successfully activated.
-;                  @Error: 0, @Extended: 0, Return: Object = Returning currently active sheet's Object.
+;                  @Error: 0, @Extended: 1, Return: Object = Returning currently active sheet's Object.
 ;                  Failure: 0 and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
 ;                  @Error: 1, @Extended: 1 = $oDoc not an Object.
@@ -1069,7 +1069,7 @@ EndFunc   ;==>_LOCalc_SheetLinkModify
 ;                  $iPosition           - [optional] Default is Null. The Position the move the Sheet to, 0 being the beginning.
 ; Return values .: Success: 1 or Integer
 ;                  @Error: 0, @Extended: 0, Return: 1 = Success. Sheet was successfully moved.
-;                  @Error: 0, @Extended: 0, Return: Integer = Success. $iPosition called with Null, returning Sheet's current position.
+;                  @Error: 0, @Extended: 1, Return: Integer = Success. $iPosition called with Null, returning Sheet's current position.
 ;                  Failure: 0 and sets @Error and @Extended to non-zero.
 ;                  --Input Errors--
 ;                  @Error: 1, @Extended: 1 = $oSheet not an Object.
