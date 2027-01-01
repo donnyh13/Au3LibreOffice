@@ -12,7 +12,6 @@ Func Example()
 	$oDoc = _LOCalc_DocCreate(True, False)
 	If @error Then _ERROR($oDoc, $oNewDoc, "Failed to Create a new Calc Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Retrieve the active Sheet.
 	$oSheet = _LOCalc_SheetActive($oDoc)
 	If @error Then _ERROR($oDoc, $oNewDoc, "Failed to retrieve the currently active Sheet Object. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -83,7 +82,6 @@ Func Example()
 	$oNewDoc = _LOCalc_DocCreate(True, False)
 	If @error Then _ERROR($oDoc, $oNewDoc, "Failed to Create a new Calc Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Retrieve the active Sheet.
 	$oSheet = _LOCalc_SheetActive($oNewDoc)
 	If @error Then _ERROR($oDoc, $oNewDoc, "Failed to retrieve the currently active Sheet Object. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 

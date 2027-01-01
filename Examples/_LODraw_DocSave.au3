@@ -23,7 +23,6 @@ Func Example()
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "I have created and saved the document to your Desktop, found at the following Path: " _
 			& $sPath & @CRLF & "Press Ok to write some data to it and then save the changes and close the document.")
 
-	; Retrieve the current Page.
 	$oPage = _LODraw_PageCurrent($oDoc)
 	If @error Then _ERROR($oDoc, $sPath, "Failed to retrieve current page. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 

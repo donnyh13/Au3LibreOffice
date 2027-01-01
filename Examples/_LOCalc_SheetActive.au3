@@ -21,7 +21,6 @@ Func Example()
 	_LOCalc_SheetActive($oDoc, $oSheet)
 	If @error Then _ERROR($oDoc, "Failed to Activate a Calc Sheet. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Retrieve the currently Active Sheet.
 	$oCurrSheet = _LOCalc_SheetActive($oDoc)
 	If @error Then _ERROR($oDoc, "Failed to Retrieve the currently Active Sheet's Object. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 

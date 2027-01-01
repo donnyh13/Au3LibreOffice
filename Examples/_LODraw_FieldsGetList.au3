@@ -13,7 +13,6 @@ Func Example()
 	$oDoc = _LODraw_DocCreate(True, False)
 	If @error Then _ERROR($oDoc, "Failed to Create a new Draw Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Retrieve the current Page.
 	$oPage = _LODraw_PageCurrent($oDoc)
 	If @error Then _ERROR($oDoc, "Failed to retrieve current page. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 

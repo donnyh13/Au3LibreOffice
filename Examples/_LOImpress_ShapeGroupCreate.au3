@@ -11,7 +11,6 @@ Func Example()
 	$oDoc = _LOImpress_DocCreate(True, False)
 	If @error Then _ERROR($oDoc, "Failed to Create a new Draw Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Retrieve the Current active Slide.
 	$oSlide = _LOImpress_SlideCurrent($oDoc)
 	If @error Then _ERROR($oDoc, "Failed to retrieve current active Slide. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 

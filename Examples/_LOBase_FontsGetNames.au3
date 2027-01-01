@@ -47,23 +47,18 @@ Func Example()
 	If @error Then Return _ERROR($oDoc, $oTableDoc, "Failed to create a Prepared Statement. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	For $i = 0 To UBound($asFonts) - 1
-		; Insert Data into the Statement
 		_LOBase_SQLStatementPreparedSetData($oPrepStatement, 1, $LOB_DATA_SET_TYPE_STRING, $asFonts[$i][0])
 		If @error Then Return _ERROR($oDoc, $oTableDoc, "Failed to set Prepared Statement data. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-		; Insert Data into the Statement
 		_LOBase_SQLStatementPreparedSetData($oPrepStatement, 2, $LOB_DATA_SET_TYPE_STRING, $asFonts[$i][1])
 		If @error Then Return _ERROR($oDoc, $oTableDoc, "Failed to set Prepared Statement data. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-		; Insert Data into the Statement
 		_LOBase_SQLStatementPreparedSetData($oPrepStatement, 3, $LOB_DATA_SET_TYPE_INT, $asFonts[$i][2])
 		If @error Then Return _ERROR($oDoc, $oTableDoc, "Failed to set Prepared Statement data. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-		; Insert Data into the Statement
 		_LOBase_SQLStatementPreparedSetData($oPrepStatement, 4, $LOB_DATA_SET_TYPE_INT, $asFonts[$i][3])
 		If @error Then Return _ERROR($oDoc, $oTableDoc, "Failed to set Prepared Statement data. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-		; Execute the Statement.
 		_LOBase_SQLStatementExecuteUpdate($oPrepStatement)
 		If @error Then Return _ERROR($oDoc, $oTableDoc, "Failed to Execute Prepared Statement. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 

@@ -65,19 +65,15 @@ Func Example()
 	If @error Then Return _ERROR($oDoc, $oReportDoc, "Failed to create a Prepared Statement. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	For $i = 0 To $iResults - 1
-		; Insert Data into the Statement
 		_LOBase_SQLStatementPreparedSetData($oPrepStatement, 1, $LOB_DATA_SET_TYPE_INT, $avKeys[$i][0])
 		If @error Then Return _ERROR($oDoc, $oReportDoc, "Failed to set Prepared Statement data. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-		; Insert Data into the Statement
 		_LOBase_SQLStatementPreparedSetData($oPrepStatement, 2, $LOB_DATA_SET_TYPE_STRING, $avKeys[$i][1])
 		If @error Then Return _ERROR($oDoc, $oReportDoc, "Failed to set Prepared Statement data. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-		; Insert Data into the Statement
 		_LOBase_SQLStatementPreparedSetData($oPrepStatement, 3, $LOB_DATA_SET_TYPE_BOOL, $avKeys[$i][2])
 		If @error Then Return _ERROR($oDoc, $oReportDoc, "Failed to set Prepared Statement data. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-		; Execute the Statement.
 		_LOBase_SQLStatementExecuteUpdate($oPrepStatement)
 		If @error Then Return _ERROR($oDoc, $oReportDoc, "Failed to Execute Prepared Statement. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 

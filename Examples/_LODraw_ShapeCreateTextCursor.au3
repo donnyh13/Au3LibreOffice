@@ -12,7 +12,6 @@ Func Example()
 
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "Press ok to insert text in the text boxes on the current page.")
 
-	; Retrieve the current Page.
 	$oPage = _LODraw_PageCurrent($oDoc)
 	If @error Then _ERROR($oDoc, "Failed to retrieve current page. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 

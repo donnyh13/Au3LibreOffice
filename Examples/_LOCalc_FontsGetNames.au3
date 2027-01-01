@@ -21,7 +21,6 @@ Func Example()
 			"-the third column contains the Font weight (Bold) value, (see constants)," & @CRLF & _
 			"-the fourth column contains the font slant (Italic), (See constants).")
 
-	; Retrieve the currently active Sheet.
 	$oSheet = _LOCalc_SheetActive($oDoc)
 	If @error Then _ERROR($oDoc, "Failed to retrieve currently active sheet. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 

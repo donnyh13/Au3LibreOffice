@@ -1,514 +1,1355 @@
-# Report: Remaining Low-Value Comments in Examples
+# Example Comment Rescan: Low-Value Narration
 
 ## Summary
 
-At branch `docs/udf-documentation-audit` (HEAD `a3ba583`), a static scan of all 2,000 `Examples/*.au3` scripts found **933 high-confidence candidates** for removal or consolidation. These comments are not factually wrong; each is a repeated generic caption whose next executable line performs exactly the named operation. Their value is low because they add no rationale, parameter explanation, expected result, or behavioral caveat.
+After the latest user cleanup on the audit branch, all remaining comments matching the report’s high-confidence patterns were rechecked. This pass removed **812 comments** from examples: 15 generic action captions and 797 comments that only announce retrieving the current sheet, slide, or page immediately before the matching getter.
 
-| Repeated comment | Instances | Files | Immediate code check |
-| --- | ---: | ---: | --- |
-| `Insert some text` | 416 | 306 | 416/416 following lines match the named operation |
-| `Insert data into the statement` | 347 | 16 | 347/347 following lines match the named operation |
-| `Execute the statement` | 62 | 16 | 62/62 following lines match the named operation |
-| `Insert a Textbox` | 62 | 62 | 62/62 following lines match the named operation |
-| `Insert a Column` | 46 | 46 | 46/46 following lines match the named operation |
+| Comment category | Removed | Files |
+| --- | ---: | ---: |
+| `Insert some text` | 6 | 6 |
+| `Insert data into the statement` | 7 | 2 |
+| `Execute the statement` | 2 | 2 |
+| `Insert a Textbox` | 0 | 0 |
+| `Insert a Column` | 0 | 0 |
+| Current sheet/slide/page getter captions | 797 | 796 |
 
-**Recommendation:** Remove these captions when the following call is self-explanatory, or replace them with a comment that explains the reason for the setup or the expected result. Do not replace one generic caption with another. This is a report only; no example files were changed.
+Each removed comment was matched to the next nonblank, non-comment line and removed only when that line called the corresponding API. No executable lines were edited. This is a targeted rescan of repeated narration, not a line-by-line semantic audit of every remaining comment.
 
-## Scope and method
+## Questionable comments retained
 
-- Scanned all 2,000 current `.au3` files under `Examples/` and matched five exact, repeated comment patterns (ignoring capitalization and an optional period).
-- For each match, checked the next nonblank, non-comment line. All 933 matched lines call a corresponding insertion, prepared-statement setter, or execution API. Counts are comment instances, not unique functions or unique examples.
-- The findings below are exhaustive for these five patterns. This is a targeted pattern-based pass, not a claim that every comment in all 2,000 files has been individually judged for usefulness. Other simple action captions may be similarly low-value; context-dependent captions were not automatically labeled pointless.
+These patterns were not removed because they can convey setup intent, target context, or cleanup purpose. Counts are current occurrences; locations below use post-cleanup line numbers.
 
-## Findings
+### View-cursor setup (459 occurrences)
 
-### `Insert some text` — 416 instances
+This states why the example gets a view cursor; retain unless the following sequence makes that purpose obvious.
+- `Examples/_LOWriter_CharStyleBorderColor.au3`: 14
+- `Examples/_LOWriter_CharStyleBorderPadding.au3`: 15
+- `Examples/_LOWriter_CharStyleBorderStyle.au3`: 14
+- `Examples/_LOWriter_CharStyleBorderWidth.au3`: 14
+- `Examples/_LOWriter_CharStyleCurrent.au3`: 14
+- `Examples/_LOWriter_CharStyleEffect.au3`: 14
+- `Examples/_LOWriter_CharStyleEffect[2].au3`: 14
+- `Examples/_LOWriter_CharStyleFont.au3`: 14
+- `Examples/_LOWriter_CharStyleFontColor.au3`: 14
+- `Examples/_LOWriter_CharStyleGetObjByName.au3`: 13
+- `Examples/_LOWriter_CharStyleOverLine.au3`: 14
+- `Examples/_LOWriter_CharStylePosition.au3`: 14
+- `Examples/_LOWriter_CharStylePosition[2].au3`: 14
+- `Examples/_LOWriter_CharStyleRotateScale.au3`: 14
+- `Examples/_LOWriter_CharStyleShadow.au3`: 15
+- `Examples/_LOWriter_CharStyleSpacing.au3`: 14
+- `Examples/_LOWriter_CharStyleStrikeOut.au3`: 14
+- `Examples/_LOWriter_CharStyleUnderLine.au3`: 14
+- `Examples/_LOWriter_CharStylesGetNames.au3`: 15
+- `Examples/_LOWriter_CursorCreateTextCursor.au3`: 13
+- `Examples/_LOWriter_CursorGetDataType.au3`: 14
+- `Examples/_LOWriter_CursorGetStatus.au3`: 15
+- `Examples/_LOWriter_CursorGetStatus[3].au3`: 15
+- `Examples/_LOWriter_CursorGetString.au3`: 14
+- `Examples/_LOWriter_CursorGetType.au3`: 14
+- `Examples/_LOWriter_CursorHyperlink.au3`: 15
+- `Examples/_LOWriter_CursorInsertControlChar.au3`: 13
+- `Examples/_LOWriter_CursorInsertString.au3`: 13
+- `Examples/_LOWriter_CursorMove.au3`: 13
+- `Examples/_LOWriter_CursorMove[2].au3`: 13
+- `Examples/_LOWriter_CursorParObjCopy.au3`: 14
+- `Examples/_LOWriter_CursorParObjCreateList.au3`: 14
+- `Examples/_LOWriter_CursorParObjDelete.au3`: 14
+- `Examples/_LOWriter_CursorParObjPaste.au3`: 14, 70
+- `Examples/_LOWriter_CursorParObjSectionsGet.au3`: 15
+- `Examples/_LOWriter_CursorViewCursorCurrPage.au3`: 14
+- `Examples/_LOWriter_CursorViewCursorGetPosition.au3`: 14
+- `Examples/_LOWriter_DateFormatKeyCreate.au3`: 21
+- `Examples/_LOWriter_DateFormatKeyGetString.au3`: 18
+- `Examples/_LOWriter_DateFormatKeysGetList.au3`: 24
+- `Examples/_LOWriter_DateStructCreate.au3`: 15
+- `Examples/_LOWriter_DateStructModify.au3`: 15
+- `Examples/_LOWriter_DirFrmtCharBorderColor.au3`: 14
+- `Examples/_LOWriter_DirFrmtCharBorderPadding.au3`: 15
+- `Examples/_LOWriter_DirFrmtCharBorderStyle.au3`: 14
+- `Examples/_LOWriter_DirFrmtCharBorderWidth.au3`: 14
+- `Examples/_LOWriter_DirFrmtCharEffect.au3`: 14
+- `Examples/_LOWriter_DirFrmtCharEffect[2].au3`: 14
+- `Examples/_LOWriter_DirFrmtCharFont.au3`: 14
+- `Examples/_LOWriter_DirFrmtCharFontColor.au3`: 14
+- `Examples/_LOWriter_DirFrmtCharOverLine.au3`: 14
+- `Examples/_LOWriter_DirFrmtCharPosition.au3`: 14
+- `Examples/_LOWriter_DirFrmtCharPosition[2].au3`: 14
+- `Examples/_LOWriter_DirFrmtCharRotateScale.au3`: 14
+- `Examples/_LOWriter_DirFrmtCharShadow.au3`: 15
+- `Examples/_LOWriter_DirFrmtCharSpacing.au3`: 14
+- `Examples/_LOWriter_DirFrmtCharStrikeOut.au3`: 14
+- `Examples/_LOWriter_DirFrmtCharUnderLine.au3`: 14
+- `Examples/_LOWriter_DirFrmtClear.au3`: 13
+- `Examples/_LOWriter_DirFrmtGetCurStyles.au3`: 14
+- `Examples/_LOWriter_DirFrmtGetCurStyles[2].au3`: 15
+- `Examples/_LOWriter_DirFrmtParAlignment.au3`: 14
+- `Examples/_LOWriter_DirFrmtParAreaColor.au3`: 14
+- `Examples/_LOWriter_DirFrmtParAreaFillStyle.au3`: 14
+- `Examples/_LOWriter_DirFrmtParAreaGradient.au3`: 14
+- `Examples/_LOWriter_DirFrmtParAreaGradientMulticolor.au3`: 15
+- `Examples/_LOWriter_DirFrmtParAreaTransparency.au3`: 14
+- `Examples/_LOWriter_DirFrmtParBorderColor.au3`: 14
+- `Examples/_LOWriter_DirFrmtParBorderPadding.au3`: 15
+- `Examples/_LOWriter_DirFrmtParBorderStyle.au3`: 14
+- `Examples/_LOWriter_DirFrmtParBorderWidth.au3`: 14
+- `Examples/_LOWriter_DirFrmtParDropCaps.au3`: 15
+- `Examples/_LOWriter_DirFrmtParHyphenation.au3`: 14
+- `Examples/_LOWriter_DirFrmtParIndent.au3`: 15
+- `Examples/_LOWriter_DirFrmtParOutLineAndList.au3`: 14
+- `Examples/_LOWriter_DirFrmtParPageBreak.au3`: 14
+- `Examples/_LOWriter_DirFrmtParShadow.au3`: 15
+- `Examples/_LOWriter_DirFrmtParSpace.au3`: 15
+- `Examples/_LOWriter_DirFrmtParTabStopCreate.au3`: 14
+- `Examples/_LOWriter_DirFrmtParTabStopDelete.au3`: 15
+- `Examples/_LOWriter_DirFrmtParTabStopMod.au3`: 15
+- `Examples/_LOWriter_DirFrmtParTabStopsGetList.au3`: 16
+- `Examples/_LOWriter_DirFrmtParTxtFlowOpt.au3`: 14
+- `Examples/_LOWriter_DocConvertTableToText.au3`: 14
+- `Examples/_LOWriter_DocConvertTextToTable.au3`: 13
+- `Examples/_LOWriter_DocExecuteDispatch.au3`: 16
+- `Examples/_LOWriter_DocFindAll.au3`: 15
+- `Examples/_LOWriter_DocFindAllInRange.au3`: 15
+- `Examples/_LOWriter_DocFindNext.au3`: 14
+- `Examples/_LOWriter_DocFindNext[2].au3`: 14
+- `Examples/_LOWriter_DocGetCounts.au3`: 14
+- `Examples/_LOWriter_DocRedo.au3`: 13
+- `Examples/_LOWriter_DocRedoClear.au3`: 15
+- `Examples/_LOWriter_DocRedoCurActionTitle.au3`: 14
+- `Examples/_LOWriter_DocRedoGetAllActionTitles.au3`: 15
+- `Examples/_LOWriter_DocRedoIsPossible.au3`: 13
+- `Examples/_LOWriter_DocReplaceAll.au3`: 15
+- `Examples/_LOWriter_DocReplaceAllInRange.au3`: 15
+- `Examples/_LOWriter_DocSave.au3`: 26
+- `Examples/_LOWriter_DocSelection.au3`: 13
+- `Examples/_LOWriter_DocUndo.au3`: 13
+- `Examples/_LOWriter_DocUndoActionBegin.au3`: 15
+- `Examples/_LOWriter_DocUndoActionEnd.au3`: 15
+- `Examples/_LOWriter_DocUndoClear.au3`: 15
+- `Examples/_LOWriter_DocUndoCurActionTitle.au3`: 14
+- `Examples/_LOWriter_DocUndoGetAllActionTitles.au3`: 15
+- `Examples/_LOWriter_DocUndoIsPossible.au3`: 13
+- `Examples/_LOWriter_DocUndoReset.au3`: 15
+- `Examples/_LOWriter_EndnoteCreateTextCursor.au3`: 13
+- `Examples/_LOWriter_EndnoteDelete.au3`: 13
+- `Examples/_LOWriter_EndnoteGetAnchor.au3`: 13
+- `Examples/_LOWriter_EndnoteInsert.au3`: 13
+- `Examples/_LOWriter_EndnoteModifyAnchor.au3`: 14
+- `Examples/_LOWriter_EndnoteSettingsAutoNumber.au3`: 14
+- `Examples/_LOWriter_EndnoteSettingsStyles.au3`: 14
+- `Examples/_LOWriter_EndnotesGetList.au3`: 14
+- `Examples/_LOWriter_FieldAuthorInsert.au3`: 13
+- `Examples/_LOWriter_FieldAuthorModify.au3`: 14
+- `Examples/_LOWriter_FieldBookmarkDelete.au3`: 13
+- `Examples/_LOWriter_FieldBookmarkExists.au3`: 13
+- `Examples/_LOWriter_FieldBookmarkGetAnchor.au3`: 13
+- `Examples/_LOWriter_FieldBookmarkGetObjByName.au3`: 14
+- `Examples/_LOWriter_FieldBookmarkInsert.au3`: 14
+- `Examples/_LOWriter_FieldBookmarkModify.au3`: 14
+- `Examples/_LOWriter_FieldBookmarksGetNames.au3`: 14
+- `Examples/_LOWriter_FieldChapterInsert.au3`: 13
+- `Examples/_LOWriter_FieldChapterModify.au3`: 14
+- `Examples/_LOWriter_FieldCombCharInsert.au3`: 13
+- `Examples/_LOWriter_FieldCombCharModify.au3`: 14
+- `Examples/_LOWriter_FieldCommentInsert.au3`: 14
+- `Examples/_LOWriter_FieldCommentModify.au3`: 16
+- `Examples/_LOWriter_FieldCondTextInsert.au3`: 13
+- `Examples/_LOWriter_FieldCondTextModify.au3`: 14
+- `Examples/_LOWriter_FieldCurrentDisplayGet.au3`: 14
+- `Examples/_LOWriter_FieldDateTimeInsert.au3`: 15
+- `Examples/_LOWriter_FieldDateTimeModify.au3`: 17
+- `Examples/_LOWriter_FieldDelete.au3`: 13
+- `Examples/_LOWriter_FieldDelete[2].au3`: 22
+- `Examples/_LOWriter_FieldDocInfoCommentsInsert.au3`: 13
+- `Examples/_LOWriter_FieldDocInfoCommentsModify.au3`: 14
+- `Examples/_LOWriter_FieldDocInfoCreateAuthInsert.au3`: 13
+- `Examples/_LOWriter_FieldDocInfoCreateAuthModify.au3`: 14
+- `Examples/_LOWriter_FieldDocInfoCreateDateTimeInsert.au3`: 15
+- `Examples/_LOWriter_FieldDocInfoCreateDateTimeModify.au3`: 24
+- `Examples/_LOWriter_FieldDocInfoEditTimeInsert.au3`: 14
+- `Examples/_LOWriter_FieldDocInfoEditTimeModify.au3`: 15
+- `Examples/_LOWriter_FieldDocInfoKeywordsInsert.au3`: 13
+- `Examples/_LOWriter_FieldDocInfoKeywordsModify.au3`: 15
+- `Examples/_LOWriter_FieldDocInfoModAuthInsert.au3`: 13
+- `Examples/_LOWriter_FieldDocInfoModAuthModify.au3`: 15
+- `Examples/_LOWriter_FieldDocInfoModDateTimeInsert.au3`: 15
+- `Examples/_LOWriter_FieldDocInfoModDateTimeModify.au3`: 24
+- `Examples/_LOWriter_FieldDocInfoPrintAuthInsert.au3`: 13
+- `Examples/_LOWriter_FieldDocInfoPrintAuthModify.au3`: 23
+- `Examples/_LOWriter_FieldDocInfoPrintDateTimeInsert.au3`: 15
+- `Examples/_LOWriter_FieldDocInfoPrintDateTimeModify.au3`: 24
+- `Examples/_LOWriter_FieldDocInfoRevNumInsert.au3`: 13
+- `Examples/_LOWriter_FieldDocInfoRevNumModify.au3`: 14
+- `Examples/_LOWriter_FieldDocInfoSubjectInsert.au3`: 13
+- `Examples/_LOWriter_FieldDocInfoSubjectModify.au3`: 14
+- `Examples/_LOWriter_FieldDocInfoTitleInsert.au3`: 13
+- `Examples/_LOWriter_FieldDocInfoTitleModify.au3`: 14
+- `Examples/_LOWriter_FieldFileNameInsert.au3`: 22
+- `Examples/_LOWriter_FieldFileNameModify.au3`: 23
+- `Examples/_LOWriter_FieldFuncHiddenParInsert.au3`: 13
+- `Examples/_LOWriter_FieldFuncHiddenParModify.au3`: 15
+- `Examples/_LOWriter_FieldFuncHiddenTextInsert.au3`: 13
+- `Examples/_LOWriter_FieldFuncHiddenTextModify.au3`: 15
+- `Examples/_LOWriter_FieldFuncInputInsert.au3`: 13
+- `Examples/_LOWriter_FieldFuncInputModify.au3`: 14
+- `Examples/_LOWriter_FieldFuncPlaceholderInsert.au3`: 13
+- `Examples/_LOWriter_FieldFuncPlaceholderModify.au3`: 14
+- `Examples/_LOWriter_FieldGetAnchor.au3`: 13
+- `Examples/_LOWriter_FieldInputListInsert.au3`: 14
+- `Examples/_LOWriter_FieldInputListModify.au3`: 16
+- `Examples/_LOWriter_FieldMacroInsert.au3`: 27
+- `Examples/_LOWriter_FieldMacroModify.au3`: 31
+- `Examples/_LOWriter_FieldPageNumberInsert.au3`: 13
+- `Examples/_LOWriter_FieldPageNumberModify.au3`: 14
+- `Examples/_LOWriter_FieldRefBookMarkInsert.au3`: 13
+- `Examples/_LOWriter_FieldRefBookMarkModify.au3`: 14
+- `Examples/_LOWriter_FieldRefEndnoteInsert.au3`: 13
+- `Examples/_LOWriter_FieldRefEndnoteModify.au3`: 14
+- `Examples/_LOWriter_FieldRefFootnoteInsert.au3`: 13
+- `Examples/_LOWriter_FieldRefFootnoteModify.au3`: 14
+- `Examples/_LOWriter_FieldRefGetType.au3`: 13
+- `Examples/_LOWriter_FieldRefInsert.au3`: 13
+- `Examples/_LOWriter_FieldRefMarkDelete.au3`: 14
+- `Examples/_LOWriter_FieldRefMarkGetAnchor.au3`: 13
+- `Examples/_LOWriter_FieldRefMarkSet.au3`: 14
+- `Examples/_LOWriter_FieldRefMarksGetNames.au3`: 14
+- `Examples/_LOWriter_FieldRefModify.au3`: 14
+- `Examples/_LOWriter_FieldSenderInsert.au3`: 13
+- `Examples/_LOWriter_FieldSenderModify.au3`: 14
+- `Examples/_LOWriter_FieldSetVarInsert.au3`: 21
+- `Examples/_LOWriter_FieldSetVarMasterCreate.au3`: 24
+- `Examples/_LOWriter_FieldSetVarMasterDeleteByName.au3`: 27
+- `Examples/_LOWriter_FieldSetVarMasterDeleteByObj.au3`: 27
+- `Examples/_LOWriter_FieldSetVarMasterFieldsGetList.au3`: 22
+- `Examples/_LOWriter_FieldSetVarMastersGetNames.au3`: 24
+- `Examples/_LOWriter_FieldSetVarModify.au3`: 22
+- `Examples/_LOWriter_FieldShowVarInsert.au3`: 21
+- `Examples/_LOWriter_FieldShowVarModify.au3`: 22
+- `Examples/_LOWriter_FieldStatCountInsert.au3`: 13
+- `Examples/_LOWriter_FieldStatCountModify.au3`: 14
+- `Examples/_LOWriter_FieldStatTemplateInsert.au3`: 17
+- `Examples/_LOWriter_FieldStatTemplateModify.au3`: 18
+- `Examples/_LOWriter_FieldUpdate.au3`: 15
+- `Examples/_LOWriter_FieldVarSetPageInsert.au3`: 13
+- `Examples/_LOWriter_FieldVarSetPageModify.au3`: 14
+- `Examples/_LOWriter_FieldVarShowPageInsert.au3`: 13
+- `Examples/_LOWriter_FieldVarShowPageModify.au3`: 14
+- `Examples/_LOWriter_FieldsAdvGetList.au3`: 17
+- `Examples/_LOWriter_FieldsDocInfoGetList.au3`: 17
+- `Examples/_LOWriter_FieldsGetList.au3`: 17
+- `Examples/_LOWriter_FindFormatModifyAlignment.au3`: 15
+- `Examples/_LOWriter_FindFormatModifyEffects.au3`: 15
+- `Examples/_LOWriter_FindFormatModifyFont.au3`: 15
+- `Examples/_LOWriter_FindFormatModifyHyphenation.au3`: 16
+- `Examples/_LOWriter_FindFormatModifyIndent.au3`: 15
+- `Examples/_LOWriter_FindFormatModifyOverline.au3`: 15
+- `Examples/_LOWriter_FindFormatModifyPageBreak.au3`: 15
+- `Examples/_LOWriter_FindFormatModifyPosition.au3`: 15
+- `Examples/_LOWriter_FindFormatModifyRotateScaleSpace.au3`: 15
+- `Examples/_LOWriter_FindFormatModifySpacing.au3`: 15
+- `Examples/_LOWriter_FindFormatModifyStrikeout.au3`: 15
+- `Examples/_LOWriter_FindFormatModifyTxtFlowOpt.au3`: 15
+- `Examples/_LOWriter_FindFormatModifyUnderline.au3`: 15
+- `Examples/_LOWriter_FootnoteCreateTextCursor.au3`: 13
+- `Examples/_LOWriter_FootnoteDelete.au3`: 13
+- `Examples/_LOWriter_FootnoteGetAnchor.au3`: 13
+- `Examples/_LOWriter_FootnoteInsert.au3`: 13
+- `Examples/_LOWriter_FootnoteModifyAnchor.au3`: 14
+- `Examples/_LOWriter_FootnoteSettingsAutoNumber.au3`: 14
+- `Examples/_LOWriter_FootnoteSettingsContinuation.au3`: 14
+- `Examples/_LOWriter_FootnoteSettingsStyles.au3`: 14
+- `Examples/_LOWriter_FootnotesGetList.au3`: 14
+- `Examples/_LOWriter_FormatKeyExists.au3`: 50
+- `Examples/_LOWriter_FormatKeysGetList.au3`: 28
+- `Examples/_LOWriter_FrameAreaColor.au3`: 14
+- `Examples/_LOWriter_FrameAreaFillStyle.au3`: 14
+- `Examples/_LOWriter_FrameAreaGradient.au3`: 14
+- `Examples/_LOWriter_FrameAreaGradientMulticolor.au3`: 15
+- `Examples/_LOWriter_FrameAreaTransparency.au3`: 14
+- `Examples/_LOWriter_FrameAreaTransparencyGradient.au3`: 14
+- `Examples/_LOWriter_FrameAreaTransparencyGradientMulti.au3`: 15
+- `Examples/_LOWriter_FrameBorderColor.au3`: 14
+- `Examples/_LOWriter_FrameBorderPadding.au3`: 15
+- `Examples/_LOWriter_FrameBorderStyle.au3`: 14
+- `Examples/_LOWriter_FrameBorderWidth.au3`: 14
+- `Examples/_LOWriter_FrameColumnSeparator.au3`: 15
+- `Examples/_LOWriter_FrameColumnSettings.au3`: 14
+- `Examples/_LOWriter_FrameColumnSize.au3`: 15
+- `Examples/_LOWriter_FrameColumnSize[2].au3`: 15
+- `Examples/_LOWriter_FrameCreate.au3`: 13
+- `Examples/_LOWriter_FrameCreateTextCursor.au3`: 13
+- `Examples/_LOWriter_FrameDelete.au3`: 13
+- `Examples/_LOWriter_FrameExists.au3`: 14
+- `Examples/_LOWriter_FrameGetAnchor.au3`: 13
+- `Examples/_LOWriter_FrameGetObjByCursor.au3`: 13
+- `Examples/_LOWriter_FrameGetObjByName.au3`: 14
+- `Examples/_LOWriter_FrameHyperlink.au3`: 14
+- `Examples/_LOWriter_FrameHyperlink[2].au3`: 14
+- `Examples/_LOWriter_FrameOptions.au3`: 14
+- `Examples/_LOWriter_FrameOptionsName.au3`: 14
+- `Examples/_LOWriter_FrameShadow.au3`: 15
+- `Examples/_LOWriter_FrameStyleAreaColor.au3`: 18
+- `Examples/_LOWriter_FrameStyleAreaFillStyle.au3`: 18
+- `Examples/_LOWriter_FrameStyleAreaGradient.au3`: 18
+- `Examples/_LOWriter_FrameStyleAreaGradientMulticolor.au3`: 19
+- `Examples/_LOWriter_FrameStyleAreaTransparency.au3`: 18
+- `Examples/_LOWriter_FrameStyleAreaTransparencyGradient.au3`: 18
+- `Examples/_LOWriter_FrameStyleAreaTransparencyGradientMulti.au3`: 19
+- `Examples/_LOWriter_FrameStyleBorderColor.au3`: 18
+- `Examples/_LOWriter_FrameStyleBorderPadding.au3`: 19
+- `Examples/_LOWriter_FrameStyleBorderStyle.au3`: 18
+- `Examples/_LOWriter_FrameStyleBorderWidth.au3`: 18
+- `Examples/_LOWriter_FrameStyleColumnSeparator.au3`: 19
+- `Examples/_LOWriter_FrameStyleColumnSettings.au3`: 18
+- `Examples/_LOWriter_FrameStyleColumnSize.au3`: 19
+- `Examples/_LOWriter_FrameStyleColumnSize[2].au3`: 19
+- `Examples/_LOWriter_FrameStyleCurrent.au3`: 18
+- `Examples/_LOWriter_FrameStyleShadow.au3`: 19
+- `Examples/_LOWriter_FrameTypePosition.au3`: 15
+- `Examples/_LOWriter_FrameTypeSize.au3`: 14
+- `Examples/_LOWriter_FrameWrap.au3`: 15
+- `Examples/_LOWriter_FrameWrapOptions.au3`: 14
+- `Examples/_LOWriter_FramesGetNames.au3`: 14
+- `Examples/_LOWriter_ImageAreaColor.au3`: 15
+- `Examples/_LOWriter_ImageAreaFillStyle.au3`: 15
+- `Examples/_LOWriter_ImageAreaGradient.au3`: 15
+- `Examples/_LOWriter_ImageAreaGradientMulticolor.au3`: 15
+- `Examples/_LOWriter_ImageAreaTransparency.au3`: 15
+- `Examples/_LOWriter_ImageAreaTransparencyGradient.au3`: 15
+- `Examples/_LOWriter_ImageAreaTransparencyGradientMulti.au3`: 15
+- `Examples/_LOWriter_ImageBorderColor.au3`: 15
+- `Examples/_LOWriter_ImageBorderPadding.au3`: 16
+- `Examples/_LOWriter_ImageBorderStyle.au3`: 15
+- `Examples/_LOWriter_ImageBorderWidth.au3`: 15
+- `Examples/_LOWriter_ImageColorAdjust.au3`: 15
+- `Examples/_LOWriter_ImageColorAdjust[2].au3`: 15
+- `Examples/_LOWriter_ImageCrop.au3`: 16
+- `Examples/_LOWriter_ImageDelete.au3`: 14
+- `Examples/_LOWriter_ImageExists.au3`: 15
+- `Examples/_LOWriter_ImageGetAnchor.au3`: 14
+- `Examples/_LOWriter_ImageGetObjByName.au3`: 15
+- `Examples/_LOWriter_ImageHyperlink.au3`: 15
+- `Examples/_LOWriter_ImageHyperlink[2].au3`: 15
+- `Examples/_LOWriter_ImageInsert.au3`: 14
+- `Examples/_LOWriter_ImageModify.au3`: 15
+- `Examples/_LOWriter_ImageOptions.au3`: 15
+- `Examples/_LOWriter_ImageOptionsName.au3`: 15
+- `Examples/_LOWriter_ImageReplace.au3`: 15
+- `Examples/_LOWriter_ImageShadow.au3`: 16
+- `Examples/_LOWriter_ImageSize.au3`: 16
+- `Examples/_LOWriter_ImageTransparency.au3`: 15
+- `Examples/_LOWriter_ImageTypePosition.au3`: 16
+- `Examples/_LOWriter_ImageTypeSize.au3`: 15
+- `Examples/_LOWriter_ImageWrap.au3`: 16
+- `Examples/_LOWriter_ImageWrapOptions.au3`: 15
+- `Examples/_LOWriter_ImagesGetNames.au3`: 15
+- `Examples/_LOWriter_NumStyleCurrent.au3`: 14
+- `Examples/_LOWriter_NumStyleCustomize.au3`: 18
+- `Examples/_LOWriter_NumStylePosition.au3`: 19
+- `Examples/_LOWriter_NumStyleSetLevel.au3`: 13
+- `Examples/_LOWriter_NumStyleSetLevel[2].au3`: 14
+- `Examples/_LOWriter_NumStylesGetNames.au3`: 15
+- `Examples/_LOWriter_PageStyleCurrent.au3`: 14
+- `Examples/_LOWriter_PageStyleFooterCreateTextCursor.au3`: 13
+- `Examples/_LOWriter_PageStyleHeaderCreateTextCursor.au3`: 13
+- `Examples/_LOWriter_PageStylesGetNames.au3`: 15
+- `Examples/_LOWriter_ParStyleAlignment.au3`: 14
+- `Examples/_LOWriter_ParStyleAreaColor.au3`: 14
+- `Examples/_LOWriter_ParStyleAreaFillStyle.au3`: 14
+- `Examples/_LOWriter_ParStyleAreaGradient.au3`: 14
+- `Examples/_LOWriter_ParStyleAreaGradientMulticolor.au3`: 15
+- `Examples/_LOWriter_ParStyleAreaTransparency.au3`: 14
+- `Examples/_LOWriter_ParStyleAreaTransparencyGradient.au3`: 14
+- `Examples/_LOWriter_ParStyleAreaTransparencyGradientMulti.au3`: 15
+- `Examples/_LOWriter_ParStyleBorderColor.au3`: 14
+- `Examples/_LOWriter_ParStyleBorderPadding.au3`: 15
+- `Examples/_LOWriter_ParStyleBorderStyle.au3`: 14
+- `Examples/_LOWriter_ParStyleBorderWidth.au3`: 14
+- `Examples/_LOWriter_ParStyleCurrent.au3`: 14
+- `Examples/_LOWriter_ParStyleDropCaps.au3`: 15
+- `Examples/_LOWriter_ParStyleEffect.au3`: 14
+- `Examples/_LOWriter_ParStyleEffect[2].au3`: 14
+- `Examples/_LOWriter_ParStyleFont.au3`: 14
+- `Examples/_LOWriter_ParStyleFontColor.au3`: 14
+- `Examples/_LOWriter_ParStyleGetObjByName.au3`: 13
+- `Examples/_LOWriter_ParStyleHyphenation.au3`: 14
+- `Examples/_LOWriter_ParStyleIndent.au3`: 15
+- `Examples/_LOWriter_ParStyleOutLineAndList.au3`: 14
+- `Examples/_LOWriter_ParStyleOverLine.au3`: 14
+- `Examples/_LOWriter_ParStylePageBreak.au3`: 14
+- `Examples/_LOWriter_ParStylePosition.au3`: 14
+- `Examples/_LOWriter_ParStylePosition[2].au3`: 14
+- `Examples/_LOWriter_ParStyleRotateScale.au3`: 14
+- `Examples/_LOWriter_ParStyleShadow.au3`: 15
+- `Examples/_LOWriter_ParStyleSpace.au3`: 15
+- `Examples/_LOWriter_ParStyleSpacing.au3`: 14
+- `Examples/_LOWriter_ParStyleStrikeOut.au3`: 14
+- `Examples/_LOWriter_ParStyleTxtFlowOpt.au3`: 14
+- `Examples/_LOWriter_ParStyleUnderLine.au3`: 14
+- `Examples/_LOWriter_ParStylesGetNames.au3`: 15
+- `Examples/_LOWriter_SearchDescriptorCreate.au3`: 14
+- `Examples/_LOWriter_SearchDescriptorCreate[2].au3`: 14
+- `Examples/_LOWriter_SearchDescriptorCreate[3].au3`: 15
+- `Examples/_LOWriter_SearchDescriptorCreate[4].au3`: 16
+- `Examples/_LOWriter_SearchDescriptorModify.au3`: 15
+- `Examples/_LOWriter_SearchDescriptorSimilarityModify.au3`: 15
+- `Examples/_LOWriter_ShapeAreaColor.au3`: 14
+- `Examples/_LOWriter_ShapeAreaFillStyle.au3`: 14
+- `Examples/_LOWriter_ShapeAreaGradient.au3`: 14
+- `Examples/_LOWriter_ShapeAreaGradientMulticolor.au3`: 15
+- `Examples/_LOWriter_ShapeAreaTransparency.au3`: 14
+- `Examples/_LOWriter_ShapeAreaTransparencyGradient.au3`: 14
+- `Examples/_LOWriter_ShapeAreaTransparencyGradientMulti.au3`: 15
+- `Examples/_LOWriter_ShapeDelete.au3`: 13
+- `Examples/_LOWriter_ShapeExists.au3`: 14
+- `Examples/_LOWriter_ShapeGetAnchor.au3`: 13
+- `Examples/_LOWriter_ShapeGetObjByName.au3`: 14
+- `Examples/_LOWriter_ShapeGetType.au3`: 14
+- `Examples/_LOWriter_ShapeInsert.au3`: 13
+- `Examples/_LOWriter_ShapeLineArrowStyles.au3`: 15
+- `Examples/_LOWriter_ShapeLineProperties.au3`: 15
+- `Examples/_LOWriter_ShapeName.au3`: 14
+- `Examples/_LOWriter_ShapePointsAdd.au3`: 15
+- `Examples/_LOWriter_ShapePointsGetCount.au3`: 15
+- `Examples/_LOWriter_ShapePointsModify.au3`: 15
+- `Examples/_LOWriter_ShapePointsRemove.au3`: 13
+- `Examples/_LOWriter_ShapePosition.au3`: 15
+- `Examples/_LOWriter_ShapeRotateSlant.au3`: 14
+- `Examples/_LOWriter_ShapeTextBox.au3`: 14
+- `Examples/_LOWriter_ShapeTextColumns.au3`: 14
+- `Examples/_LOWriter_ShapeTextSettings.au3`: 15
+- `Examples/_LOWriter_ShapeTypePosition.au3`: 15
+- `Examples/_LOWriter_ShapeTypeSize.au3`: 15
+- `Examples/_LOWriter_ShapeWrap.au3`: 15
+- `Examples/_LOWriter_ShapeWrapOptions.au3`: 14
+- `Examples/_LOWriter_ShapesGetNames.au3`: 15
+- `Examples/_LOWriter_TableBackColor.au3`: 14
+- `Examples/_LOWriter_TableBorderColor.au3`: 15
+- `Examples/_LOWriter_TableBorderPadding.au3`: 15
+- `Examples/_LOWriter_TableBorderStyle.au3`: 14
+- `Examples/_LOWriter_TableBorderWidth.au3`: 14
+- `Examples/_LOWriter_TableBreak.au3`: 15
+- `Examples/_LOWriter_TableCellBackColor.au3`: 15
+- `Examples/_LOWriter_TableCellBorderColor.au3`: 16
+- `Examples/_LOWriter_TableCellBorderPadding.au3`: 16
+- `Examples/_LOWriter_TableCellBorderStyle.au3`: 14
+- `Examples/_LOWriter_TableCellBorderWidth.au3`: 14
+- `Examples/_LOWriter_TableCellCreateTextCursor.au3`: 14
+- `Examples/_LOWriter_TableCellFormula.au3`: 16
+- `Examples/_LOWriter_TableCellGetDataType.au3`: 15
+- `Examples/_LOWriter_TableCellGetError.au3`: 16
+- `Examples/_LOWriter_TableCellGetName.au3`: 15
+- `Examples/_LOWriter_TableCellGetObjByCursor.au3`: 13
+- `Examples/_LOWriter_TableCellGetObjByCursor[2].au3`: 13
+- `Examples/_LOWriter_TableCellGetObjByName.au3`: 14
+- `Examples/_LOWriter_TableCellGetObjByName[2].au3`: 14
+- `Examples/_LOWriter_TableCellGetObjByPosition.au3`: 14
+- `Examples/_LOWriter_TableCellProtect.au3`: 14
+- `Examples/_LOWriter_TableCellString.au3`: 15
+- `Examples/_LOWriter_TableCellValue.au3`: 15
+- `Examples/_LOWriter_TableCellVertOrient.au3`: 14
+- `Examples/_LOWriter_TableCellsGetNames.au3`: 14
+- `Examples/_LOWriter_TableColumnDelete.au3`: 14
+- `Examples/_LOWriter_TableColumnGetCount.au3`: 14
+- `Examples/_LOWriter_TableColumnInsert.au3`: 14
+- `Examples/_LOWriter_TableCreate.au3`: 13
+- `Examples/_LOWriter_TableCreateCursor.au3`: 13
+- `Examples/_LOWriter_TableCursor.au3`: 14
+- `Examples/_LOWriter_TableDataGet.au3`: 16
+- `Examples/_LOWriter_TableDataGet[2].au3`: 16
+- `Examples/_LOWriter_TableDataGet[3].au3`: 15
+- `Examples/_LOWriter_TableDataSet.au3`: 15
+- `Examples/_LOWriter_TableDataSet[2].au3`: 15
+- `Examples/_LOWriter_TableDelete.au3`: 13
+- `Examples/_LOWriter_TableExists.au3`: 14
+- `Examples/_LOWriter_TableGetObjByCursor.au3`: 13
+- `Examples/_LOWriter_TableGetObjByName.au3`: 13
+- `Examples/_LOWriter_TableMargin.au3`: 15
+- `Examples/_LOWriter_TableProperties.au3`: 14
+- `Examples/_LOWriter_TableRowBackColor.au3`: 14
+- `Examples/_LOWriter_TableRowDelete.au3`: 14
+- `Examples/_LOWriter_TableRowGetCount.au3`: 14
+- `Examples/_LOWriter_TableRowInsert.au3`: 14
+- `Examples/_LOWriter_TableRowProperty.au3`: 15
+- `Examples/_LOWriter_TableShadow.au3`: 15
+- `Examples/_LOWriter_TableStyleCurrent.au3`: 14
+- `Examples/_LOWriter_TableStylesGetNames.au3`: 15
+- `Examples/_LOWriter_TableWidth.au3`: 15
+- `Examples/_LOWriter_TableWidth[2].au3`: 14
+- `Examples/_LOWriter_TablesGetNames.au3`: 14
+- `Examples/_LO_GradientMulticolorDelete.au3`: 16
+- `Examples/_LO_GradientMulticolorModify.au3`: 16
+- `Examples/_LO_TransparencyGradientMultiModify.au3`: 16
 
-The comment is immediately followed by code whose API call directly performs the described action. The comment contributes no additional intent or explanation in these instances. Locations are listed in the appendix.
+### Cell location retrieval (374 occurrences)
 
-### `Insert data into the statement` — 347 instances
+The getter call is obvious, but the comment supplies the cell/range being demonstrated.
+- `Examples/_LOCalc_CellBackColor.au3`: 17, 25, 37
+- `Examples/_LOCalc_CellBorderColor.au3`: 17, 44
+- `Examples/_LOCalc_CellBorderPadding.au3`: 18
+- `Examples/_LOCalc_CellBorderStyle.au3`: 17, 44
+- `Examples/_LOCalc_CellBorderWidth.au3`: 17, 40
+- `Examples/_LOCalc_CellCreateTextCursor.au3`: 16
+- `Examples/_LOCalc_CellEffect.au3`: 17
+- `Examples/_LOCalc_CellFont.au3`: 17
+- `Examples/_LOCalc_CellFontColor.au3`: 17
+- `Examples/_LOCalc_CellNumberFormat.au3`: 26, 42, 54
+- `Examples/_LOCalc_CellOverline.au3`: 17
+- `Examples/_LOCalc_CellProtection.au3`: 17
+- `Examples/_LOCalc_CellShadow.au3`: 18
+- `Examples/_LOCalc_CellStrikeOut.au3`: 17
+- `Examples/_LOCalc_CellStyleEffect.au3`: 17, 25
+- `Examples/_LOCalc_CellStyleFont.au3`: 17, 25
+- `Examples/_LOCalc_CellStyleFontColor.au3`: 17, 25
+- `Examples/_LOCalc_CellStyleOverline.au3`: 17, 25
+- `Examples/_LOCalc_CellStyleProtection.au3`: 17, 25
+- `Examples/_LOCalc_CellStyleShadow.au3`: 18, 26
+- `Examples/_LOCalc_CellStyleStrikeOut.au3`: 17, 25
+- `Examples/_LOCalc_CellStyleTextAlign.au3`: 18, 26
+- `Examples/_LOCalc_CellStyleTextOrient.au3`: 17, 25
+- `Examples/_LOCalc_CellStyleTextProperties.au3`: 17, 25
+- `Examples/_LOCalc_CellStyleUnderline.au3`: 17, 25
+- `Examples/_LOCalc_CellStylesGetNames.au3`: 27, 65
+- `Examples/_LOCalc_CellTextAlign.au3`: 18
+- `Examples/_LOCalc_CellTextOrient.au3`: 17
+- `Examples/_LOCalc_CellTextProperties.au3`: 17
+- `Examples/_LOCalc_CellUnderline.au3`: 17
+- `Examples/_LOCalc_CommentAdd.au3`: 16
+- `Examples/_LOCalc_CommentAreaColor.au3`: 17
+- `Examples/_LOCalc_CommentAreaFillStyle.au3`: 17
+- `Examples/_LOCalc_CommentAreaGradient.au3`: 17
+- `Examples/_LOCalc_CommentAreaGradientMulticolor.au3`: 18
+- `Examples/_LOCalc_CommentAreaShadow.au3`: 17
+- `Examples/_LOCalc_CommentAreaTransparency.au3`: 17
+- `Examples/_LOCalc_CommentAreaTransparencyGradient.au3`: 17
+- `Examples/_LOCalc_CommentAreaTransparencyGradientMulti.au3`: 18
+- `Examples/_LOCalc_CommentCallout.au3`: 17
+- `Examples/_LOCalc_CommentCreateTextCursor.au3`: 16
+- `Examples/_LOCalc_CommentDelete.au3`: 16
+- `Examples/_LOCalc_CommentGetCell.au3`: 17
+- `Examples/_LOCalc_CommentGetLastEdit.au3`: 17
+- `Examples/_LOCalc_CommentGetObjByCell.au3`: 16
+- `Examples/_LOCalc_CommentGetObjByIndex.au3`: 16
+- `Examples/_LOCalc_CommentLineArrowStyles.au3`: 17
+- `Examples/_LOCalc_CommentLineProperties.au3`: 17
+- `Examples/_LOCalc_CommentPosition.au3`: 18
+- `Examples/_LOCalc_CommentRotate.au3`: 17
+- `Examples/_LOCalc_CommentSize.au3`: 18
+- `Examples/_LOCalc_CommentText.au3`: 17
+- `Examples/_LOCalc_CommentTextAnchor.au3`: 17
+- `Examples/_LOCalc_CommentTextAnimation.au3`: 17
+- `Examples/_LOCalc_CommentTextColumns.au3`: 17
+- `Examples/_LOCalc_CommentTextSettings.au3`: 17
+- `Examples/_LOCalc_CommentVisible.au3`: 17
+- `Examples/_LOCalc_CommentsGetCount.au3`: 17, 29, 41
+- `Examples/_LOCalc_CommentsGetList.au3`: 18, 26, 34
+- `Examples/_LOCalc_DocColumnsRowsFreeze.au3`: 26
+- `Examples/_LOCalc_DocPrint.au3`: 39
+- `Examples/_LOCalc_DocSelectionCopy.au3`: 28
+- `Examples/_LOCalc_DocSelectionPaste.au3`: 28
+- `Examples/_LOCalc_DocSelectionSet.au3`: 16, 26
+- `Examples/_LOCalc_DocSelectionSetMulti.au3`: 17, 21, 31, 35
+- `Examples/_LOCalc_FieldCurrentDisplayGet.au3`: 18
+- `Examples/_LOCalc_FieldDateTimeInsert.au3`: 17
+- `Examples/_LOCalc_FieldDelete.au3`: 19
+- `Examples/_LOCalc_FieldGetAnchor.au3`: 17
+- `Examples/_LOCalc_FieldHyperlinkInsert.au3`: 16
+- `Examples/_LOCalc_FieldHyperlinkModify.au3`: 18
+- `Examples/_LOCalc_FieldSheetNameInsert.au3`: 16
+- `Examples/_LOCalc_FieldTitleInsert.au3`: 16
+- `Examples/_LOCalc_FieldsGetList.au3`: 19
+- `Examples/_LOCalc_FilterDescriptorCreate.au3`: 40, 48
+- `Examples/_LOCalc_FilterDescriptorCreate[2].au3`: 40, 48
+- `Examples/_LOCalc_FilterDescriptorModify.au3`: 44, 52, 81
+- `Examples/_LOCalc_FilterFieldCreate.au3`: 36, 44
+- `Examples/_LOCalc_FilterFieldModify.au3`: 36, 44
+- `Examples/_LOCalc_FormConCheckBoxData.au3`: 17
+- `Examples/_LOCalc_FormConComboBoxData.au3`: 19, 23
+- `Examples/_LOCalc_FormConFormattedFieldData.au3`: 17
+- `Examples/_LOCalc_FormConListBoxData.au3`: 20, 24
+- `Examples/_LOCalc_FormConNumericFieldData.au3`: 17
+- `Examples/_LOCalc_FormConOptionButtonData.au3`: 17
+- `Examples/_LOCalc_FormConPosition.au3`: 17
+- `Examples/_LOCalc_FormConScrollbarData.au3`: 17
+- `Examples/_LOCalc_FormConSpinBtnData.au3`: 17
+- `Examples/_LOCalc_FormConTableConComboBoxData.au3`: 22
+- `Examples/_LOCalc_FormConTableConListBoxData.au3`: 24
+- `Examples/_LOCalc_FormConTextBoxData.au3`: 17
+- `Examples/_LOCalc_FormatKeysGetList.au3`: 28, 36, 44
+- `Examples/_LOCalc_PageStylesGetNames.au3`: 23, 50
+- `Examples/_LOCalc_RangeAutoOutline.au3`: 29, 37, 45
+- `Examples/_LOCalc_RangeClearContents.au3`: 48
+- `Examples/_LOCalc_RangeColumnDelete.au3`: 40
+- `Examples/_LOCalc_RangeColumnGetName.au3`: 28
+- `Examples/_LOCalc_RangeColumnGetObjByPosition.au3`: 27
+- `Examples/_LOCalc_RangeColumnInsert.au3`: 40
+- `Examples/_LOCalc_RangeColumnsGetCount.au3`: 23
+- `Examples/_LOCalc_RangeColumnsGetNames.au3`: 18
+- `Examples/_LOCalc_RangeCompute.au3`: 35
+- `Examples/_LOCalc_RangeCopyMove.au3`: 32, 36
+- `Examples/_LOCalc_RangeCreateCursor.au3`: 16
+- `Examples/_LOCalc_RangeData.au3`: 36, 47
+- `Examples/_LOCalc_RangeDatabaseAdd.au3`: 18, 26
+- `Examples/_LOCalc_RangeDatabaseDelete.au3`: 18, 26, 34
+- `Examples/_LOCalc_RangeDatabaseExists.au3`: 17
+- `Examples/_LOCalc_RangeDatabaseGetNames.au3`: 18, 26, 34
+- `Examples/_LOCalc_RangeDatabaseGetObjByName.au3`: 18, 26
+- `Examples/_LOCalc_RangeDatabaseModify.au3`: 17
+- `Examples/_LOCalc_RangeDetail.au3`: 27, 35, 43
+- `Examples/_LOCalc_RangeFill.au3`: 32
+- `Examples/_LOCalc_RangeFillRandom.au3`: 16
+- `Examples/_LOCalc_RangeFillSeries.au3`: 32
+- `Examples/_LOCalc_RangeFilter.au3`: 40
+- `Examples/_LOCalc_RangeFilterAdvanced.au3`: 55, 73, 81
+- `Examples/_LOCalc_RangeFilterClear.au3`: 40
+- `Examples/_LOCalc_RangeFindAll.au3`: 49
+- `Examples/_LOCalc_RangeFindNext.au3`: 49
+- `Examples/_LOCalc_RangeFormula.au3`: 36, 47, 55
+- `Examples/_LOCalc_RangeGetAddressAsName.au3`: 17
+- `Examples/_LOCalc_RangeGetAddressAsPosition.au3`: 17
+- `Examples/_LOCalc_RangeGetCellByPosition.au3`: 42
+- `Examples/_LOCalc_RangeGetSheet.au3`: 17
+- `Examples/_LOCalc_RangeGroup.au3`: 27, 35, 43
+- `Examples/_LOCalc_RangeIsMerged.au3`: 16, 26, 32, 38, 44, 50
+- `Examples/_LOCalc_RangeMerge.au3`: 16, 26, 38, 48
+- `Examples/_LOCalc_RangeNamedAdd.au3`: 18, 26
+- `Examples/_LOCalc_RangeNamedChangeScope.au3`: 18, 26
+- `Examples/_LOCalc_RangeNamedDeleteByName.au3`: 18, 26
+- `Examples/_LOCalc_RangeNamedDeleteByObj.au3`: 18, 26
+- `Examples/_LOCalc_RangeNamedExists.au3`: 17, 25
+- `Examples/_LOCalc_RangeNamedGetNames.au3`: 18, 26
+- `Examples/_LOCalc_RangeNamedGetObjByName.au3`: 18, 26
+- `Examples/_LOCalc_RangeNamedModify.au3`: 34, 46, 65
+- `Examples/_LOCalc_RangeNumbers.au3`: 36, 47, 55
+- `Examples/_LOCalc_RangeOutlineClearAll.au3`: 29, 37, 45, 57
+- `Examples/_LOCalc_RangeOutlineShow.au3`: 27, 35, 43, 51
+- `Examples/_LOCalc_RangePivotDelete.au3`: 80, 88, 100
+- `Examples/_LOCalc_RangePivotDest.au3`: 84, 92, 104
+- `Examples/_LOCalc_RangePivotExists.au3`: 87, 95, 107
+- `Examples/_LOCalc_RangePivotFieldGetObjByName.au3`: 82, 90, 102
+- `Examples/_LOCalc_RangePivotFieldItemsGetNames.au3`: 78, 86, 98
+- `Examples/_LOCalc_RangePivotFieldSettings.au3`: 88, 96, 108
+- `Examples/_LOCalc_RangePivotFieldsColumnsGetNames.au3`: 94, 102, 114
+- `Examples/_LOCalc_RangePivotFieldsDataGetNames.au3`: 94, 102, 114
+- `Examples/_LOCalc_RangePivotFieldsFiltersGetNames.au3`: 94, 102, 114
+- `Examples/_LOCalc_RangePivotFieldsGetNames.au3`: 86, 94, 106
+- `Examples/_LOCalc_RangePivotFieldsRowsGetNames.au3`: 94, 102, 114
+- `Examples/_LOCalc_RangePivotFieldsUnusedGetNames.au3`: 86, 94, 106
+- `Examples/_LOCalc_RangePivotFilter.au3`: 91, 99, 111
+- `Examples/_LOCalc_RangePivotFilterClear.au3`: 97, 105, 117
+- `Examples/_LOCalc_RangePivotGetObjByIndex.au3`: 78, 86, 98
+- `Examples/_LOCalc_RangePivotGetObjByName.au3`: 78, 86, 98
+- `Examples/_LOCalc_RangePivotInsert.au3`: 84, 92, 104
+- `Examples/_LOCalc_RangePivotName.au3`: 91, 99, 111
+- `Examples/_LOCalc_RangePivotRefresh.au3`: 50, 93, 101, 113
+- `Examples/_LOCalc_RangePivotSettings.au3`: 91, 99, 111
+- `Examples/_LOCalc_RangePivotSource.au3`: 98, 106, 118
+- `Examples/_LOCalc_RangePivotsGetCount.au3`: 81, 89, 101
+- `Examples/_LOCalc_RangePivotsGetNames.au3`: 86, 94, 106
+- `Examples/_LOCalc_RangeQueryColumnDiff.au3`: 20, 24, 74, 101, 128
+- `Examples/_LOCalc_RangeQueryContents.au3`: 20, 83, 91, 118, 126, 153
+- `Examples/_LOCalc_RangeQueryDependents.au3`: 20, 83, 91, 118, 126, 153, 161
+- `Examples/_LOCalc_RangeQueryEmpty.au3`: 20, 49, 57, 65
+- `Examples/_LOCalc_RangeQueryFormula.au3`: 20, 70
+- `Examples/_LOCalc_RangeQueryIntersection.au3`: 18, 26
+- `Examples/_LOCalc_RangeQueryPrecedents.au3`: 20, 83, 91, 118, 126, 153, 161
+- `Examples/_LOCalc_RangeQueryRowDiff.au3`: 20, 24, 74, 101, 128
+- `Examples/_LOCalc_RangeQueryVisible.au3`: 26
+- `Examples/_LOCalc_RangeReplace.au3`: 49
+- `Examples/_LOCalc_RangeReplaceAll.au3`: 50
+- `Examples/_LOCalc_RangeRowDelete.au3`: 40
+- `Examples/_LOCalc_RangeRowGetObjByPosition.au3`: 27
+- `Examples/_LOCalc_RangeRowInsert.au3`: 40
+- `Examples/_LOCalc_RangeSort.au3`: 35, 43
+- `Examples/_LOCalc_RangeSortAlt.au3`: 28
+- `Examples/_LOCalc_RangeValidation.au3`: 34, 42, 50, 58
+- `Examples/_LOCalc_RangeValidationSettings.au3`: 17
+- `Examples/_LOCalc_SearchDescriptorCreate.au3`: 49
+- `Examples/_LOCalc_SearchDescriptorModify.au3`: 49
+- `Examples/_LOCalc_SearchDescriptorSimilarityModify.au3`: 50
+- `Examples/_LOCalc_ShapePosition.au3`: 18
+- `Examples/_LOCalc_SheetCursorMove.au3`: 16
+- `Examples/_LOCalc_SheetDetectiveClear.au3`: 34, 42
+- `Examples/_LOCalc_SheetDetectiveInvalidData.au3`: 34, 42
+- `Examples/_LOCalc_SheetImport.au3`: 37
+- `Examples/_LOCalc_SheetLink.au3`: 38
+- `Examples/_LOCalc_SheetLinkModify.au3`: 38, 89
+- `Examples/_LOCalc_SheetPrintColumnsRepeat.au3`: 41, 49, 63, 80
+- `Examples/_LOCalc_SheetPrintRangeModify.au3`: 47, 55, 59, 73, 92
+- `Examples/_LOCalc_SheetPrintRowsRepeat.au3`: 28, 46, 63
+- `Examples/_LOCalc_SheetsGetNames.au3`: 40
+- `Examples/_LOCalc_SortFieldCreate.au3`: 40
+- `Examples/_LOCalc_SortFieldModify.au3`: 40
+- `Examples/_LOCalc_TextCursorInsertString.au3`: 16
+- `Examples/_LO_GradientMulticolorAdd.au3`: 19
+- `Examples/_LO_TransparencyGradientMultiAdd.au3`: 19
+- `Examples/_LO_TransparencyGradientMultiDelete.au3`: 19
 
-The comment is immediately followed by code whose API call directly performs the described action. The comment contributes no additional intent or explanation in these instances. Locations are listed in the appendix.
+### Form-control setup (165 occurrences)
 
-### `Execute the statement` — 62 instances
+The following call inserts/creates a control; the comment may help readers recognize setup for the operation under test.
+- `Examples/_LOCalc_DateStructCreate.au3`: 21, 25
+- `Examples/_LOCalc_DateStructModify.au3`: 21
+- `Examples/_LOCalc_FormConCheckBoxData.au3`: 25
+- `Examples/_LOCalc_FormConCheckBoxGeneral.au3`: 22
+- `Examples/_LOCalc_FormConCheckBoxState.au3`: 21
+- `Examples/_LOCalc_FormConComboBoxData.au3`: 45
+- `Examples/_LOCalc_FormConComboBoxGeneral.au3`: 23
+- `Examples/_LOCalc_FormConComboBoxValue.au3`: 22
+- `Examples/_LOCalc_FormConCurrencyFieldData.au3`: 21
+- `Examples/_LOCalc_FormConCurrencyFieldGeneral.au3`: 22
+- `Examples/_LOCalc_FormConCurrencyFieldValue.au3`: 21
+- `Examples/_LOCalc_FormConDateFieldData.au3`: 21
+- `Examples/_LOCalc_FormConDateFieldGeneral.au3`: 23
+- `Examples/_LOCalc_FormConDateFieldValue.au3`: 22
+- `Examples/_LOCalc_FormConDelete.au3`: 20
+- `Examples/_LOCalc_FormConEvents.au3`: 36
+- `Examples/_LOCalc_FormConFileSelFieldGeneral.au3`: 22
+- `Examples/_LOCalc_FormConFileSelFieldValue.au3`: 21
+- `Examples/_LOCalc_FormConFormattedFieldData.au3`: 25
+- `Examples/_LOCalc_FormConFormattedFieldGeneral.au3`: 23
+- `Examples/_LOCalc_FormConFormattedFieldValue.au3`: 21
+- `Examples/_LOCalc_FormConGetParent.au3`: 21
+- `Examples/_LOCalc_FormConGroupBoxGeneral.au3`: 22
+- `Examples/_LOCalc_FormConHiddenGeneral.au3`: 21
+- `Examples/_LOCalc_FormConImageButtonGeneral.au3`: 21
+- `Examples/_LOCalc_FormConImageControlData.au3`: 21
+- `Examples/_LOCalc_FormConImageControlGeneral.au3`: 21
+- `Examples/_LOCalc_FormConInsert.au3`: 20
+- `Examples/_LOCalc_FormConLabelGeneral.au3`: 22
+- `Examples/_LOCalc_FormConListBoxData.au3`: 46
+- `Examples/_LOCalc_FormConListBoxGeneral.au3`: 24
+- `Examples/_LOCalc_FormConListBoxGetCount.au3`: 22
+- `Examples/_LOCalc_FormConListBoxSelection.au3`: 22
+- `Examples/_LOCalc_FormConNavBarGeneral.au3`: 22
+- `Examples/_LOCalc_FormConNumericFieldData.au3`: 25
+- `Examples/_LOCalc_FormConNumericFieldGeneral.au3`: 22
+- `Examples/_LOCalc_FormConNumericFieldValue.au3`: 21
+- `Examples/_LOCalc_FormConOptionButtonData.au3`: 25
+- `Examples/_LOCalc_FormConOptionButtonGeneral.au3`: 22
+- `Examples/_LOCalc_FormConOptionButtonState.au3`: 21
+- `Examples/_LOCalc_FormConPatternFieldData.au3`: 21
+- `Examples/_LOCalc_FormConPatternFieldGeneral.au3`: 22
+- `Examples/_LOCalc_FormConPatternFieldValue.au3`: 21
+- `Examples/_LOCalc_FormConPosition.au3`: 25
+- `Examples/_LOCalc_FormConPushButtonGeneral.au3`: 22
+- `Examples/_LOCalc_FormConPushButtonState.au3`: 21
+- `Examples/_LOCalc_FormConScrollbarData.au3`: 25
+- `Examples/_LOCalc_FormConScrollbarGeneral.au3`: 21
+- `Examples/_LOCalc_FormConScrollbarValue.au3`: 21
+- `Examples/_LOCalc_FormConSize.au3`: 21
+- `Examples/_LOCalc_FormConSpinBtnData.au3`: 25
+- `Examples/_LOCalc_FormConSpinBtnGeneral.au3`: 21
+- `Examples/_LOCalc_FormConSpinBtnValue.au3`: 21
+- `Examples/_LOCalc_FormConTableConCheckBoxData.au3`: 21
+- `Examples/_LOCalc_FormConTableConCheckBoxGeneral.au3`: 22
+- `Examples/_LOCalc_FormConTableConColumnAdd.au3`: 20
+- `Examples/_LOCalc_FormConTableConColumnDelete.au3`: 20
+- `Examples/_LOCalc_FormConTableConColumnsGetList.au3`: 22
+- `Examples/_LOCalc_FormConTableConComboBoxData.au3`: 40
+- `Examples/_LOCalc_FormConTableConComboBoxGeneral.au3`: 23
+- `Examples/_LOCalc_FormConTableConCurrencyFieldData.au3`: 21
+- `Examples/_LOCalc_FormConTableConCurrencyFieldGeneral.au3`: 22
+- `Examples/_LOCalc_FormConTableConDateFieldData.au3`: 21
+- `Examples/_LOCalc_FormConTableConDateFieldGeneral.au3`: 23
+- `Examples/_LOCalc_FormConTableConFormattedFieldData.au3`: 21
+- `Examples/_LOCalc_FormConTableConFormattedFieldGeneral.au3`: 23
+- `Examples/_LOCalc_FormConTableConGeneral.au3`: 22
+- `Examples/_LOCalc_FormConTableConListBoxData.au3`: 42
+- `Examples/_LOCalc_FormConTableConListBoxGeneral.au3`: 24
+- `Examples/_LOCalc_FormConTableConNumericFieldData.au3`: 21
+- `Examples/_LOCalc_FormConTableConNumericFieldGeneral.au3`: 22
+- `Examples/_LOCalc_FormConTableConPatternFieldData.au3`: 21
+- `Examples/_LOCalc_FormConTableConPatternFieldGeneral.au3`: 22
+- `Examples/_LOCalc_FormConTableConTextBoxData.au3`: 21
+- `Examples/_LOCalc_FormConTableConTextBoxGeneral.au3`: 22
+- `Examples/_LOCalc_FormConTableConTimeFieldData.au3`: 21
+- `Examples/_LOCalc_FormConTableConTimeFieldGeneral.au3`: 23
+- `Examples/_LOCalc_FormConTextBoxCreateTextCursor.au3`: 21
+- `Examples/_LOCalc_FormConTextBoxData.au3`: 25
+- `Examples/_LOCalc_FormConTextBoxGeneral.au3`: 22
+- `Examples/_LOCalc_FormConTimeFieldData.au3`: 21
+- `Examples/_LOCalc_FormConTimeFieldGeneral.au3`: 23
+- `Examples/_LOCalc_FormConTimeFieldValue.au3`: 22
+- `Examples/_LOCalc_FormConsGetList.au3`: 22, 26, 30
+- `Examples/_LOWriter_FormConCheckBoxData.au3`: 17
+- `Examples/_LOWriter_FormConCheckBoxGeneral.au3`: 18
+- `Examples/_LOWriter_FormConCheckBoxState.au3`: 17
+- `Examples/_LOWriter_FormConComboBoxData.au3`: 17
+- `Examples/_LOWriter_FormConComboBoxGeneral.au3`: 19
+- `Examples/_LOWriter_FormConComboBoxValue.au3`: 18
+- `Examples/_LOWriter_FormConCurrencyFieldData.au3`: 17
+- `Examples/_LOWriter_FormConCurrencyFieldGeneral.au3`: 18
+- `Examples/_LOWriter_FormConCurrencyFieldValue.au3`: 17
+- `Examples/_LOWriter_FormConDateFieldData.au3`: 17
+- `Examples/_LOWriter_FormConDateFieldGeneral.au3`: 19
+- `Examples/_LOWriter_FormConDateFieldValue.au3`: 18
+- `Examples/_LOWriter_FormConDelete.au3`: 16
+- `Examples/_LOWriter_FormConEvents.au3`: 33
+- `Examples/_LOWriter_FormConFileSelFieldGeneral.au3`: 18
+- `Examples/_LOWriter_FormConFileSelFieldValue.au3`: 17
+- `Examples/_LOWriter_FormConFormattedFieldData.au3`: 17
+- `Examples/_LOWriter_FormConFormattedFieldGeneral.au3`: 19
+- `Examples/_LOWriter_FormConFormattedFieldValue.au3`: 17
+- `Examples/_LOWriter_FormConGetParent.au3`: 17
+- `Examples/_LOWriter_FormConGroupBoxGeneral.au3`: 18
+- `Examples/_LOWriter_FormConHiddenGeneral.au3`: 18
+- `Examples/_LOWriter_FormConImageButtonGeneral.au3`: 17
+- `Examples/_LOWriter_FormConImageControlData.au3`: 17
+- `Examples/_LOWriter_FormConImageControlGeneral.au3`: 17
+- `Examples/_LOWriter_FormConInsert.au3`: 16
+- `Examples/_LOWriter_FormConLabelGeneral.au3`: 18
+- `Examples/_LOWriter_FormConListBoxData.au3`: 19
+- `Examples/_LOWriter_FormConListBoxGeneral.au3`: 20
+- `Examples/_LOWriter_FormConListBoxGetCount.au3`: 18
+- `Examples/_LOWriter_FormConListBoxSelection.au3`: 18
+- `Examples/_LOWriter_FormConNavBarGeneral.au3`: 18
+- `Examples/_LOWriter_FormConNumericFieldData.au3`: 17
+- `Examples/_LOWriter_FormConNumericFieldGeneral.au3`: 18
+- `Examples/_LOWriter_FormConNumericFieldValue.au3`: 17
+- `Examples/_LOWriter_FormConOptionButtonData.au3`: 17
+- `Examples/_LOWriter_FormConOptionButtonGeneral.au3`: 18
+- `Examples/_LOWriter_FormConOptionButtonState.au3`: 17
+- `Examples/_LOWriter_FormConPatternFieldData.au3`: 17
+- `Examples/_LOWriter_FormConPatternFieldGeneral.au3`: 18
+- `Examples/_LOWriter_FormConPatternFieldValue.au3`: 17
+- `Examples/_LOWriter_FormConPosition.au3`: 17
+- `Examples/_LOWriter_FormConPushButtonGeneral.au3`: 18
+- `Examples/_LOWriter_FormConPushButtonState.au3`: 17
+- `Examples/_LOWriter_FormConSize.au3`: 17
+- `Examples/_LOWriter_FormConTableConCheckBoxData.au3`: 17
+- `Examples/_LOWriter_FormConTableConCheckBoxGeneral.au3`: 18
+- `Examples/_LOWriter_FormConTableConColumnAdd.au3`: 16
+- `Examples/_LOWriter_FormConTableConColumnDelete.au3`: 16
+- `Examples/_LOWriter_FormConTableConColumnsGetList.au3`: 18
+- `Examples/_LOWriter_FormConTableConComboBoxData.au3`: 17
+- `Examples/_LOWriter_FormConTableConComboBoxGeneral.au3`: 19
+- `Examples/_LOWriter_FormConTableConCurrencyFieldData.au3`: 17
+- `Examples/_LOWriter_FormConTableConCurrencyFieldGeneral.au3`: 18
+- `Examples/_LOWriter_FormConTableConDateFieldData.au3`: 17
+- `Examples/_LOWriter_FormConTableConDateFieldGeneral.au3`: 19
+- `Examples/_LOWriter_FormConTableConFormattedFieldData.au3`: 17
+- `Examples/_LOWriter_FormConTableConFormattedFieldGeneral.au3`: 19
+- `Examples/_LOWriter_FormConTableConGeneral.au3`: 18
+- `Examples/_LOWriter_FormConTableConListBoxData.au3`: 19
+- `Examples/_LOWriter_FormConTableConListBoxGeneral.au3`: 20
+- `Examples/_LOWriter_FormConTableConNumericFieldData.au3`: 17
+- `Examples/_LOWriter_FormConTableConNumericFieldGeneral.au3`: 18
+- `Examples/_LOWriter_FormConTableConPatternFieldData.au3`: 17
+- `Examples/_LOWriter_FormConTableConPatternFieldGeneral.au3`: 18
+- `Examples/_LOWriter_FormConTableConTextBoxData.au3`: 17
+- `Examples/_LOWriter_FormConTableConTextBoxGeneral.au3`: 18
+- `Examples/_LOWriter_FormConTableConTimeFieldData.au3`: 17
+- `Examples/_LOWriter_FormConTableConTimeFieldGeneral.au3`: 19
+- `Examples/_LOWriter_FormConTextBoxCreateTextCursor.au3`: 18
+- `Examples/_LOWriter_FormConTextBoxData.au3`: 17
+- `Examples/_LOWriter_FormConTextBoxGeneral.au3`: 18
+- `Examples/_LOWriter_FormConTimeFieldData.au3`: 17
+- `Examples/_LOWriter_FormConTimeFieldGeneral.au3`: 19
+- `Examples/_LOWriter_FormConTimeFieldValue.au3`: 18
+- `Examples/_LOWriter_FormConsGetList.au3`: 18, 22, 26
 
-The comment is immediately followed by code whose API call directly performs the described action. The comment contributes no additional intent or explanation in these instances. Locations are listed in the appendix.
+### Temporary unique filename (183 occurrences)
 
-### `Insert a Textbox` — 62 instances
+The `_TempFile` call is clear, but the comment conveys the collision-avoidance intent.
+- `Examples/_LOBase_DatabaseAutoCommit.au3`: 21
+- `Examples/_LOBase_DatabaseCommit.au3`: 20
+- `Examples/_LOBase_DatabaseGetDefaultQuote.au3`: 20
+- `Examples/_LOBase_DatabaseGetObjByDoc.au3`: 20
+- `Examples/_LOBase_DatabaseGetObjByURL.au3`: 20
+- `Examples/_LOBase_DatabaseMetaDataQuery.au3`: 20
+- `Examples/_LOBase_DatabaseName.au3`: 20
+- `Examples/_LOBase_DatabaseRegisteredAdd.au3`: 20
+- `Examples/_LOBase_DatabaseRegisteredGetNames.au3`: 21
+- `Examples/_LOBase_DatabaseRegisteredRemoveByName.au3`: 20
+- `Examples/_LOBase_DatabaseRollback.au3`: 20
+- `Examples/_LOBase_DateStructCreate.au3`: 21
+- `Examples/_LOBase_DateStructModify.au3`: 22
+- `Examples/_LOBase_DocEvents.au3`: 23
+- `Examples/_LOBase_DocGetPath.au3`: 20
+- `Examples/_LOBase_DocHasPath.au3`: 27
+- `Examples/_LOBase_DocSave.au3`: 22
+- `Examples/_LOBase_DocSaveAs.au3`: 23
+- `Examples/_LOBase_DocSaveCopy.au3`: 23
+- `Examples/_LOBase_DocSubComponentsClose.au3`: 20
+- `Examples/_LOBase_DocSubComponentsGetList.au3`: 21
+- `Examples/_LOBase_FontDescCreate.au3`: 21
+- `Examples/_LOBase_FontDescEdit.au3`: 22
+- `Examples/_LOBase_FontsGetNames.au3`: 21
+- `Examples/_LOBase_FormCopy.au3`: 21
+- `Examples/_LOBase_FormCreate.au3`: 21
+- `Examples/_LOBase_FormDelete.au3`: 21
+- `Examples/_LOBase_FormDocClose.au3`: 20
+- `Examples/_LOBase_FormDocConnect.au3`: 21
+- `Examples/_LOBase_FormDocGetName.au3`: 20
+- `Examples/_LOBase_FormDocIsModified.au3`: 21
+- `Examples/_LOBase_FormDocOpen.au3`: 20
+- `Examples/_LOBase_FormDocSave.au3`: 21
+- `Examples/_LOBase_FormDocVisible.au3`: 21
+- `Examples/_LOBase_FormExists.au3`: 21
+- `Examples/_LOBase_FormFolderCopy.au3`: 21
+- `Examples/_LOBase_FormFolderCreate.au3`: 21
+- `Examples/_LOBase_FormFolderDelete.au3`: 21
+- `Examples/_LOBase_FormFolderExists.au3`: 21
+- `Examples/_LOBase_FormFolderRename.au3`: 21
+- `Examples/_LOBase_FormFoldersGetCount.au3`: 21
+- `Examples/_LOBase_FormFoldersGetNames.au3`: 21
+- `Examples/_LOBase_FormRename.au3`: 21
+- `Examples/_LOBase_FormatKeyCreate.au3`: 21
+- `Examples/_LOBase_FormatKeyDelete.au3`: 21
+- `Examples/_LOBase_FormatKeyExists.au3`: 22
+- `Examples/_LOBase_FormatKeyGetStandard.au3`: 21
+- `Examples/_LOBase_FormatKeyGetString.au3`: 21
+- `Examples/_LOBase_FormatKeysGetList.au3`: 22
+- `Examples/_LOBase_FormsGetCount.au3`: 21
+- `Examples/_LOBase_FormsGetNames.au3`: 21
+- `Examples/_LOBase_QueriesGetCount.au3`: 21
+- `Examples/_LOBase_QueriesGetNames.au3`: 21
+- `Examples/_LOBase_QueryAddByName.au3`: 21
+- `Examples/_LOBase_QueryAddBySQL.au3`: 21
+- `Examples/_LOBase_QueryDelete.au3`: 21
+- `Examples/_LOBase_QueryDocClose.au3`: 20
+- `Examples/_LOBase_QueryDocConnect.au3`: 20
+- `Examples/_LOBase_QueryDocGetName.au3`: 20
+- `Examples/_LOBase_QueryDocGetRowSet.au3`: 20
+- `Examples/_LOBase_QueryDocOpenByName.au3`: 20
+- `Examples/_LOBase_QueryDocOpenByObject.au3`: 20
+- `Examples/_LOBase_QueryDocVisible.au3`: 21
+- `Examples/_LOBase_QueryExists.au3`: 21
+- `Examples/_LOBase_QueryFieldGetObjByIndex.au3`: 21
+- `Examples/_LOBase_QueryFieldGetObjByName.au3`: 21
+- `Examples/_LOBase_QueryFieldModify.au3`: 21
+- `Examples/_LOBase_QueryFieldsGetCount.au3`: 21
+- `Examples/_LOBase_QueryFieldsGetNames.au3`: 21
+- `Examples/_LOBase_QueryGetObjByIndex.au3`: 20
+- `Examples/_LOBase_QueryGetObjByName.au3`: 20
+- `Examples/_LOBase_QueryName.au3`: 20
+- `Examples/_LOBase_QuerySQLCommand.au3`: 20
+- `Examples/_LOBase_ReportConDelete.au3`: 21
+- `Examples/_LOBase_ReportConFormattedFieldData.au3`: 20
+- `Examples/_LOBase_ReportConFormattedFieldGeneral.au3`: 23
+- `Examples/_LOBase_ReportConImageConData.au3`: 20
+- `Examples/_LOBase_ReportConImageConGeneral.au3`: 21
+- `Examples/_LOBase_ReportConInsert.au3`: 20
+- `Examples/_LOBase_ReportConLabelGeneral.au3`: 22
+- `Examples/_LOBase_ReportConLineGeneral.au3`: 21
+- `Examples/_LOBase_ReportConPosition.au3`: 21
+- `Examples/_LOBase_ReportConSize.au3`: 21
+- `Examples/_LOBase_ReportConsGetList.au3`: 21
+- `Examples/_LOBase_ReportCopy.au3`: 21
+- `Examples/_LOBase_ReportCreate.au3`: 22
+- `Examples/_LOBase_ReportDelete.au3`: 21
+- `Examples/_LOBase_ReportDocClose.au3`: 20
+- `Examples/_LOBase_ReportDocConnect.au3`: 20
+- `Examples/_LOBase_ReportDocData.au3`: 21
+- `Examples/_LOBase_ReportDocDetail.au3`: 21
+- `Examples/_LOBase_ReportDocFooter.au3`: 21
+- `Examples/_LOBase_ReportDocGeneral.au3`: 21
+- `Examples/_LOBase_ReportDocGetName.au3`: 20
+- `Examples/_LOBase_ReportDocGroupAdd.au3`: 21
+- `Examples/_LOBase_ReportDocGroupDeleteByIndex.au3`: 20
+- `Examples/_LOBase_ReportDocGroupDeleteByObj.au3`: 20
+- `Examples/_LOBase_ReportDocGroupGetByIndex.au3`: 20
+- `Examples/_LOBase_ReportDocGroupsGetCount.au3`: 21
+- `Examples/_LOBase_ReportDocHeader.au3`: 21
+- `Examples/_LOBase_ReportDocIsModified.au3`: 21
+- `Examples/_LOBase_ReportDocOpen.au3`: 20
+- `Examples/_LOBase_ReportDocPageFooter.au3`: 21
+- `Examples/_LOBase_ReportDocPageHeader.au3`: 21
+- `Examples/_LOBase_ReportDocSave.au3`: 20
+- `Examples/_LOBase_ReportDocSectionGetObj.au3`: 21
+- `Examples/_LOBase_ReportDocVisible.au3`: 21
+- `Examples/_LOBase_ReportExists.au3`: 21
+- `Examples/_LOBase_ReportFolderCopy.au3`: 21
+- `Examples/_LOBase_ReportFolderCreate.au3`: 21
+- `Examples/_LOBase_ReportFolderDelete.au3`: 21
+- `Examples/_LOBase_ReportFolderExists.au3`: 21
+- `Examples/_LOBase_ReportFolderRename.au3`: 21
+- `Examples/_LOBase_ReportFoldersGetCount.au3`: 21
+- `Examples/_LOBase_ReportFoldersGetNames.au3`: 21
+- `Examples/_LOBase_ReportGroupFooter.au3`: 21
+- `Examples/_LOBase_ReportGroupHeader.au3`: 21
+- `Examples/_LOBase_ReportGroupPosition.au3`: 21
+- `Examples/_LOBase_ReportGroupSort.au3`: 21
+- `Examples/_LOBase_ReportRename.au3`: 21
+- `Examples/_LOBase_ReportsGetCount.au3`: 21
+- `Examples/_LOBase_ReportsGetNames.au3`: 21
+- `Examples/_LOBase_SQLResultColumnMetaDataQuery.au3`: 21
+- `Examples/_LOBase_SQLResultColumnsGetCount.au3`: 21
+- `Examples/_LOBase_SQLResultColumnsGetNames.au3`: 21
+- `Examples/_LOBase_SQLResultCursorMove.au3`: 21
+- `Examples/_LOBase_SQLResultCursorQuery.au3`: 20
+- `Examples/_LOBase_SQLResultRowModify.au3`: 22
+- `Examples/_LOBase_SQLResultRowQuery.au3`: 21
+- `Examples/_LOBase_SQLResultRowRead.au3`: 21
+- `Examples/_LOBase_SQLResultRowRefresh.au3`: 21
+- `Examples/_LOBase_SQLResultRowUpdate.au3`: 22
+- `Examples/_LOBase_SQLStatementCreate.au3`: 21
+- `Examples/_LOBase_SQLStatementExecuteQuery.au3`: 20
+- `Examples/_LOBase_SQLStatementExecuteUpdate.au3`: 21
+- `Examples/_LOBase_SQLStatementPreparedSetData.au3`: 21
+- `Examples/_LOBase_TableAdd.au3`: 20
+- `Examples/_LOBase_TableColAdd.au3`: 20
+- `Examples/_LOBase_TableColDefinition.au3`: 21
+- `Examples/_LOBase_TableColDelete.au3`: 21
+- `Examples/_LOBase_TableColGetObjByIndex.au3`: 22
+- `Examples/_LOBase_TableColGetObjByName.au3`: 21
+- `Examples/_LOBase_TableColProperties.au3`: 22
+- `Examples/_LOBase_TableColsGetCount.au3`: 21
+- `Examples/_LOBase_TableColsGetNames.au3`: 21
+- `Examples/_LOBase_TableDelete.au3`: 21
+- `Examples/_LOBase_TableDocClose.au3`: 20
+- `Examples/_LOBase_TableDocConnect.au3`: 20
+- `Examples/_LOBase_TableDocGetName.au3`: 20
+- `Examples/_LOBase_TableDocGetRowSet.au3`: 20
+- `Examples/_LOBase_TableDocOpenByName.au3`: 20
+- `Examples/_LOBase_TableDocOpenByObject.au3`: 20
+- `Examples/_LOBase_TableDocVisible.au3`: 21
+- `Examples/_LOBase_TableExists.au3`: 21
+- `Examples/_LOBase_TableGetObjByIndex.au3`: 21
+- `Examples/_LOBase_TableGetObjByName.au3`: 21
+- `Examples/_LOBase_TableIndexAdd.au3`: 22
+- `Examples/_LOBase_TableIndexDelete.au3`: 22
+- `Examples/_LOBase_TableIndexModify.au3`: 21
+- `Examples/_LOBase_TableIndexesGetCount.au3`: 22
+- `Examples/_LOBase_TableIndexesGetNames.au3`: 22
+- `Examples/_LOBase_TableName.au3`: 20
+- `Examples/_LOBase_TablePrimaryKey.au3`: 22
+- `Examples/_LOBase_TablesGetCount.au3`: 21
+- `Examples/_LOBase_TablesGetNames.au3`: 21
+- `Examples/_LOCalc_DocGetPath.au3`: 15
+- `Examples/_LOCalc_DocHasPath.au3`: 22
+- `Examples/_LOCalc_DocSaveAs.au3`: 18
+- `Examples/_LODraw_DocGetPath.au3`: 15
+- `Examples/_LODraw_DocHasPath.au3`: 22
+- `Examples/_LODraw_DocSaveAs.au3`: 18
+- `Examples/_LOImpress_DocGetPath.au3`: 15
+- `Examples/_LOImpress_DocHasPath.au3`: 22
+- `Examples/_LOImpress_DocSaveAs.au3`: 18
+- `Examples/_LOMath_DocGetPath.au3`: 15
+- `Examples/_LOMath_DocHasPath.au3`: 22
+- `Examples/_LOMath_DocSaveAs.au3`: 18
+- `Examples/_LOWriter_DocGetPath.au3`: 15
+- `Examples/_LOWriter_DocHasPath.au3`: 22
+- `Examples/_LOWriter_DocSaveAs.au3`: 18
+- `Examples/_LOWriter_FieldFileNameInsert.au3`: 15
+- `Examples/_LOWriter_FieldFileNameModify.au3`: 16
+- `Examples/_LO_DocConnect.au3`: 34
 
-The comment is immediately followed by code whose API call directly performs the described action. The comment contributes no additional intent or explanation in these instances. Locations are listed in the appendix.
+### File cleanup (168 occurrences)
 
-### `Insert a Column` — 46 instances
+The `FileDelete` call is obvious, but the comment marks cleanup/lifecycle behavior.
+- `Examples/_LOBase_DatabaseAutoCommit.au3`: 10
+- `Examples/_LOBase_DatabaseCommit.au3`: 10
+- `Examples/_LOBase_DatabaseGetDefaultQuote.au3`: 10
+- `Examples/_LOBase_DatabaseGetObjByDoc.au3`: 10
+- `Examples/_LOBase_DatabaseGetObjByURL.au3`: 10
+- `Examples/_LOBase_DatabaseMetaDataQuery.au3`: 10
+- `Examples/_LOBase_DatabaseName.au3`: 10
+- `Examples/_LOBase_DatabaseRegisteredAdd.au3`: 10
+- `Examples/_LOBase_DatabaseRegisteredGetNames.au3`: 10
+- `Examples/_LOBase_DatabaseRegisteredRemoveByName.au3`: 10
+- `Examples/_LOBase_DatabaseRollback.au3`: 10
+- `Examples/_LOBase_DateStructCreate.au3`: 10
+- `Examples/_LOBase_DateStructModify.au3`: 10
+- `Examples/_LOBase_DocEvents.au3`: 12
+- `Examples/_LOBase_DocGetPath.au3`: 10
+- `Examples/_LOBase_DocHasPath.au3`: 10
+- `Examples/_LOBase_DocOpen.au3`: 10
+- `Examples/_LOBase_DocSave.au3`: 10
+- `Examples/_LOBase_DocSaveAs.au3`: 10
+- `Examples/_LOBase_DocSaveCopy.au3`: 10, 13
+- `Examples/_LOBase_DocSubComponentsClose.au3`: 10
+- `Examples/_LOBase_DocSubComponentsGetList.au3`: 10
+- `Examples/_LOBase_FontDescCreate.au3`: 10
+- `Examples/_LOBase_FontDescEdit.au3`: 10
+- `Examples/_LOBase_FontsGetNames.au3`: 10
+- `Examples/_LOBase_FormCopy.au3`: 10
+- `Examples/_LOBase_FormCreate.au3`: 10
+- `Examples/_LOBase_FormDelete.au3`: 10
+- `Examples/_LOBase_FormDocClose.au3`: 10
+- `Examples/_LOBase_FormDocConnect.au3`: 10
+- `Examples/_LOBase_FormDocGetName.au3`: 10
+- `Examples/_LOBase_FormDocIsModified.au3`: 10
+- `Examples/_LOBase_FormDocOpen.au3`: 10
+- `Examples/_LOBase_FormDocSave.au3`: 11
+- `Examples/_LOBase_FormDocVisible.au3`: 10
+- `Examples/_LOBase_FormExists.au3`: 10
+- `Examples/_LOBase_FormFolderCopy.au3`: 10
+- `Examples/_LOBase_FormFolderCreate.au3`: 10
+- `Examples/_LOBase_FormFolderDelete.au3`: 10
+- `Examples/_LOBase_FormFolderExists.au3`: 10
+- `Examples/_LOBase_FormFolderRename.au3`: 10
+- `Examples/_LOBase_FormFoldersGetCount.au3`: 10
+- `Examples/_LOBase_FormFoldersGetNames.au3`: 10
+- `Examples/_LOBase_FormRename.au3`: 10
+- `Examples/_LOBase_FormatKeyCreate.au3`: 10
+- `Examples/_LOBase_FormatKeyDelete.au3`: 10
+- `Examples/_LOBase_FormatKeyExists.au3`: 10
+- `Examples/_LOBase_FormatKeyGetStandard.au3`: 10
+- `Examples/_LOBase_FormatKeyGetString.au3`: 10
+- `Examples/_LOBase_FormatKeysGetList.au3`: 10
+- `Examples/_LOBase_FormsGetCount.au3`: 10
+- `Examples/_LOBase_FormsGetNames.au3`: 10
+- `Examples/_LOBase_QueriesGetCount.au3`: 10
+- `Examples/_LOBase_QueriesGetNames.au3`: 10
+- `Examples/_LOBase_QueryAddByName.au3`: 10
+- `Examples/_LOBase_QueryAddBySQL.au3`: 10
+- `Examples/_LOBase_QueryDelete.au3`: 10
+- `Examples/_LOBase_QueryDocClose.au3`: 10
+- `Examples/_LOBase_QueryDocConnect.au3`: 10
+- `Examples/_LOBase_QueryDocGetName.au3`: 10
+- `Examples/_LOBase_QueryDocGetRowSet.au3`: 10
+- `Examples/_LOBase_QueryDocOpenByName.au3`: 10
+- `Examples/_LOBase_QueryDocOpenByObject.au3`: 10
+- `Examples/_LOBase_QueryDocVisible.au3`: 10
+- `Examples/_LOBase_QueryExists.au3`: 10
+- `Examples/_LOBase_QueryFieldGetObjByIndex.au3`: 10
+- `Examples/_LOBase_QueryFieldGetObjByName.au3`: 10
+- `Examples/_LOBase_QueryFieldModify.au3`: 10
+- `Examples/_LOBase_QueryFieldsGetCount.au3`: 10
+- `Examples/_LOBase_QueryFieldsGetNames.au3`: 10
+- `Examples/_LOBase_QueryGetObjByIndex.au3`: 10
+- `Examples/_LOBase_QueryGetObjByName.au3`: 10
+- `Examples/_LOBase_QueryName.au3`: 10
+- `Examples/_LOBase_QuerySQLCommand.au3`: 10
+- `Examples/_LOBase_ReportConDelete.au3`: 10
+- `Examples/_LOBase_ReportConFormattedFieldData.au3`: 10
+- `Examples/_LOBase_ReportConFormattedFieldGeneral.au3`: 10
+- `Examples/_LOBase_ReportConImageConData.au3`: 10
+- `Examples/_LOBase_ReportConImageConGeneral.au3`: 10
+- `Examples/_LOBase_ReportConInsert.au3`: 10
+- `Examples/_LOBase_ReportConLabelGeneral.au3`: 10
+- `Examples/_LOBase_ReportConLineGeneral.au3`: 10
+- `Examples/_LOBase_ReportConPosition.au3`: 10
+- `Examples/_LOBase_ReportConSize.au3`: 10
+- `Examples/_LOBase_ReportConsGetList.au3`: 10
+- `Examples/_LOBase_ReportCopy.au3`: 10
+- `Examples/_LOBase_ReportCreate.au3`: 10
+- `Examples/_LOBase_ReportDelete.au3`: 10
+- `Examples/_LOBase_ReportDocClose.au3`: 10
+- `Examples/_LOBase_ReportDocConnect.au3`: 10
+- `Examples/_LOBase_ReportDocData.au3`: 10
+- `Examples/_LOBase_ReportDocDetail.au3`: 10
+- `Examples/_LOBase_ReportDocFooter.au3`: 10
+- `Examples/_LOBase_ReportDocGeneral.au3`: 10
+- `Examples/_LOBase_ReportDocGetName.au3`: 10
+- `Examples/_LOBase_ReportDocGroupAdd.au3`: 10
+- `Examples/_LOBase_ReportDocGroupDeleteByIndex.au3`: 10
+- `Examples/_LOBase_ReportDocGroupDeleteByObj.au3`: 10
+- `Examples/_LOBase_ReportDocGroupGetByIndex.au3`: 10
+- `Examples/_LOBase_ReportDocGroupsGetCount.au3`: 10
+- `Examples/_LOBase_ReportDocHeader.au3`: 10
+- `Examples/_LOBase_ReportDocIsModified.au3`: 10
+- `Examples/_LOBase_ReportDocOpen.au3`: 10
+- `Examples/_LOBase_ReportDocPageFooter.au3`: 10
+- `Examples/_LOBase_ReportDocPageHeader.au3`: 10
+- `Examples/_LOBase_ReportDocSave.au3`: 10
+- `Examples/_LOBase_ReportDocSectionGetObj.au3`: 10
+- `Examples/_LOBase_ReportDocVisible.au3`: 10
+- `Examples/_LOBase_ReportExists.au3`: 10
+- `Examples/_LOBase_ReportFolderCopy.au3`: 10
+- `Examples/_LOBase_ReportFolderCreate.au3`: 10
+- `Examples/_LOBase_ReportFolderDelete.au3`: 10
+- `Examples/_LOBase_ReportFolderExists.au3`: 10
+- `Examples/_LOBase_ReportFolderRename.au3`: 10
+- `Examples/_LOBase_ReportFoldersGetCount.au3`: 10
+- `Examples/_LOBase_ReportFoldersGetNames.au3`: 10
+- `Examples/_LOBase_ReportGroupFooter.au3`: 10
+- `Examples/_LOBase_ReportGroupHeader.au3`: 10
+- `Examples/_LOBase_ReportGroupPosition.au3`: 10
+- `Examples/_LOBase_ReportGroupSort.au3`: 10
+- `Examples/_LOBase_ReportRename.au3`: 10
+- `Examples/_LOBase_ReportsGetCount.au3`: 10
+- `Examples/_LOBase_ReportsGetNames.au3`: 10
+- `Examples/_LOBase_SQLResultColumnMetaDataQuery.au3`: 10
+- `Examples/_LOBase_SQLResultColumnsGetCount.au3`: 10
+- `Examples/_LOBase_SQLResultColumnsGetNames.au3`: 10
+- `Examples/_LOBase_SQLResultCursorMove.au3`: 10
+- `Examples/_LOBase_SQLResultCursorQuery.au3`: 10
+- `Examples/_LOBase_SQLResultRowModify.au3`: 10
+- `Examples/_LOBase_SQLResultRowQuery.au3`: 10
+- `Examples/_LOBase_SQLResultRowRead.au3`: 10
+- `Examples/_LOBase_SQLResultRowRefresh.au3`: 10
+- `Examples/_LOBase_SQLResultRowUpdate.au3`: 10
+- `Examples/_LOBase_SQLStatementCreate.au3`: 10
+- `Examples/_LOBase_SQLStatementExecuteQuery.au3`: 10
+- `Examples/_LOBase_SQLStatementExecuteUpdate.au3`: 10
+- `Examples/_LOBase_SQLStatementPreparedSetData.au3`: 10
+- `Examples/_LOBase_TableAdd.au3`: 10
+- `Examples/_LOBase_TableColAdd.au3`: 10
+- `Examples/_LOBase_TableColDefinition.au3`: 10
+- `Examples/_LOBase_TableColDelete.au3`: 10
+- `Examples/_LOBase_TableColGetObjByIndex.au3`: 10
+- `Examples/_LOBase_TableColGetObjByName.au3`: 10
+- `Examples/_LOBase_TableColProperties.au3`: 10
+- `Examples/_LOBase_TableColsGetCount.au3`: 10
+- `Examples/_LOBase_TableColsGetNames.au3`: 10
+- `Examples/_LOBase_TableDelete.au3`: 10
+- `Examples/_LOBase_TableDocClose.au3`: 10
+- `Examples/_LOBase_TableDocConnect.au3`: 10
+- `Examples/_LOBase_TableDocGetName.au3`: 10
+- `Examples/_LOBase_TableDocGetRowSet.au3`: 10
+- `Examples/_LOBase_TableDocOpenByName.au3`: 10
+- `Examples/_LOBase_TableDocOpenByObject.au3`: 10
+- `Examples/_LOBase_TableDocVisible.au3`: 10
+- `Examples/_LOBase_TableExists.au3`: 10
+- `Examples/_LOBase_TableGetObjByIndex.au3`: 10
+- `Examples/_LOBase_TableGetObjByName.au3`: 10
+- `Examples/_LOBase_TableIndexAdd.au3`: 10
+- `Examples/_LOBase_TableIndexDelete.au3`: 10
+- `Examples/_LOBase_TableIndexModify.au3`: 10
+- `Examples/_LOBase_TableIndexesGetCount.au3`: 10
+- `Examples/_LOBase_TableIndexesGetNames.au3`: 10
+- `Examples/_LOBase_TableName.au3`: 10
+- `Examples/_LOBase_TablePrimaryKey.au3`: 10
+- `Examples/_LOBase_TablesGetCount.au3`: 10
+- `Examples/_LOBase_TablesGetNames.au3`: 10
+- `Examples/_LO_DocConnect.au3`: 14
 
-The comment is immediately followed by code whose API call directly performs the described action. The comment contributes no additional intent or explanation in these instances. Locations are listed in the appendix.
+### Connection cleanup (143 occurrences)
 
-## Similar comments intentionally not classified as pointless
-
-- `Retrieve the document view cursor to insert text with` appears 459 times in 458 files. Although it restates the getter, it also explains why the example obtains a view cursor; retain unless the setup is otherwise clear or the cursor is not used for text insertion.
-- `Create a unique file name` (183 instances), `Delete the file` (206), and `Close the connection` (143) document collision avoidance or resource cleanup; these are useful lifecycle cues despite naming familiar operations.
-- Comments describing returned array contents, units/conversions, exact sample values, or setup needed for a later demonstration were excluded.
-
-## Appendix: locations
-
-Line numbers refer to branch HEAD `a3ba583`. Each group lists every matching comment location as `Examples/path.au3:line` (comments are unchanged by this report).
-
-### Insert some text
-
-- `Examples/_LOCalc_CellStylesGetNames.au3`: 32, 71
-- `Examples/_LOCalc_CommentCreateTextCursor.au3`: 33
-- `Examples/_LOCalc_PageStylesGetNames.au3`: 28, 56
-- `Examples/_LOCalc_TextCursorIsCollapsed.au3`: 26
-- `Examples/_LOCalc_TextCursorMove.au3`: 25
-- `Examples/_LODraw_CursorCharEffect.au3`: 26
-- `Examples/_LODraw_CursorCharFont.au3`: 26
-- `Examples/_LODraw_CursorCharFontColor.au3`: 26
-- `Examples/_LODraw_CursorCharOverLine.au3`: 26
-- `Examples/_LODraw_CursorCharPosition.au3`: 26
-- `Examples/_LODraw_CursorCharScaling.au3`: 26
-- `Examples/_LODraw_CursorCharSpacing.au3`: 26
-- `Examples/_LODraw_CursorCharStrikeOut.au3`: 26
-- `Examples/_LODraw_CursorCharUnderLine.au3`: 26
-- `Examples/_LODraw_CursorGetString.au3`: 26
-- `Examples/_LODraw_CursorGoToRange.au3`: 25, 39
-- `Examples/_LODraw_CursorInsertString.au3`: 25, 37
-- `Examples/_LODraw_CursorIsCollapsed.au3`: 26
-- `Examples/_LODraw_CursorMove.au3`: 25, 29, 41, 51, 61, 79
-- `Examples/_LODraw_CursorParAlignment.au3`: 26
-- `Examples/_LODraw_CursorParIndent.au3`: 27
-- `Examples/_LODraw_CursorParSpacing.au3`: 27
-- `Examples/_LODraw_CursorParTabStopCreate.au3`: 26
-- `Examples/_LODraw_CursorParTabStopDelete.au3`: 27
-- `Examples/_LODraw_CursorParTabStopMod.au3`: 27
-- `Examples/_LODraw_CursorParTabStopsGetList.au3`: 28
-- `Examples/_LODraw_DocSave.au3`: 38
-- `Examples/_LODraw_FieldDateTimeInsert.au3`: 26, 38
-- `Examples/_LODraw_ShapeCharEffect.au3`: 26
-- `Examples/_LODraw_ShapeCharFont.au3`: 26
-- `Examples/_LODraw_ShapeCharFontColor.au3`: 26
-- `Examples/_LODraw_ShapeCharOverLine.au3`: 26
-- `Examples/_LODraw_ShapeCharPosition.au3`: 26
-- `Examples/_LODraw_ShapeCharScaling.au3`: 26
-- `Examples/_LODraw_ShapeCharSpacing.au3`: 26
-- `Examples/_LODraw_ShapeCharStrikeOut.au3`: 26
-- `Examples/_LODraw_ShapeCharUnderLine.au3`: 26
-- `Examples/_LODraw_ShapeCreateTextCursor.au3`: 27, 43
-- `Examples/_LODraw_ShapeParAlignment.au3`: 26
-- `Examples/_LODraw_ShapeParIndent.au3`: 27
-- `Examples/_LODraw_ShapeParSpacing.au3`: 27
-- `Examples/_LODraw_ShapeParTabStopCreate.au3`: 26
-- `Examples/_LODraw_ShapeParTabStopDelete.au3`: 27
-- `Examples/_LODraw_ShapeParTabStopMod.au3`: 27
-- `Examples/_LODraw_ShapeParTabStopsGetList.au3`: 28
-- `Examples/_LODraw_ShapePosition.au3`: 27
-- `Examples/_LODraw_ShapeStyleCharEffect.au3`: 30
-- `Examples/_LODraw_ShapeStyleCharFont.au3`: 30
-- `Examples/_LODraw_ShapeStyleCharFontColor.au3`: 30
-- `Examples/_LODraw_ShapeStyleCharOverLine.au3`: 30
-- `Examples/_LODraw_ShapeStyleCharStrikeOut.au3`: 30
-- `Examples/_LODraw_ShapeStyleCharUnderLine.au3`: 30
-- `Examples/_LODraw_ShapeStyleLineArrowStyles.au3`: 31
-- `Examples/_LODraw_ShapeStyleLineProperties.au3`: 31
-- `Examples/_LODraw_ShapeStyleParAlignment.au3`: 30
-- `Examples/_LODraw_ShapeStyleParIndent.au3`: 31
-- `Examples/_LODraw_ShapeStyleParSpacing.au3`: 31
-- `Examples/_LODraw_ShapeStyleParTabStopCreate.au3`: 30
-- `Examples/_LODraw_ShapeStyleParTabStopDelete.au3`: 31
-- `Examples/_LODraw_ShapeStyleParTabStopMod.au3`: 31
-- `Examples/_LODraw_ShapeStyleParTabStopsGetList.au3`: 32
-- `Examples/_LODraw_ShapeStyleTextAttrAnimation.au3`: 30
-- `Examples/_LODraw_ShapeStyleTextAttrFit.au3`: 30
-- `Examples/_LODraw_ShapeStyleTextAttrSettings.au3`: 30
-- `Examples/_LODraw_ShapeTextAttrAnimation.au3`: 26
-- `Examples/_LODraw_ShapeTextAttrColumns.au3`: 26
-- `Examples/_LODraw_ShapeTextAttrFit.au3`: 34
-- `Examples/_LODraw_ShapeTextAttrSettings.au3`: 26
-- `Examples/_LODraw_ShapesGetCount.au3`: 26
-- `Examples/_LODraw_ShapesGetList.au3`: 27
-- `Examples/_LODraw_TableCellCreateTextCursor.au3`: 29
-- `Examples/_LOImpress_CursorCharEffect.au3`: 34
-- `Examples/_LOImpress_CursorCharFont.au3`: 34
-- `Examples/_LOImpress_CursorCharFontColor.au3`: 34
-- `Examples/_LOImpress_CursorCharOverLine.au3`: 34
-- `Examples/_LOImpress_CursorCharPosition.au3`: 34
-- `Examples/_LOImpress_CursorCharScaling.au3`: 34
-- `Examples/_LOImpress_CursorCharSpacing.au3`: 34
-- `Examples/_LOImpress_CursorCharStrikeOut.au3`: 34
-- `Examples/_LOImpress_CursorCharUnderLine.au3`: 34
-- `Examples/_LOImpress_CursorGetString.au3`: 34
-- `Examples/_LOImpress_CursorGoToRange.au3`: 33, 47
-- `Examples/_LOImpress_CursorInsertString.au3`: 29, 41
-- `Examples/_LOImpress_CursorIsCollapsed.au3`: 34
-- `Examples/_LOImpress_CursorMove.au3`: 33, 37, 49, 59, 69, 87
-- `Examples/_LOImpress_CursorParAlignment.au3`: 34
-- `Examples/_LOImpress_CursorParIndent.au3`: 35
-- `Examples/_LOImpress_CursorParSpacing.au3`: 35
-- `Examples/_LOImpress_CursorParTabStopCreate.au3`: 34
-- `Examples/_LOImpress_CursorParTabStopDelete.au3`: 35
-- `Examples/_LOImpress_CursorParTabStopMod.au3`: 35
-- `Examples/_LOImpress_CursorParTabStopsGetList.au3`: 36
-- `Examples/_LOImpress_DocSave.au3`: 42, 54
-- `Examples/_LOImpress_FieldDateTimeInsert.au3`: 30, 42
-- `Examples/_LOImpress_ShapeCharEffect.au3`: 34
-- `Examples/_LOImpress_ShapeCharFont.au3`: 34
-- `Examples/_LOImpress_ShapeCharFontColor.au3`: 34
-- `Examples/_LOImpress_ShapeCharOverLine.au3`: 34
-- `Examples/_LOImpress_ShapeCharPosition.au3`: 34
-- `Examples/_LOImpress_ShapeCharScaling.au3`: 34
-- `Examples/_LOImpress_ShapeCharSpacing.au3`: 34
-- `Examples/_LOImpress_ShapeCharStrikeOut.au3`: 34
-- `Examples/_LOImpress_ShapeCharUnderLine.au3`: 34
-- `Examples/_LOImpress_ShapeCreateTextCursor.au3`: 35, 51
-- `Examples/_LOImpress_ShapeParAlignment.au3`: 34
-- `Examples/_LOImpress_ShapeParIndent.au3`: 35
-- `Examples/_LOImpress_ShapeParSpacing.au3`: 35
-- `Examples/_LOImpress_ShapeParTabStopCreate.au3`: 34
-- `Examples/_LOImpress_ShapeParTabStopDelete.au3`: 35
-- `Examples/_LOImpress_ShapeParTabStopMod.au3`: 34
-- `Examples/_LOImpress_ShapeParTabStopsGetList.au3`: 36
-- `Examples/_LOImpress_ShapePresStyleCharEffect.au3`: 37
-- `Examples/_LOImpress_ShapePresStyleCharFont.au3`: 37
-- `Examples/_LOImpress_ShapePresStyleCharFontColor.au3`: 37
-- `Examples/_LOImpress_ShapePresStyleCharOverLine.au3`: 37
-- `Examples/_LOImpress_ShapePresStyleCharStrikeOut.au3`: 37
-- `Examples/_LOImpress_ShapePresStyleCharUnderLine.au3`: 37
-- `Examples/_LOImpress_ShapePresStyleLineArrowStyles.au3`: 38
-- `Examples/_LOImpress_ShapePresStyleLineProperties.au3`: 38
-- `Examples/_LOImpress_ShapePresStyleParAlignment.au3`: 37
-- `Examples/_LOImpress_ShapePresStyleParIndent.au3`: 38
-- `Examples/_LOImpress_ShapePresStyleParSpacing.au3`: 38
-- `Examples/_LOImpress_ShapePresStyleParTabStopCreate.au3`: 38
-- `Examples/_LOImpress_ShapePresStyleParTabStopDelete.au3`: 39
-- `Examples/_LOImpress_ShapePresStyleParTabStopMod.au3`: 38
-- `Examples/_LOImpress_ShapePresStyleParTabStopsGetList.au3`: 40
-- `Examples/_LOImpress_ShapePresStyleTextAttrFit.au3`: 38
-- `Examples/_LOImpress_ShapePresStyleTextAttrSettings.au3`: 38
-- `Examples/_LOImpress_ShapeStyleCharEffect.au3`: 34
-- `Examples/_LOImpress_ShapeStyleCharFont.au3`: 34
-- `Examples/_LOImpress_ShapeStyleCharFontColor.au3`: 34
-- `Examples/_LOImpress_ShapeStyleCharOverLine.au3`: 34
-- `Examples/_LOImpress_ShapeStyleCharStrikeOut.au3`: 34
-- `Examples/_LOImpress_ShapeStyleCharUnderLine.au3`: 34
-- `Examples/_LOImpress_ShapeStyleLineArrowStyles.au3`: 35
-- `Examples/_LOImpress_ShapeStyleLineProperties.au3`: 35
-- `Examples/_LOImpress_ShapeStyleParAlignment.au3`: 34
-- `Examples/_LOImpress_ShapeStyleParIndent.au3`: 35
-- `Examples/_LOImpress_ShapeStyleParSpacing.au3`: 35
-- `Examples/_LOImpress_ShapeStyleParTabStopCreate.au3`: 34
-- `Examples/_LOImpress_ShapeStyleParTabStopDelete.au3`: 35
-- `Examples/_LOImpress_ShapeStyleParTabStopMod.au3`: 35
-- `Examples/_LOImpress_ShapeStyleParTabStopsGetList.au3`: 36
-- `Examples/_LOImpress_ShapeStyleTextAttrAnimation.au3`: 34
-- `Examples/_LOImpress_ShapeStyleTextAttrFit.au3`: 34
-- `Examples/_LOImpress_ShapeStyleTextAttrSettings.au3`: 34
-- `Examples/_LOImpress_ShapeTextAttrColumns.au3`: 30
-- `Examples/_LOImpress_ShapeTextAttrFit.au3`: 38
-- `Examples/_LOImpress_ShapeTextAttrSettings.au3`: 30
-- `Examples/_LOImpress_TableCellCreateTextCursor.au3`: 33
-- `Examples/_LOWriter_CharStylesGetNames.au3`: 29, 64
-- `Examples/_LOWriter_CursorCreateTextCursor.au3`: 17
-- `Examples/_LOWriter_CursorGetStatus.au3`: 19
-- `Examples/_LOWriter_CursorGetStatus[2].au3`: 18
-- `Examples/_LOWriter_CursorHyperlink.au3`: 19
-- `Examples/_LOWriter_CursorMove.au3`: 17
-- `Examples/_LOWriter_CursorParObjCopy.au3`: 18
-- `Examples/_LOWriter_CursorParObjCreateList.au3`: 18
-- `Examples/_LOWriter_CursorParObjDelete.au3`: 18
-- `Examples/_LOWriter_CursorParObjPaste.au3`: 18
-- `Examples/_LOWriter_CursorParObjSectionsGet.au3`: 19
-- `Examples/_LOWriter_CursorViewCursorGetPosition.au3`: 18
-- `Examples/_LOWriter_DateFormatKeysGetList.au3`: 28
-- `Examples/_LOWriter_DirFrmtGetCurStyles.au3`: 18
-- `Examples/_LOWriter_DirFrmtGetCurStyles[2].au3`: 19
-- `Examples/_LOWriter_DocConvertTextToTable.au3`: 17
-- `Examples/_LOWriter_DocExecuteDispatch.au3`: 20
-- `Examples/_LOWriter_DocGetCounts.au3`: 18
-- `Examples/_LOWriter_DocRedo.au3`: 17, 21
-- `Examples/_LOWriter_DocRedoCurActionTitle.au3`: 18, 22
-- `Examples/_LOWriter_DocRedoGetAllActionTitles.au3`: 19, 23
-- `Examples/_LOWriter_DocRedoIsPossible.au3`: 17, 21
-- `Examples/_LOWriter_DocSave.au3`: 30
-- `Examples/_LOWriter_DocSelection.au3`: 17
-- `Examples/_LOWriter_DocUndo.au3`: 17, 21
-- `Examples/_LOWriter_DocUndoCurActionTitle.au3`: 18, 22
-- `Examples/_LOWriter_DocUndoGetAllActionTitles.au3`: 19, 23
-- `Examples/_LOWriter_DocUndoIsPossible.au3`: 17, 21
-- `Examples/_LOWriter_EndnoteCreateTextCursor.au3`: 17
-- `Examples/_LOWriter_EndnoteDelete.au3`: 17
-- `Examples/_LOWriter_EndnoteGetAnchor.au3`: 17
-- `Examples/_LOWriter_EndnoteInsert.au3`: 17
-- `Examples/_LOWriter_EndnoteModifyAnchor.au3`: 18
-- `Examples/_LOWriter_EndnoteSettingsAutoNumber.au3`: 18
-- `Examples/_LOWriter_EndnoteSettingsStyles.au3`: 18
-- `Examples/_LOWriter_EndnotesGetList.au3`: 18
-- `Examples/_LOWriter_FieldAuthorInsert.au3`: 17
-- `Examples/_LOWriter_FieldAuthorModify.au3`: 18
-- `Examples/_LOWriter_FieldBookmarkDelete.au3`: 17
-- `Examples/_LOWriter_FieldBookmarkExists.au3`: 17
-- `Examples/_LOWriter_FieldBookmarkGetAnchor.au3`: 17, 35
-- `Examples/_LOWriter_FieldBookmarkGetObjByName.au3`: 18, 34, 43
-- `Examples/_LOWriter_FieldBookmarkInsert.au3`: 18, 30, 35
-- `Examples/_LOWriter_FieldBookmarkModify.au3`: 18, 30, 39
-- `Examples/_LOWriter_FieldBookmarksGetNames.au3`: 18, 42, 51
-- `Examples/_LOWriter_FieldChapterInsert.au3`: 17
-- `Examples/_LOWriter_FieldChapterModify.au3`: 18
-- `Examples/_LOWriter_FieldCombCharInsert.au3`: 17
-- `Examples/_LOWriter_FieldCombCharModify.au3`: 18
-- `Examples/_LOWriter_FieldCommentInsert.au3`: 18
-- `Examples/_LOWriter_FieldCommentModify.au3`: 20
-- `Examples/_LOWriter_FieldCondTextInsert.au3`: 17
-- `Examples/_LOWriter_FieldCondTextModify.au3`: 18
-- `Examples/_LOWriter_FieldCurrentDisplayGet.au3`: 18, 26, 34, 48
-- `Examples/_LOWriter_FieldDateTimeInsert.au3`: 19
-- `Examples/_LOWriter_FieldDateTimeModify.au3`: 21
-- `Examples/_LOWriter_FieldDelete.au3`: 17
-- `Examples/_LOWriter_FieldDelete[2].au3`: 26
-- `Examples/_LOWriter_FieldDocInfoCommentsInsert.au3`: 17
-- `Examples/_LOWriter_FieldDocInfoCommentsModify.au3`: 18
-- `Examples/_LOWriter_FieldDocInfoCreateAuthInsert.au3`: 17
-- `Examples/_LOWriter_FieldDocInfoCreateAuthModify.au3`: 18
-- `Examples/_LOWriter_FieldDocInfoCreateDateTimeInsert.au3`: 19
-- `Examples/_LOWriter_FieldDocInfoCreateDateTimeModify.au3`: 28
-- `Examples/_LOWriter_FieldDocInfoEditTimeInsert.au3`: 18
-- `Examples/_LOWriter_FieldDocInfoEditTimeModify.au3`: 19
-- `Examples/_LOWriter_FieldDocInfoKeywordsInsert.au3`: 17
-- `Examples/_LOWriter_FieldDocInfoKeywordsModify.au3`: 19
-- `Examples/_LOWriter_FieldDocInfoModAuthInsert.au3`: 17
-- `Examples/_LOWriter_FieldDocInfoModAuthModify.au3`: 19
-- `Examples/_LOWriter_FieldDocInfoModDateTimeInsert.au3`: 19
-- `Examples/_LOWriter_FieldDocInfoModDateTimeModify.au3`: 28
-- `Examples/_LOWriter_FieldDocInfoPrintAuthInsert.au3`: 17
-- `Examples/_LOWriter_FieldDocInfoPrintAuthModify.au3`: 27
-- `Examples/_LOWriter_FieldDocInfoPrintDateTimeInsert.au3`: 19
-- `Examples/_LOWriter_FieldDocInfoPrintDateTimeModify.au3`: 28
-- `Examples/_LOWriter_FieldDocInfoRevNumInsert.au3`: 17
-- `Examples/_LOWriter_FieldDocInfoRevNumModify.au3`: 18
-- `Examples/_LOWriter_FieldDocInfoSubjectInsert.au3`: 17
-- `Examples/_LOWriter_FieldDocInfoSubjectModify.au3`: 18
-- `Examples/_LOWriter_FieldDocInfoTitleInsert.au3`: 17
-- `Examples/_LOWriter_FieldDocInfoTitleModify.au3`: 18
-- `Examples/_LOWriter_FieldFileNameInsert.au3`: 26
-- `Examples/_LOWriter_FieldFileNameModify.au3`: 27
-- `Examples/_LOWriter_FieldFuncHiddenParInsert.au3`: 17, 25
-- `Examples/_LOWriter_FieldFuncHiddenParModify.au3`: 19, 27
-- `Examples/_LOWriter_FieldFuncHiddenTextInsert.au3`: 17, 25
-- `Examples/_LOWriter_FieldFuncHiddenTextModify.au3`: 19, 27
-- `Examples/_LOWriter_FieldFuncInputInsert.au3`: 17
-- `Examples/_LOWriter_FieldFuncInputModify.au3`: 18
-- `Examples/_LOWriter_FieldFuncPlaceholderInsert.au3`: 17
-- `Examples/_LOWriter_FieldFuncPlaceholderModify.au3`: 18
-- `Examples/_LOWriter_FieldGetAnchor.au3`: 17, 34
-- `Examples/_LOWriter_FieldInputListInsert.au3`: 18
-- `Examples/_LOWriter_FieldInputListModify.au3`: 20
-- `Examples/_LOWriter_FieldMacroInsert.au3`: 31
-- `Examples/_LOWriter_FieldMacroModify.au3`: 35
-- `Examples/_LOWriter_FieldPageNumberInsert.au3`: 17
-- `Examples/_LOWriter_FieldPageNumberModify.au3`: 25
-- `Examples/_LOWriter_FieldRefBookMarkInsert.au3`: 17, 25
-- `Examples/_LOWriter_FieldRefBookMarkModify.au3`: 18, 26
-- `Examples/_LOWriter_FieldRefEndnoteInsert.au3`: 17, 25
-- `Examples/_LOWriter_FieldRefEndnoteModify.au3`: 18, 26
-- `Examples/_LOWriter_FieldRefFootnoteInsert.au3`: 17, 25
-- `Examples/_LOWriter_FieldRefFootnoteModify.au3`: 18, 26
-- `Examples/_LOWriter_FieldRefGetType.au3`: 17, 25
-- `Examples/_LOWriter_FieldRefInsert.au3`: 17, 25, 33, 45
-- `Examples/_LOWriter_FieldRefMarkDelete.au3`: 18, 26, 34
-- `Examples/_LOWriter_FieldRefMarkGetAnchor.au3`: 17, 25, 33, 55
-- `Examples/_LOWriter_FieldRefMarkSet.au3`: 18, 26, 34
-- `Examples/_LOWriter_FieldRefMarksGetNames.au3`: 18, 26, 34
-- `Examples/_LOWriter_FieldRefModify.au3`: 18, 26, 35, 43
-- `Examples/_LOWriter_FieldSenderInsert.au3`: 17
-- `Examples/_LOWriter_FieldSenderModify.au3`: 18
-- `Examples/_LOWriter_FieldSetVarInsert.au3`: 25, 37
-- `Examples/_LOWriter_FieldSetVarMasterFieldsGetList.au3`: 26
-- `Examples/_LOWriter_FieldSetVarModify.au3`: 26
-- `Examples/_LOWriter_FieldShowVarInsert.au3`: 25
-- `Examples/_LOWriter_FieldShowVarModify.au3`: 26
-- `Examples/_LOWriter_FieldStatCountInsert.au3`: 17, 26
-- `Examples/_LOWriter_FieldStatCountModify.au3`: 18
-- `Examples/_LOWriter_FieldStatTemplateInsert.au3`: 21
-- `Examples/_LOWriter_FieldStatTemplateModify.au3`: 22
-- `Examples/_LOWriter_FieldUpdate.au3`: 19
-- `Examples/_LOWriter_FieldVarSetPageInsert.au3`: 17
-- `Examples/_LOWriter_FieldVarSetPageModify.au3`: 18
-- `Examples/_LOWriter_FieldVarShowPageInsert.au3`: 17
-- `Examples/_LOWriter_FieldVarShowPageModify.au3`: 18
-- `Examples/_LOWriter_FieldsAdvGetList.au3`: 21, 42, 55, 67, 79, 94
-- `Examples/_LOWriter_FieldsDocInfoGetList.au3`: 21, 42, 55, 67, 79, 91
-- `Examples/_LOWriter_FieldsGetList.au3`: 21, 42, 55, 67
-- `Examples/_LOWriter_FootnoteCreateTextCursor.au3`: 17
-- `Examples/_LOWriter_FootnoteDelete.au3`: 17
-- `Examples/_LOWriter_FootnoteGetAnchor.au3`: 17
-- `Examples/_LOWriter_FootnoteInsert.au3`: 17
-- `Examples/_LOWriter_FootnoteModifyAnchor.au3`: 18
-- `Examples/_LOWriter_FootnoteSettingsAutoNumber.au3`: 18
-- `Examples/_LOWriter_FootnoteSettingsContinuation.au3`: 18
-- `Examples/_LOWriter_FootnoteSettingsStyles.au3`: 18
-- `Examples/_LOWriter_FootnotesGetList.au3`: 18
-- `Examples/_LOWriter_FormatKeyExists.au3`: 54
-- `Examples/_LOWriter_FormatKeysGetList.au3`: 32
-- `Examples/_LOWriter_FrameCreateTextCursor.au3`: 25
-- `Examples/_LOWriter_FrameStylesGetNames.au3`: 41, 80, 121
-- `Examples/_LOWriter_FramesGetNames.au3`: 26
-- `Examples/_LOWriter_ImagesGetNames.au3`: 27
-- `Examples/_LOWriter_NumStyleCustomize.au3`: 26, 34, 42
-- `Examples/_LOWriter_NumStylePosition.au3`: 27
-- `Examples/_LOWriter_NumStyleSetLevel.au3`: 23, 31, 39, 47, 55, 61, 69, 77, 85, 93, 101
-- `Examples/_LOWriter_NumStyleSetLevel[2].au3`: 22, 26, 30, 34, 38, 42, 46, 50, 54, 58
-- `Examples/_LOWriter_NumStylesGetNames.au3`: 29, 68
-- `Examples/_LOWriter_PageStylesGetNames.au3`: 29, 72
-- `Examples/_LOWriter_ParStylesGetNames.au3`: 29, 64
-- `Examples/_LOWriter_TableCellsGetNames.au3`: 26
-- `Examples/_LOWriter_TableMargin.au3`: 35
-- `Examples/_LOWriter_TablesGetNames.au3`: 34
-
-### Insert data into the statement
-
-- `Examples/_LOBase_FontsGetNames.au3`: 50, 54, 58, 62
-- `Examples/_LOBase_FormatKeysGetList.au3`: 68, 72, 76
-- `Examples/_LOBase_SQLResultColumnMetaDataQuery.au3`: 123, 127, 131, 135, 143, 147, 155, 159, 163, 167, 175, 179, 187, 191, 195, 199, 207, 211, 219, 223, 227, 231, 239, 243, 251, 255, 259, 263, 271, 275
-- `Examples/_LOBase_SQLResultColumnsGetCount.au3`: 114, 118, 122, 126, 134, 138, 146, 150, 154, 158, 166, 170, 178, 182, 186, 190, 198, 202, 210, 214, 218, 222, 230, 234, 242, 246, 250, 254, 262, 266
-- `Examples/_LOBase_SQLResultColumnsGetNames.au3`: 118, 122, 126, 130, 138, 142, 150, 154, 158, 162, 170, 174, 182, 186, 190, 194, 202, 206, 214, 218, 222, 226, 234, 238, 246, 250, 254, 258, 266, 270
-- `Examples/_LOBase_SQLResultCursorMove.au3`: 157, 161, 165, 169, 177, 181, 189, 193, 197, 201, 209, 213, 221, 225, 229, 233, 241, 245, 253, 257, 261, 265, 273, 277, 285, 289, 293, 297, 305, 309
-- `Examples/_LOBase_SQLResultCursorQuery.au3`: 127, 131, 135, 139, 147, 151, 159, 163, 167, 171, 179, 183, 191, 195, 199, 203, 211, 215, 223, 227, 231, 235, 243, 247, 255, 259, 263, 267, 275, 279
-- `Examples/_LOBase_SQLResultRowModify.au3`: 200, 204, 208, 212, 220, 224, 232, 236, 240, 244, 252, 256, 264, 268, 272, 276, 284, 288, 296, 300, 304, 308, 316, 320, 328, 332, 336, 340, 348, 352
-- `Examples/_LOBase_SQLResultRowQuery.au3`: 137, 141, 145, 149, 157, 161, 169, 173, 177, 181, 189, 193, 201, 205, 209, 213, 221, 225, 233, 237, 241, 245, 253, 257, 265, 269, 273, 277, 285, 289
-- `Examples/_LOBase_SQLResultRowRead.au3`: 126, 130, 134, 138, 146, 150, 158, 162, 166, 170, 178, 182, 190, 194, 198, 202, 210, 214, 222, 226, 230, 234, 242, 246, 254, 258, 262, 266, 274, 278
-- `Examples/_LOBase_SQLResultRowRefresh.au3`: 137, 141, 145, 149, 157, 161, 169, 173, 177, 181, 189, 193, 201, 205, 209, 213, 221, 225, 233, 237, 241, 245, 253, 257, 265, 269, 273, 277, 285, 289
-- `Examples/_LOBase_SQLResultRowUpdate.au3`: 246, 250, 254, 258, 266, 270, 278, 282, 286, 290, 298, 302, 310, 314, 318, 322, 330, 334, 342, 346, 350, 354, 362, 366, 374, 378, 382, 386, 394, 398
-- `Examples/_LOBase_SQLStatementCreate.au3`: 39, 43, 47, 55
-- `Examples/_LOBase_SQLStatementExecuteQuery.au3`: 124, 128, 132, 140, 148, 152, 156, 164, 172, 176, 180, 188
-- `Examples/_LOBase_SQLStatementExecuteUpdate.au3`: 119, 123, 127, 135, 143, 147, 151, 159, 167, 171, 175, 183
-- `Examples/_LOBase_SQLStatementPreparedSetData.au3`: 39, 43, 47, 55, 63, 67, 71, 79, 87, 91, 95, 103
-
-### Execute the statement
-
-- `Examples/_LOBase_FontsGetNames.au3`: 66
-- `Examples/_LOBase_FormatKeysGetList.au3`: 80
-- `Examples/_LOBase_SQLResultColumnMetaDataQuery.au3`: 151, 183, 215, 247, 279
-- `Examples/_LOBase_SQLResultColumnsGetCount.au3`: 142, 174, 206, 238, 270
-- `Examples/_LOBase_SQLResultColumnsGetNames.au3`: 146, 178, 210, 242, 274
-- `Examples/_LOBase_SQLResultCursorMove.au3`: 185, 217, 249, 281, 313
-- `Examples/_LOBase_SQLResultCursorQuery.au3`: 155, 187, 219, 251, 283
-- `Examples/_LOBase_SQLResultRowModify.au3`: 228, 260, 292, 324, 356
-- `Examples/_LOBase_SQLResultRowQuery.au3`: 165, 197, 229, 261, 293
-- `Examples/_LOBase_SQLResultRowRead.au3`: 154, 186, 218, 250, 282
-- `Examples/_LOBase_SQLResultRowRefresh.au3`: 165, 197, 229, 261, 293
-- `Examples/_LOBase_SQLResultRowUpdate.au3`: 274, 306, 338, 370, 402
-- `Examples/_LOBase_SQLStatementCreate.au3`: 59
-- `Examples/_LOBase_SQLStatementExecuteQuery.au3`: 144, 168, 192
-- `Examples/_LOBase_SQLStatementExecuteUpdate.au3`: 139, 163, 187
-- `Examples/_LOBase_SQLStatementPreparedSetData.au3`: 59, 83, 107
-
-### Insert a Textbox
-
-- `Examples/_LODraw_CursorCharEffect.au3`: 18
-- `Examples/_LODraw_CursorCharFont.au3`: 18
-- `Examples/_LODraw_CursorCharFontColor.au3`: 18
-- `Examples/_LODraw_CursorCharOverLine.au3`: 18
-- `Examples/_LODraw_CursorCharPosition.au3`: 18
-- `Examples/_LODraw_CursorCharScaling.au3`: 18
-- `Examples/_LODraw_CursorCharSpacing.au3`: 18
-- `Examples/_LODraw_CursorCharStrikeOut.au3`: 18
-- `Examples/_LODraw_CursorCharUnderLine.au3`: 18
-- `Examples/_LODraw_CursorGetString.au3`: 18
-- `Examples/_LODraw_CursorGoToRange.au3`: 17
-- `Examples/_LODraw_CursorInsertString.au3`: 17
-- `Examples/_LODraw_CursorIsCollapsed.au3`: 18
-- `Examples/_LODraw_CursorMove.au3`: 17
-- `Examples/_LODraw_CursorParAlignment.au3`: 18
-- `Examples/_LODraw_CursorParIndent.au3`: 19
-- `Examples/_LODraw_CursorParSpacing.au3`: 19
-- `Examples/_LODraw_CursorParTabStopCreate.au3`: 18
-- `Examples/_LODraw_CursorParTabStopDelete.au3`: 19
-- `Examples/_LODraw_CursorParTabStopMod.au3`: 19
-- `Examples/_LODraw_CursorParTabStopsGetList.au3`: 20
-- `Examples/_LODraw_DocSave.au3`: 30
-- `Examples/_LODraw_ShapeAreaColor.au3`: 18
-- `Examples/_LODraw_ShapeAreaGradient.au3`: 43
-- `Examples/_LODraw_ShapeCharEffect.au3`: 18
-- `Examples/_LODraw_ShapeCharFont.au3`: 18
-- `Examples/_LODraw_ShapeCharFontColor.au3`: 18
-- `Examples/_LODraw_ShapeCharOverLine.au3`: 18
-- `Examples/_LODraw_ShapeCharPosition.au3`: 18
-- `Examples/_LODraw_ShapeCharScaling.au3`: 18
-- `Examples/_LODraw_ShapeCharSpacing.au3`: 18
-- `Examples/_LODraw_ShapeCharStrikeOut.au3`: 18
-- `Examples/_LODraw_ShapeCharUnderLine.au3`: 18
-- `Examples/_LODraw_ShapeCreateTextCursor.au3`: 19
-- `Examples/_LODraw_ShapeGroupAdd.au3`: 19
-- `Examples/_LODraw_ShapeGroupCreate.au3`: 18
-- `Examples/_LODraw_ShapeGroupDelete.au3`: 18
-- `Examples/_LODraw_ShapeGroupRemove.au3`: 20
-- `Examples/_LODraw_ShapeGroupShapeGetObjByIndex.au3`: 19
-- `Examples/_LODraw_ShapeGroupShapesGetCount.au3`: 19
-- `Examples/_LODraw_ShapeGroupShapesGetList.au3`: 21
-- `Examples/_LODraw_ShapeParAlignment.au3`: 18
-- `Examples/_LODraw_ShapeParIndent.au3`: 19
-- `Examples/_LODraw_ShapeParSpacing.au3`: 19
-- `Examples/_LODraw_ShapeParTabStopCreate.au3`: 18
-- `Examples/_LODraw_ShapeParTabStopDelete.au3`: 19
-- `Examples/_LODraw_ShapeParTabStopMod.au3`: 19
-- `Examples/_LODraw_ShapeParTabStopsGetList.au3`: 20
-- `Examples/_LODraw_ShapePosition.au3`: 19
-- `Examples/_LODraw_ShapeSize.au3`: 19
-- `Examples/_LODraw_ShapeStyleCurrent.au3`: 22
-- `Examples/_LODraw_ShapeTextAttrAnimation.au3`: 18
-- `Examples/_LODraw_ShapeTextAttrFit.au3`: 18
-- `Examples/_LODraw_ShapesGetCount.au3`: 18
-- `Examples/_LODraw_ShapesGetList.au3`: 19
-- `Examples/_LOImpress_ShapeGroupAdd.au3`: 23
-- `Examples/_LOImpress_ShapeGroupCreate.au3`: 22
-- `Examples/_LOImpress_ShapeGroupDelete.au3`: 22
-- `Examples/_LOImpress_ShapeGroupRemove.au3`: 24
-- `Examples/_LOImpress_ShapeGroupShapeGetObjByIndex.au3`: 23
-- `Examples/_LOImpress_ShapeGroupShapesGetCount.au3`: 23
-- `Examples/_LOImpress_ShapeGroupShapesGetList.au3`: 25
-
-### Insert a Column
-
-- `Examples/_LOCalc_FormConTableConCheckBoxData.au3`: 26
-- `Examples/_LOCalc_FormConTableConCheckBoxGeneral.au3`: 27
-- `Examples/_LOCalc_FormConTableConColumnAdd.au3`: 25
-- `Examples/_LOCalc_FormConTableConColumnDelete.au3`: 25
-- `Examples/_LOCalc_FormConTableConColumnsGetList.au3`: 27
-- `Examples/_LOCalc_FormConTableConComboBoxData.au3`: 45
-- `Examples/_LOCalc_FormConTableConComboBoxGeneral.au3`: 28
-- `Examples/_LOCalc_FormConTableConCurrencyFieldData.au3`: 26
-- `Examples/_LOCalc_FormConTableConCurrencyFieldGeneral.au3`: 27
-- `Examples/_LOCalc_FormConTableConDateFieldData.au3`: 26
-- `Examples/_LOCalc_FormConTableConDateFieldGeneral.au3`: 28
-- `Examples/_LOCalc_FormConTableConFormattedFieldData.au3`: 26
-- `Examples/_LOCalc_FormConTableConFormattedFieldGeneral.au3`: 28
-- `Examples/_LOCalc_FormConTableConListBoxData.au3`: 47
-- `Examples/_LOCalc_FormConTableConListBoxGeneral.au3`: 29
-- `Examples/_LOCalc_FormConTableConNumericFieldData.au3`: 26
-- `Examples/_LOCalc_FormConTableConNumericFieldGeneral.au3`: 27
-- `Examples/_LOCalc_FormConTableConPatternFieldData.au3`: 26
-- `Examples/_LOCalc_FormConTableConPatternFieldGeneral.au3`: 27
-- `Examples/_LOCalc_FormConTableConTextBoxData.au3`: 26
-- `Examples/_LOCalc_FormConTableConTextBoxGeneral.au3`: 27
-- `Examples/_LOCalc_FormConTableConTimeFieldData.au3`: 26
-- `Examples/_LOCalc_FormConTableConTimeFieldGeneral.au3`: 28
-- `Examples/_LOWriter_FormConTableConCheckBoxData.au3`: 21
-- `Examples/_LOWriter_FormConTableConCheckBoxGeneral.au3`: 22
-- `Examples/_LOWriter_FormConTableConColumnAdd.au3`: 20
-- `Examples/_LOWriter_FormConTableConColumnDelete.au3`: 20
-- `Examples/_LOWriter_FormConTableConColumnsGetList.au3`: 22
-- `Examples/_LOWriter_FormConTableConComboBoxData.au3`: 21
-- `Examples/_LOWriter_FormConTableConComboBoxGeneral.au3`: 23
-- `Examples/_LOWriter_FormConTableConCurrencyFieldData.au3`: 21
-- `Examples/_LOWriter_FormConTableConCurrencyFieldGeneral.au3`: 22
-- `Examples/_LOWriter_FormConTableConDateFieldData.au3`: 21
-- `Examples/_LOWriter_FormConTableConDateFieldGeneral.au3`: 23
-- `Examples/_LOWriter_FormConTableConFormattedFieldData.au3`: 21
-- `Examples/_LOWriter_FormConTableConFormattedFieldGeneral.au3`: 23
-- `Examples/_LOWriter_FormConTableConListBoxData.au3`: 23
-- `Examples/_LOWriter_FormConTableConListBoxGeneral.au3`: 24
-- `Examples/_LOWriter_FormConTableConNumericFieldData.au3`: 21
-- `Examples/_LOWriter_FormConTableConNumericFieldGeneral.au3`: 22
-- `Examples/_LOWriter_FormConTableConPatternFieldData.au3`: 21
-- `Examples/_LOWriter_FormConTableConPatternFieldGeneral.au3`: 22
-- `Examples/_LOWriter_FormConTableConTextBoxData.au3`: 21
-- `Examples/_LOWriter_FormConTableConTextBoxGeneral.au3`: 22
-- `Examples/_LOWriter_FormConTableConTimeFieldData.au3`: 21
-- `Examples/_LOWriter_FormConTableConTimeFieldGeneral.au3`: 23
+The close call is obvious, but the comment marks database resource cleanup.
+- `Examples/_LOBase_DatabaseAutoCommit.au3`: 47
+- `Examples/_LOBase_DatabaseCommit.au3`: 45
+- `Examples/_LOBase_DatabaseConnectionClose.au3`: 20
+- `Examples/_LOBase_DatabaseConnectionGet.au3`: 20
+- `Examples/_LOBase_DatabaseGetDefaultQuote.au3`: 46
+- `Examples/_LOBase_DatabaseMetaDataQuery.au3`: 44
+- `Examples/_LOBase_DatabaseRollback.au3`: 45
+- `Examples/_LOBase_DateStructCreate.au3`: 85
+- `Examples/_LOBase_DateStructModify.au3`: 163
+- `Examples/_LOBase_DocSave.au3`: 48
+- `Examples/_LOBase_DocSubComponentsClose.au3`: 83
+- `Examples/_LOBase_DocSubComponentsGetList.au3`: 99
+- `Examples/_LOBase_FontsGetNames.au3`: 78
+- `Examples/_LOBase_FormCopy.au3`: 66
+- `Examples/_LOBase_FormCreate.au3`: 60
+- `Examples/_LOBase_FormDelete.au3`: 56
+- `Examples/_LOBase_FormDocClose.au3`: 49
+- `Examples/_LOBase_FormDocConnect.au3`: 66
+- `Examples/_LOBase_FormDocGetName.au3`: 64
+- `Examples/_LOBase_FormDocIsModified.au3`: 64
+- `Examples/_LOBase_FormDocOpen.au3`: 71
+- `Examples/_LOBase_FormDocSave.au3`: 72
+- `Examples/_LOBase_FormDocVisible.au3`: 70
+- `Examples/_LOBase_FormExists.au3`: 52
+- `Examples/_LOBase_FormFolderCopy.au3`: 83
+- `Examples/_LOBase_FormRename.au3`: 52
+- `Examples/_LOBase_FormatKeyCreate.au3`: 61
+- `Examples/_LOBase_FormatKeyDelete.au3`: 63
+- `Examples/_LOBase_FormatKeyExists.au3`: 84
+- `Examples/_LOBase_FormatKeyGetStandard.au3`: 57
+- `Examples/_LOBase_FormatKeyGetString.au3`: 57
+- `Examples/_LOBase_FormatKeysGetList.au3`: 97
+- `Examples/_LOBase_FormsGetCount.au3`: 52
+- `Examples/_LOBase_FormsGetNames.au3`: 60
+- `Examples/_LOBase_QueriesGetCount.au3`: 52
+- `Examples/_LOBase_QueriesGetNames.au3`: 60
+- `Examples/_LOBase_QueryAddByName.au3`: 60
+- `Examples/_LOBase_QueryAddBySQL.au3`: 56
+- `Examples/_LOBase_QueryDelete.au3`: 78
+- `Examples/_LOBase_QueryDocClose.au3`: 58
+- `Examples/_LOBase_QueryDocConnect.au3`: 61
+- `Examples/_LOBase_QueryDocGetName.au3`: 89
+- `Examples/_LOBase_QueryDocGetRowSet.au3`: 86
+- `Examples/_LOBase_QueryDocOpenByName.au3`: 72
+- `Examples/_LOBase_QueryDocOpenByObject.au3`: 72
+- `Examples/_LOBase_QueryDocVisible.au3`: 79
+- `Examples/_LOBase_QueryExists.au3`: 60
+- `Examples/_LOBase_QueryFieldGetObjByIndex.au3`: 61
+- `Examples/_LOBase_QueryFieldGetObjByName.au3`: 61
+- `Examples/_LOBase_QueryFieldModify.au3`: 65
+- `Examples/_LOBase_QueryFieldsGetCount.au3`: 54
+- `Examples/_LOBase_QueryFieldsGetNames.au3`: 62
+- `Examples/_LOBase_QueryGetObjByIndex.au3`: 57
+- `Examples/_LOBase_QueryGetObjByName.au3`: 57
+- `Examples/_LOBase_QueryName.au3`: 57
+- `Examples/_LOBase_QuerySQLCommand.au3`: 57
+- `Examples/_LOBase_ReportConDelete.au3`: 74
+- `Examples/_LOBase_ReportConFormattedFieldData.au3`: 80
+- `Examples/_LOBase_ReportConFormattedFieldGeneral.au3`: 91
+- `Examples/_LOBase_ReportConImageConData.au3`: 80
+- `Examples/_LOBase_ReportConImageConGeneral.au3`: 81
+- `Examples/_LOBase_ReportConInsert.au3`: 69
+- `Examples/_LOBase_ReportConLabelGeneral.au3`: 86
+- `Examples/_LOBase_ReportConLineGeneral.au3`: 75
+- `Examples/_LOBase_ReportConPosition.au3`: 76
+- `Examples/_LOBase_ReportConSize.au3`: 77
+- `Examples/_LOBase_ReportConsGetList.au3`: 73
+- `Examples/_LOBase_ReportCopy.au3`: 89
+- `Examples/_LOBase_ReportCreate.au3`: 61
+- `Examples/_LOBase_ReportDelete.au3`: 87
+- `Examples/_LOBase_ReportDocClose.au3`: 49
+- `Examples/_LOBase_ReportDocConnect.au3`: 53
+- `Examples/_LOBase_ReportDocData.au3`: 70
+- `Examples/_LOBase_ReportDocDetail.au3`: 67
+- `Examples/_LOBase_ReportDocFooter.au3`: 68
+- `Examples/_LOBase_ReportDocGeneral.au3`: 65
+- `Examples/_LOBase_ReportDocGetName.au3`: 105
+- `Examples/_LOBase_ReportDocGroupAdd.au3`: 78
+- `Examples/_LOBase_ReportDocGroupDeleteByIndex.au3`: 91
+- `Examples/_LOBase_ReportDocGroupDeleteByObj.au3`: 83
+- `Examples/_LOBase_ReportDocGroupGetByIndex.au3`: 95
+- `Examples/_LOBase_ReportDocGroupsGetCount.au3`: 99
+- `Examples/_LOBase_ReportDocHeader.au3`: 68
+- `Examples/_LOBase_ReportDocIsModified.au3`: 64
+- `Examples/_LOBase_ReportDocOpen.au3`: 91
+- `Examples/_LOBase_ReportDocPageFooter.au3`: 66
+- `Examples/_LOBase_ReportDocPageHeader.au3`: 66
+- `Examples/_LOBase_ReportDocSave.au3`: 71
+- `Examples/_LOBase_ReportDocSectionGetObj.au3`: 97
+- `Examples/_LOBase_ReportDocVisible.au3`: 66
+- `Examples/_LOBase_ReportExists.au3`: 80
+- `Examples/_LOBase_ReportFolderCopy.au3`: 79
+- `Examples/_LOBase_ReportGroupFooter.au3`: 81
+- `Examples/_LOBase_ReportGroupHeader.au3`: 81
+- `Examples/_LOBase_ReportGroupPosition.au3`: 122
+- `Examples/_LOBase_ReportGroupSort.au3`: 73
+- `Examples/_LOBase_ReportRename.au3`: 79
+- `Examples/_LOBase_ReportsGetCount.au3`: 65
+- `Examples/_LOBase_ReportsGetNames.au3`: 75
+- `Examples/_LOBase_SQLResultColumnMetaDataQuery.au3`: 60
+- `Examples/_LOBase_SQLResultColumnsGetCount.au3`: 51
+- `Examples/_LOBase_SQLResultColumnsGetNames.au3`: 55
+- `Examples/_LOBase_SQLResultCursorMove.au3`: 94
+- `Examples/_LOBase_SQLResultCursorQuery.au3`: 64
+- `Examples/_LOBase_SQLResultRowModify.au3`: 137
+- `Examples/_LOBase_SQLResultRowQuery.au3`: 74
+- `Examples/_LOBase_SQLResultRowRead.au3`: 63
+- `Examples/_LOBase_SQLResultRowRefresh.au3`: 74
+- `Examples/_LOBase_SQLResultRowUpdate.au3`: 183
+- `Examples/_LOBase_SQLStatementCreate.au3`: 76
+- `Examples/_LOBase_SQLStatementExecuteQuery.au3`: 69
+- `Examples/_LOBase_SQLStatementExecuteUpdate.au3`: 64
+- `Examples/_LOBase_SQLStatementPreparedSetData.au3`: 107
+- `Examples/_LOBase_TableAdd.au3`: 43
+- `Examples/_LOBase_TableColAdd.au3`: 58
+- `Examples/_LOBase_TableColDefinition.au3`: 62
+- `Examples/_LOBase_TableColDelete.au3`: 80
+- `Examples/_LOBase_TableColGetObjByIndex.au3`: 65
+- `Examples/_LOBase_TableColGetObjByName.au3`: 64
+- `Examples/_LOBase_TableColProperties.au3`: 71
+- `Examples/_LOBase_TableColsGetCount.au3`: 54
+- `Examples/_LOBase_TableColsGetNames.au3`: 60
+- `Examples/_LOBase_TableDelete.au3`: 74
+- `Examples/_LOBase_TableDocClose.au3`: 58
+- `Examples/_LOBase_TableDocConnect.au3`: 57
+- `Examples/_LOBase_TableDocGetName.au3`: 85
+- `Examples/_LOBase_TableDocGetRowSet.au3`: 82
+- `Examples/_LOBase_TableDocOpenByName.au3`: 68
+- `Examples/_LOBase_TableDocOpenByObject.au3`: 68
+- `Examples/_LOBase_TableDocVisible.au3`: 75
+- `Examples/_LOBase_TableExists.au3`: 56
+- `Examples/_LOBase_TableGetObjByIndex.au3`: 64
+- `Examples/_LOBase_TableGetObjByName.au3`: 64
+- `Examples/_LOBase_TableIndexAdd.au3`: 97
+- `Examples/_LOBase_TableIndexDelete.au3`: 113
+- `Examples/_LOBase_TableIndexModify.au3`: 110
+- `Examples/_LOBase_TableIndexesGetCount.au3`: 93
+- `Examples/_LOBase_TableIndexesGetNames.au3`: 97
+- `Examples/_LOBase_TableName.au3`: 60
+- `Examples/_LOBase_TablePrimaryKey.au3`: 107
+- `Examples/_LOBase_TablesGetCount.au3`: 54
+- `Examples/_LOBase_TablesGetNames.au3`: 58
+- `Examples/_LO_DocConnect.au3`: 106
