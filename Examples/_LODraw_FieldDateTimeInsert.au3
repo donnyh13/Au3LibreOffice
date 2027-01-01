@@ -23,7 +23,6 @@ Func Example()
 	$oTextCursor = _LODraw_ShapeCreateTextCursor($oTextBox)
 	If @error Then _ERROR($oDoc, "Failed to create a TextCursor. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert some Text
 	_LODraw_CursorInsertString($oTextCursor, "The current time is: ")
 	If @error Then _ERROR($oDoc, "Failed to insert some text. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -35,7 +34,6 @@ Func Example()
 	$tDate = _LODraw_DateStructCreate(2026, 09, 28)
 	If @error Then _ERROR($oDoc, "Failed to create a Date structure. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert some Text
 	_LODraw_CursorInsertString($oTextCursor, @LF & "This example was prepared on the date of: ")
 	If @error Then _ERROR($oDoc, "Failed to insert some text. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 

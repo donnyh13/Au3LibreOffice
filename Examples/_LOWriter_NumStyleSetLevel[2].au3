@@ -19,43 +19,33 @@ Func Example()
 	_LOWriter_NumStyleCurrent($oDoc, $oViewCursor, "Numbering 123")
 	If @error Then _ERROR($oDoc, "Failed to Set the Numbering Style. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert some text.
 	_LOWriter_CursorInsertString($oDoc, $oViewCursor, "Level 1" & @CR)
 	If @error Then _ERROR($oDoc, "Failed to insert text. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert some text.
 	_LOWriter_CursorInsertString($oDoc, $oViewCursor, "Level 2" & @CR)
 	If @error Then _ERROR($oDoc, "Failed to insert text. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert some text.
 	_LOWriter_CursorInsertString($oDoc, $oViewCursor, "Level 3" & @CR)
 	If @error Then _ERROR($oDoc, "Failed to insert text. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert some text.
 	_LOWriter_CursorInsertString($oDoc, $oViewCursor, "Level 4" & @CR)
 	If @error Then _ERROR($oDoc, "Failed to insert text. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert some text.
 	_LOWriter_CursorInsertString($oDoc, $oViewCursor, "Level 5" & @CR)
 	If @error Then _ERROR($oDoc, "Failed to insert text. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert some text.
 	_LOWriter_CursorInsertString($oDoc, $oViewCursor, "Level 6" & @CR)
 	If @error Then _ERROR($oDoc, "Failed to insert text. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert some text.
 	_LOWriter_CursorInsertString($oDoc, $oViewCursor, "Level 7" & @CR)
 	If @error Then _ERROR($oDoc, "Failed to insert text. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert some text.
 	_LOWriter_CursorInsertString($oDoc, $oViewCursor, "Level 8" & @CR)
 	If @error Then _ERROR($oDoc, "Failed to insert text. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert some text.
 	_LOWriter_CursorInsertString($oDoc, $oViewCursor, "Level 9" & @CR)
 	If @error Then _ERROR($oDoc, "Failed to insert text. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert some text.
 	_LOWriter_CursorInsertString($oDoc, $oViewCursor, "Level 10")
 	If @error Then _ERROR($oDoc, "Failed to insert text. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 

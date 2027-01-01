@@ -30,11 +30,9 @@ Func Example()
 	$oTextCursor = _LOImpress_ShapeCreateTextCursor($oTextBox)
 	If @error Then _ERROR($oDoc, "Failed to create a Text Cursor. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert some text.
 	_LOImpress_CursorInsertString($oTextCursor, "1. Created by AutoIt!")
 	If @error Then _ERROR($oDoc, "Failed to insert some text. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert some text.
 	_LOImpress_CursorInsertString($oTextCursor, " The Cursor is here-->")
 	If @error Then _ERROR($oDoc, "Failed to insert some text. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -46,7 +44,6 @@ Func Example()
 	_LOImpress_CursorMove($oTextCursor, $LOI_TEXTCUR_GOTO_START)
 	If @error Then _ERROR($oDoc, "Error performing cursor Move. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert some text.
 	_LOImpress_CursorInsertString($oTextCursor, "#")
 	If @error Then _ERROR($oDoc, "Failed to insert some text. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -56,7 +53,6 @@ Func Example()
 	_LOImpress_CursorMove($oTextCursor, $LOI_TEXTCUR_GO_RIGHT, 5, False)
 	If @error Then _ERROR($oDoc, "Error performing cursor Move. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert some text.
 	_LOImpress_CursorInsertString($oTextCursor, "#")
 	If @error Then _ERROR($oDoc, "Failed to insert some text. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -66,7 +62,6 @@ Func Example()
 	_LOImpress_CursorMove($oTextCursor, $LOI_TEXTCUR_GOTO_END, 1, False)
 	If @error Then _ERROR($oDoc, "Error performing cursor Move. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert some text.
 	_LOImpress_CursorInsertString($oTextCursor, "#")
 	If @error Then _ERROR($oDoc, "Failed to insert some text. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -84,7 +79,6 @@ Func Example()
 	_LOImpress_CursorMove($oTextCursor, $LOI_TEXTCUR_COLLAPSE_TO_END, 1)
 	If @error Then _ERROR($oDoc, "Error performing cursor Move. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert some text.
 	_LOImpress_CursorInsertString($oTextCursor, "#")
 	If @error Then _ERROR($oDoc, "Failed to insert some text. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 

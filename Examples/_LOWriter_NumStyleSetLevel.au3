@@ -20,7 +20,6 @@ Func Example()
 
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "Press Ok to insert 5 lines and set each to a different level of Numbering.")
 
-	; Insert some text.
 	_LOWriter_CursorInsertString($oDoc, $oViewCursor, "Level 1" & @CR)
 	If @error Then _ERROR($oDoc, "Failed to insert text. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -28,7 +27,6 @@ Func Example()
 	_LOWriter_NumStyleSetLevel($oViewCursor, 2)
 	If @error Then _ERROR($oDoc, "Failed to set the Numbering Style level. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert some text.
 	_LOWriter_CursorInsertString($oDoc, $oViewCursor, "Level 2" & @CR)
 	If @error Then _ERROR($oDoc, "Failed to insert text. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -36,7 +34,6 @@ Func Example()
 	_LOWriter_NumStyleSetLevel($oViewCursor, 3)
 	If @error Then _ERROR($oDoc, "Failed to set the Numbering Style level. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert some text.
 	_LOWriter_CursorInsertString($oDoc, $oViewCursor, "Level 3" & @CR)
 	If @error Then _ERROR($oDoc, "Failed to insert text. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -44,7 +41,6 @@ Func Example()
 	_LOWriter_NumStyleSetLevel($oViewCursor, 4)
 	If @error Then _ERROR($oDoc, "Failed to set the Numbering Style level. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert some text.
 	_LOWriter_CursorInsertString($oDoc, $oViewCursor, "Level 4" & @CR)
 	If @error Then _ERROR($oDoc, "Failed to insert text. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -52,13 +48,11 @@ Func Example()
 	_LOWriter_NumStyleSetLevel($oViewCursor, 5)
 	If @error Then _ERROR($oDoc, "Failed to set the Numbering Style level. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert some text.
 	_LOWriter_CursorInsertString($oDoc, $oViewCursor, "Level 5" & @CR)
 	If @error Then _ERROR($oDoc, "Failed to insert text. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "I could also insert the text first and then set the level.")
 
-	; Insert some text.
 	_LOWriter_CursorInsertString($oDoc, $oViewCursor, "Level 6")
 	If @error Then _ERROR($oDoc, "Failed to insert text. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -66,7 +60,6 @@ Func Example()
 	_LOWriter_NumStyleSetLevel($oViewCursor, 6)
 	If @error Then _ERROR($oDoc, "Failed to set the Numbering Style level. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert some text.
 	_LOWriter_CursorInsertString($oDoc, $oViewCursor, @CR & "Level 7")
 	If @error Then _ERROR($oDoc, "Failed to insert text. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -74,7 +67,6 @@ Func Example()
 	_LOWriter_NumStyleSetLevel($oViewCursor, 7)
 	If @error Then _ERROR($oDoc, "Failed to set the Numbering Style level. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert some text.
 	_LOWriter_CursorInsertString($oDoc, $oViewCursor, @CR & "Level 8")
 	If @error Then _ERROR($oDoc, "Failed to insert text. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -82,7 +74,6 @@ Func Example()
 	_LOWriter_NumStyleSetLevel($oViewCursor, 8)
 	If @error Then _ERROR($oDoc, "Failed to set the Numbering Style level. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert some text.
 	_LOWriter_CursorInsertString($oDoc, $oViewCursor, @CR & "Level 9")
 	If @error Then _ERROR($oDoc, "Failed to insert text. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -90,7 +81,6 @@ Func Example()
 	_LOWriter_NumStyleSetLevel($oViewCursor, 9)
 	If @error Then _ERROR($oDoc, "Failed to set the Numbering Style level. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert some text.
 	_LOWriter_CursorInsertString($oDoc, $oViewCursor, @CR & "Level 10")
 	If @error Then _ERROR($oDoc, "Failed to insert text. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -98,7 +88,6 @@ Func Example()
 	_LOWriter_NumStyleSetLevel($oViewCursor, 10)
 	If @error Then _ERROR($oDoc, "Failed to set the Numbering Style level. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert some text.
 	_LOWriter_CursorInsertString($oDoc, $oViewCursor, @CR & "Level 3 again")
 	If @error Then _ERROR($oDoc, "Failed to insert text. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 

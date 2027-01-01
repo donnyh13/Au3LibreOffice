@@ -25,7 +25,6 @@ Func Example()
 	$oCell = _LOCalc_RangeGetCellByName($oSheet, "A1")
 	If @error Then _ERROR($oDoc, "Failed to retrieve Cell Object. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert some text.
 	_LOCalc_CellString($oCell, "All Page Styles")
 	If @error Then _ERROR($oDoc, "Failed to insert text. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -53,7 +52,6 @@ Func Example()
 	$oCell = _LOCalc_RangeGetCellByName($oSheet, "B1")
 	If @error Then _ERROR($oDoc, "Failed to retrieve Cell Object. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert some text.
 	_LOCalc_CellString($oCell, "Used Page Styles")
 	If @error Then _ERROR($oDoc, "Failed to insert text. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 

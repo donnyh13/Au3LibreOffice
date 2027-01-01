@@ -14,7 +14,6 @@ Func Example()
 	$oViewCursor = _LOWriter_CursorViewCursorGetObj($oDoc)
 	If @error Then _ERROR($oDoc, "Failed to retrieve the View Cursor Object for the Writer Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert some text.
 	_LOWriter_CursorInsertString($oDoc, $oViewCursor, "A1%B1%C1%D1" & @CR & "A2%B2%C2%D2" & @CR & "A3%B3%C3%D3" & @CR & "A4%B4%C4%D4")
 	If @error Then _ERROR($oDoc, "Failed to insert text. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 

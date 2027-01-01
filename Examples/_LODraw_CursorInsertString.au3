@@ -14,7 +14,6 @@ Func Example()
 	$oPage = _LODraw_PageCurrent($oDoc)
 	If @error Then _ERROR($oDoc, "Failed to retrieve current page. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert a Textbox.
 	$oTextBox = _LODraw_ShapeTextBoxInsert($oPage, 10500, 5000, -1, 1500)
 	If @error Then _ERROR($oDoc, "Failed to insert a Text Box. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -22,7 +21,6 @@ Func Example()
 	$oTextCursor = _LODraw_ShapeCreateTextCursor($oTextBox)
 	If @error Then _ERROR($oDoc, "Failed to create a Text Cursor. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert some text.
 	_LODraw_CursorInsertString($oTextCursor, "Hi!")
 	If @error Then _ERROR($oDoc, "Failed to insert some text. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -34,7 +32,6 @@ Func Example()
 	$oTextCursor2 = _LODraw_ShapeCreateTextCursor($oTextBox2)
 	If @error Then _ERROR($oDoc, "Failed to create a Text Cursor. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert some text.
 	_LODraw_CursorInsertString($oTextCursor2, "This is some text entered using AutoIt!")
 	If @error Then _ERROR($oDoc, "Failed to insert some text. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 

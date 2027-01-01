@@ -31,7 +31,6 @@ Func Example()
 	$oTextCursor = _LOImpress_ShapeCreateTextCursor($oTextBox)
 	If @error Then _ERROR($oDoc, "Failed to create a Text Cursor. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert some text.
 	_LOImpress_CursorInsertString($oTextCursor, "Created by No-One!")
 	If @error Then _ERROR($oDoc, "Failed to insert some text. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 

@@ -23,7 +23,6 @@ Func Example()
 	$asFrames = _LOWriter_FramesGetNames($oDoc)
 	If @error Then _ERROR($oDoc, "Failed to retrieve a list of Frames. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert some text.
 	_LOWriter_CursorInsertString($oDoc, $oViewCursor, "The document's Frame names are:" & @CR & @CR)
 	If @error Then _ERROR($oDoc, "Failed to insert text. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 

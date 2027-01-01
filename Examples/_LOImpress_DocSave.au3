@@ -39,7 +39,6 @@ Func Example()
 	$oTextCursor = _LOImpress_ShapeCreateTextCursor($oTextBox)
 	If @error Then _ERROR($oDoc, $sPath, "Failed to create a Text Cursor. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert some text.
 	_LOImpress_CursorInsertString($oTextCursor, "Hi!")
 	If @error Then _ERROR($oDoc, $sPath, "Failed to insert some text. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -78,7 +77,6 @@ Func Example()
 	_LOImpress_DocClose($oDoc, False)
 	If @error Then _ERROR($oDoc, $sPath, "Failed to close opened L.O. Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Delete the file.
 	FileDelete($sPath)
 
 	_LO_Terminate()

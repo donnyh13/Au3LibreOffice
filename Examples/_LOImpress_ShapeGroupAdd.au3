@@ -20,7 +20,6 @@ Func Example()
 	_LOImpress_SlideLayout($oSlide, $LOI_SLIDE_LAYOUT_BLANK)
 	If @error Then _ERROR($oDoc, "Failed to modify Slide layout. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert a Textbox.
 	$oTextBox = _LOImpress_ShapeTextBoxInsert($oSlide, $LOI_SHAPE_TEXTBOX_TYPE_TEXTBOX, 10500, 5000, -1, 1500)
 	If @error Then _ERROR($oDoc, "Failed to insert a Text Box. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 

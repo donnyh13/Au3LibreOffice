@@ -27,7 +27,6 @@ Func Example()
 	$oPage = _LODraw_PageCurrent($oDoc)
 	If @error Then _ERROR($oDoc, $sPath, "Failed to retrieve current page. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert a Textbox.
 	$oTextBox = _LODraw_ShapeTextBoxInsert($oPage, 10500, 5000, -1, 1500)
 	If @error Then _ERROR($oDoc, $sPath, "Failed to insert a Text Box. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -35,7 +34,6 @@ Func Example()
 	$oTextCursor = _LODraw_ShapeCreateTextCursor($oTextBox)
 	If @error Then _ERROR($oDoc, $sPath, "Failed to create a Text Cursor. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert some text.
 	_LODraw_CursorInsertString($oTextCursor, "Hi!")
 	If @error Then _ERROR($oDoc, $sPath, "Failed to insert some text. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -61,7 +59,6 @@ Func Example()
 	_LODraw_DocClose($oDoc, False)
 	If @error Then _ERROR($oDoc, $sPath, "Failed to close opened L.O. Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Delete the file.
 	FileDelete($sPath)
 
 	_LO_Terminate()

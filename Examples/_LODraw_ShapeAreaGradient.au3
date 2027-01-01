@@ -40,7 +40,6 @@ Func Example()
 			"The starting color intensity percentage is: " & $avSettings[9] & @CRLF & _
 			"The ending color intensity percentage is: " & $avSettings[10])
 
-	; Insert a Textbox.
 	$oTextBox = _LODraw_ShapeTextBoxInsert($oPage, 10500, 5000, -1, 1500)
 	If @error Then _ERROR($oDoc, "Failed to insert a Text Box. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 

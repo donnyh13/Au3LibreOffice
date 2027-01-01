@@ -121,7 +121,6 @@ Func Example()
 	_LOCalc_DocClose($oDoc2, False)
 	If @error Then _ERROR($oDoc, $oDoc2, $sPath, "Failed to close opened L.O. Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Delete the file.
 	FileDelete($sPath)
 
 	_LO_Terminate()

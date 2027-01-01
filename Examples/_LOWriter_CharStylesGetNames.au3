@@ -26,7 +26,6 @@ Func Example()
 
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "I will now insert a list of available Character styles. There are " & @extended & " results.")
 
-	; Insert some text.
 	_LOWriter_CursorInsertString($oDoc, $oViewCursor, "The Character Styles available in this document are:" & @CR & @CR)
 	If @error Then _ERROR($oDoc, "Failed to insert text. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -61,7 +60,6 @@ Func Example()
 	_LOWriter_CursorMove($oViewCursor, $LOW_VIEWCUR_GOTO_START, 1, True)
 	If @error Then _ERROR($oDoc, "Failed to move ViewCursor. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert some text.
 	_LOWriter_CursorInsertString($oDoc, $oViewCursor, "The Character Styles currently in use in this document are:" & @CR & @CR, True)
 	If @error Then _ERROR($oDoc, "Failed to insert text. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 

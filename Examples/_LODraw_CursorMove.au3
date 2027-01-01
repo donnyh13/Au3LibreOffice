@@ -14,7 +14,6 @@ Func Example()
 	$oPage = _LODraw_PageCurrent($oDoc)
 	If @error Then _ERROR($oDoc, "Failed to retrieve current page. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert a Textbox.
 	$oTextBox = _LODraw_ShapeTextBoxInsert($oPage, 10500, 5000, -1, 1500)
 	If @error Then _ERROR($oDoc, "Failed to insert a Text Box. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -22,11 +21,9 @@ Func Example()
 	$oTextCursor = _LODraw_ShapeCreateTextCursor($oTextBox)
 	If @error Then _ERROR($oDoc, "Failed to create a Text Cursor. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert some text.
 	_LODraw_CursorInsertString($oTextCursor, "1. Created by AutoIt!")
 	If @error Then _ERROR($oDoc, "Failed to insert some text. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert some text.
 	_LODraw_CursorInsertString($oTextCursor, " The Cursor is here-->")
 	If @error Then _ERROR($oDoc, "Failed to insert some text. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -38,7 +35,6 @@ Func Example()
 	_LODraw_CursorMove($oTextCursor, $LOD_TEXTCUR_GOTO_START)
 	If @error Then _ERROR($oDoc, "Error performing cursor Move. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert some text.
 	_LODraw_CursorInsertString($oTextCursor, "#")
 	If @error Then _ERROR($oDoc, "Failed to insert some text. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -48,7 +44,6 @@ Func Example()
 	_LODraw_CursorMove($oTextCursor, $LOD_TEXTCUR_GO_RIGHT, 5, False)
 	If @error Then _ERROR($oDoc, "Error performing cursor Move. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert some text.
 	_LODraw_CursorInsertString($oTextCursor, "#")
 	If @error Then _ERROR($oDoc, "Failed to insert some text. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -58,7 +53,6 @@ Func Example()
 	_LODraw_CursorMove($oTextCursor, $LOD_TEXTCUR_GOTO_END, 1, False)
 	If @error Then _ERROR($oDoc, "Error performing cursor Move. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert some text.
 	_LODraw_CursorInsertString($oTextCursor, "#")
 	If @error Then _ERROR($oDoc, "Failed to insert some text. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -76,7 +70,6 @@ Func Example()
 	_LODraw_CursorMove($oTextCursor, $LOD_TEXTCUR_COLLAPSE_TO_END, 1)
 	If @error Then _ERROR($oDoc, "Error performing cursor Move. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert some text.
 	_LODraw_CursorInsertString($oTextCursor, "#")
 	If @error Then _ERROR($oDoc, "Failed to insert some text. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 

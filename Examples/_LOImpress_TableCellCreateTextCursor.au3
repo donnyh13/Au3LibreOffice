@@ -30,7 +30,6 @@ Func Example()
 	$oTextCursor = _LOImpress_TableCellCreateTextCursor($oCell)
 	If @error Then _ERROR($oDoc, "Failed to create a Text Cursor. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert some text.
 	_LOImpress_CursorInsertString($oTextCursor, "Hi!")
 	If @error Then _ERROR($oDoc, "Failed to insert some text. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 

@@ -31,7 +31,6 @@ Func Example()
 	$asTables = _LOWriter_TablesGetNames($oDoc)
 	If @error Then _ERROR($oDoc, "Failed to retrieve list of Text Tables. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert some text.
 	_LOWriter_CursorInsertString($oDoc, $oViewCursor, "The document contains the following Table names:" & @CR & @CR)
 	If @error Then _ERROR($oDoc, "Failed to insert text. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 

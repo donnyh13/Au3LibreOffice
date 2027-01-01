@@ -22,7 +22,6 @@ Func Example()
 	$oTextCursor = _LOCalc_CellCreateTextCursor($oCell)
 	If @error Then _ERROR($oDoc, "Failed to create Text Cursor in Cell. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert some text
 	_LOCalc_TextCursorInsertString($oTextCursor, "Hi! This is some text.")
 	If @error Then _ERROR($oDoc, "Failed to insert String. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 

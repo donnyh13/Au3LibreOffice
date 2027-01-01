@@ -28,7 +28,6 @@ Func Example()
 	MsgBox($MB_OK + $MB_TOPMOST, Default, "I have created and saved a blank L.O. Draw Doc to your Desktop, found at the following Path: " _
 			& $sPath & @CRLF & "Press Ok to delete it.")
 
-	; Delete the file.
 	FileDelete($sPath)
 
 	_LO_Terminate()

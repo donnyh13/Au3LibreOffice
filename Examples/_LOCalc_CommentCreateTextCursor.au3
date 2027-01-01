@@ -30,7 +30,6 @@ Func Example()
 	$oTextCursor = _LOCalc_CommentCreateTextCursor($oComment)
 	If @error Then _ERROR($oDoc, "Failed to create a Text Cursor in the Comment. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert some Text.
 	_LOCalc_TextCursorInsertString($oTextCursor, "Plus some added text.")
 	If @error Then _ERROR($oDoc, "Failed to insert a string into the comment. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 

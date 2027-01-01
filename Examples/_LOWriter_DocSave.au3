@@ -27,7 +27,6 @@ Func Example()
 	$oViewCursor = _LOWriter_CursorViewCursorGetObj($oDoc)
 	If @error Then _ERROR($oDoc, $sPath, "Failed to retrieve View Cursor for the Writer Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert some text
 	_LOWriter_CursorInsertString($oDoc, $oViewCursor, "This is some text to test saving a document.")
 	If @error Then _ERROR($oDoc, $sPath, "Failed to insert a String into the Writer Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -49,7 +48,6 @@ Func Example()
 	_LOWriter_DocClose($oDoc, False)
 	If @error Then _ERROR($oDoc, $sPath, "Failed to close opened L.O. Document. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Delete the file.
 	FileDelete($sPath)
 
 	_LO_Terminate()

@@ -30,7 +30,6 @@ Func Example()
 	$oTextCursor = _LOImpress_ShapeCreateTextCursor($oTextBox)
 	If @error Then _ERROR($oDoc, "Failed to create a Text Cursor. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert some text.
 	_LOImpress_CursorInsertString($oTextCursor, "1. Created by AutoIt!")
 	If @error Then _ERROR($oDoc, "Failed to insert some text. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
@@ -44,7 +43,6 @@ Func Example()
 	_LOImpress_CursorGoToRange($oTextCursor2, $oTextCursor, False)
 	If @error Then _ERROR($oDoc, "Failed to move Text Cursor. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert some text.
 	_LOImpress_CursorInsertString($oTextCursor2, " This is where the second TextCursor is!")
 	If @error Then _ERROR($oDoc, "Failed to insert some text. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 

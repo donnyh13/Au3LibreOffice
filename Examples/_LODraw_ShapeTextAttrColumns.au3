@@ -23,7 +23,6 @@ Func Example()
 	$oTextCursor = _LODraw_ShapeCreateTextCursor($oShape)
 	If @error Then _ERROR($oDoc, "Failed to create a Text Cursor. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert some text.
 	_LODraw_CursorInsertString($oTextCursor, "Hi; This is some text entered using AutoIt!")
 	If @error Then _ERROR($oDoc, "Failed to insert some text. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 

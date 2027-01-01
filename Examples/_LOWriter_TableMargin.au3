@@ -32,7 +32,6 @@ Func Example()
 	_LOWriter_TableMargin($oTable, $iHMM, $iHMM, $iHMM, Null)
 	If @error Then _ERROR($oDoc, "Failed to set Text Table settings. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
-	; Insert some text.
 	_LOWriter_CursorInsertString($oDoc, $oViewCursor, "The Margins are set to 1""")
 	If @error Then _ERROR($oDoc, "Failed to insert Text. Error:" & @error & " Extended:" & @extended & " On Line: " & @ScriptLineNumber)
 
